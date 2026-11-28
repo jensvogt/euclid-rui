@@ -156,6 +156,9 @@ Item {
     Connections {
         target: ekmClient
         function onCertificatesLoaded(list, total) {
+            // Only this page's own answers: the signal is shared, and a hidden page's list would
+            // otherwise take another caller's - unpaged - listing as its own page.
+            if (!root.visible) return
             root.loading = false
             root.error = ""
             root.certificates = list
@@ -163,11 +166,12 @@ Item {
             root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
         }
         function onCertificatesFailed(message) {
+            if (!root.visible) return
             root.loading = false
             root.error = message
         }
         function onCertificatesReload() {
-            root.refresh()
+            if (root.visible) root.refresh()
         }
         function onCertificateCreated(name, certificate) {
             createDialog.saving = false

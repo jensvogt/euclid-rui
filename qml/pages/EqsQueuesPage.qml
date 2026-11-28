@@ -179,6 +179,9 @@ Item {
     Connections {
         target: eqsClient
         function onQueuesLoaded(list, total) {
+            // Only this page's own answers: the signal is shared, and a hidden page's list would
+            // otherwise take another caller's - unpaged - listing as its own page.
+            if (!root.visible) return
             root.loading = false
             root.error = ""
             root.queues = list
@@ -186,6 +189,7 @@ Item {
             root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
         }
         function onQueuesFailed(message) {
+            if (!root.visible) return
             root.loading = false
             root.error = message
         }
@@ -237,7 +241,7 @@ Item {
         }
 
         function onQueuesReload() {
-            refresh()
+            if (root.visible) root.refresh()
         }
 
         function onQueueCreated(name) {

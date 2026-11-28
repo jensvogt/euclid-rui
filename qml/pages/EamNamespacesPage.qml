@@ -92,6 +92,9 @@ Item {
     Connections {
         target: eamClient
         function onNamespacesLoaded(list, total) {
+            // Only this page's own answers: the signal is shared, and a hidden page's list would
+            // otherwise take another caller's - unpaged - listing as its own page.
+            if (!root.visible) return
             root.loading = false
             root.error = ""
             root.namespaces = list
@@ -99,11 +102,12 @@ Item {
             root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
         }
         function onNamespacesFailed(message) {
+            if (!root.visible) return
             root.loading = false
             root.error = message
         }
         function onNamespacesReload() {
-            refresh()
+            if (root.visible) root.refresh()
         }
         function onNamespaceCreated(name) {
             createNamespaceDialog.creating = false

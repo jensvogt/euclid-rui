@@ -91,6 +91,9 @@ Item {
     Connections {
         target: eamClient
         function onAccountsLoaded(list, total) {
+            // Only this page's own answers: the signal is shared, and a hidden page's list would
+            // otherwise take another caller's - unpaged - listing as its own page.
+            if (!root.visible) return
             root.loading = false
             root.error = ""
             root.accounts = list
@@ -98,11 +101,12 @@ Item {
             root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
         }
         function onAccountsFailed(message) {
+            if (!root.visible) return
             root.loading = false
             root.error = message
         }
         function onAccountsReload() {
-            refresh()
+            if (root.visible) root.refresh()
         }
         function onAccountCreated(accountId) {
             createAccountDialog.creating = false

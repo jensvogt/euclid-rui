@@ -101,6 +101,9 @@ Item {
     Connections {
         target: eamClient
         function onUserGroupsLoaded(list, total) {
+            // Only this page's own answers: the signal is shared, and a hidden page's list would
+            // otherwise take another caller's - unpaged - listing as its own page.
+            if (!root.visible) return
             root.loading = false
             root.error = ""
             root.groups = list
@@ -108,11 +111,12 @@ Item {
             root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
         }
         function onUserGroupsFailed(message) {
+            if (!root.visible) return
             root.loading = false
             root.error = message
         }
         function onUserGroupsReload() {
-            refresh()
+            if (root.visible) root.refresh()
         }
         function onUserGroupCreated(name) {
             createGroupDialog.creating = false

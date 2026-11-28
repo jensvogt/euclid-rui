@@ -90,6 +90,9 @@ Item {
     Connections {
         target: edsClient
         function onZonesLoaded(list, total) {
+            // Only this page's own answers: the signal is shared, and a hidden page's list would
+            // otherwise take another caller's - unpaged - listing as its own page.
+            if (!root.visible) return
             root.loading = false
             root.error = ""
             root.zones = list
@@ -97,6 +100,7 @@ Item {
             root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
         }
         function onZonesFailed(message) {
+            if (!root.visible) return
             root.loading = false
             root.error = message
         }

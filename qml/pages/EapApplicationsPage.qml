@@ -377,6 +377,9 @@ Item {
     Connections {
         target: eapClient
         function onApplicationsLoaded(list, total) {
+            // Only this page's own answers: the signal is shared, and a hidden page's list would
+            // otherwise take another caller's - unpaged - listing as its own page.
+            if (!root.visible) return
             root.loading = false
             root.error = ""
             root.applications = list
@@ -384,11 +387,12 @@ Item {
             root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
         }
         function onApplicationsFailed(message) {
+            if (!root.visible) return
             root.loading = false
             root.error = message
         }
         function onApplicationsReload() {
-            root.refresh()
+            if (root.visible) root.refresh()
         }
         function onApplicationCreated(applicationId) {
             createApplicationDialog.creating = false
