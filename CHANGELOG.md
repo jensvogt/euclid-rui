@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.69](https://github.com/jensvogt/euclid-rui/compare/1.1.68...v1.1.69) (2026-11-28)
+
+
+### Bug Fixes
+
+* EAG routes list paging ([f6228a8](https://github.com/jensvogt/euclid-rui/commit/f6228a86ed1442877e0b027596367ae3edfea1c7))
+
 ## [1.1.68](https://github.com/jensvogt/euclid-rui/compare/1.1.67...v1.1.68) (2026-11-26)
 
 
