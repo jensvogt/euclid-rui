@@ -21,13 +21,31 @@ Item {
     property bool loggedIn: false
     property string namespaceName: ""
 
-    // Everything "list-routes" returned, and the prefix the table filters it by. The action does
-    // take a prefix, so unlike EMM this filter is sent rather than applied here.
+    // Everything "list-routes" returned, and the text the table filters it by.
+    //
+    // Filtered here, not by the server. The action does take a prefix, but it matches it against
+    // the route's *path* - which always starts with "/" - while this box is a filter by route
+    // name, so "trans" found nothing however many routes were called that. The action answers
+    // with every route at once in any case, so the filter costs nothing here and can look at the
+    // name, the path and the target application together.
     property var routes: []
     property string prefix: ""
-    // How the server matches `prefix` - the table's match type, sent with every query.
+    // The table's match type, applied to each of those fields; case is ignored.
     property string matchType: "prefix"
-    readonly property int totalCount: root.routes.length
+    readonly property var filteredRoutes: root.prefix.length === 0 ? root.routes
+        : root.routes.filter(r => TextMatch.matchesAny([r.routeId, r.path, r.applicationId],
+                                                       root.prefix, root.matchType, true))
+    readonly property int totalCount: root.filteredRoutes.length
+
+    // Paged here rather than by the server: "list-routes" answers with every route at once, so a
+    // page is cut from the list already in hand and turning one makes no request. Clamped, so a
+    // refresh or a filter that shortens the list does not leave the table on a page past its end.
+    property int pageIndex: 0
+    property int pageSize: 10
+    readonly property int pageCount: Math.max(1, Math.ceil(root.totalCount / root.pageSize))
+    readonly property int clampedPageIndex: Math.min(Math.max(0, root.pageIndex), root.pageCount - 1)
+    readonly property var pagedRoutes: root.filteredRoutes.slice(root.clampedPageIndex * root.pageSize,
+                                                         root.clampedPageIndex * root.pageSize + root.pageSize)
     property bool loading: false
     property string error: ""
     property string lastUpdatedText: "—"
@@ -223,7 +241,8 @@ Item {
         }
         root.loading = true
         root.error = ""
-        eagClient.fetchRoutes(root.prefix, root.matchType)
+        // Unfiltered - see `routes` above.
+        eagClient.fetchRoutes("")
         // Where the Port and Protocol columns come from. A handful of ports at most, and they only
         // change when the module restarts, but they are read with the routes rather than once: this
         // page is open exactly when somebody is asking what is reachable.
@@ -457,23 +476,30 @@ Item {
                 width: parent.width
                 visible: root.isAdmin
                 columns: root.columns
-                rows: root.routes
+                rows: root.pagedRoutes
                 totalCount: root.totalCount
-                // One page: "list-routes" returns every route at once, so there is no size to pick.
-                pageSizeSelectable: false
-                pageSize: root.totalCount > 0 ? root.totalCount : 1
-                pageIndex: 0
+                pageSize: root.pageSize
+                pageIndex: root.clampedPageIndex
+                // No re-query for either: the page is cut from the list already in hand. A new size
+                // starts at its first page - page four of fifty-row pages is not page four of ten.
+                onPageChanged: (index) => root.pageIndex = index
+                onPageSizeRequested: (size) => {
+                    root.pageSize = size
+                    root.pageIndex = 0
+                }
                 loading: root.loading
                 error: root.error
                 lastUpdatedText: root.lastUpdatedText
-                searchPlaceholder: "Filter by route name prefix..."
-                emptyText: root.prefix.length > 0 ? "No route matches that name." : "No routes published."
+                searchPlaceholder: "Filter by route name, path or target..."
+                emptyText: root.prefix.length > 0 ? "No route matches that filter." : "No routes published."
                 rowsClickable: true
                 onRowClicked: (row) => root.openRouteDetails(row.routeId, row)
                 onSearchChanged: (text, matchType) => {
                     root.prefix = text
                     root.matchType = matchType
-                    root.refresh()
+                    // A different list, so back to its first page.
+                    root.pageIndex = 0
+                    // No re-query: the filter applies to the list already in hand.
                 }
                 onRefreshRequested: root.refresh()
 
