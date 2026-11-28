@@ -116,6 +116,12 @@ Item {
         target: eamClient
 
         function onRolesLoaded(list) {
+
+            // Only this page's own answers: the signal is shared, and a hidden page's list would
+
+            // otherwise take another caller's - unpaged - listing as its own page.
+
+            if (!root.visible) return
             root.loading = false
             root.error = ""
             // Custom roles first, then the built-ins: what somebody made here is what they came to
@@ -127,11 +133,12 @@ Item {
             root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
         }
         function onRolesFailed(message) {
+            if (!root.visible) return
             root.loading = false
             root.error = message
         }
         function onRolesReload() {
-            root.refresh()
+            if (root.visible) root.refresh()
         }
         function onPermissionsLoaded(permissions, modules, unbindable) {
             root.permissions = permissions

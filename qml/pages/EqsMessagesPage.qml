@@ -278,7 +278,9 @@ Item {
         }
 
         function onMessagesReload() {
-            refresh()
+            // Hidden, this page has nothing to show a re-read to - and with no queue open its refresh
+            // lists the queues unpaged, an answer the queue list page would take for its own.
+            if (root.visible) refresh()
         }
 
         function onMessageSent(ern) {
