@@ -1584,6 +1584,24 @@ Vendor: none
 
 Package: euclid-rui
 Architecture: amd64
+Version: 1.1.70
+Priority: optional
+Section: default
+Maintainer: <runner@runnervm9f4oe>
+Installed-Size: 100579
+Filename: pool/main/e/euclid-rui/euclid-rui-1.1.70-amd64.deb
+Size: 28811472
+MD5sum: 21e04f85136df226f4caa57dd7bc8d1b
+SHA1: 0b9848c7eb22646d758040dbf2a4a67176c0d64f
+SHA256: c5e4c27b73f4dbcfecff1653b357f3827bb43a01b1a886d0e945338a16bff58c
+SHA512: aa1c465abdeabe144133791312c20e8e0a69a25e068c33d6be5997f1531a2cb3c2835e4f9acce5cbfd6ee917879d25ab8c44b87fd97ac55cf4db7da036950722
+Homepage: http://example.com/no-uri-given
+Description: no description given
+License: unknown
+Vendor: none
+
+Package: euclid-rui
+Architecture: amd64
 Version: 1.1.8
 Priority: optional
 Section: default
