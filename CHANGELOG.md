@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.70](https://github.com/jensvogt/euclid-rui/compare/1.1.69...v1.1.70) (2026-11-28)
+
+
+### Bug Fixes
+
+* list paging after return from row context menu ([4faf99a](https://github.com/jensvogt/euclid-rui/commit/4faf99ad5ae34407d8c782de69d60aa1c7fa3f74))
+
 ## [1.1.69](https://github.com/jensvogt/euclid-rui/compare/1.1.68...v1.1.69) (2026-11-28)
 
 
