@@ -152,6 +152,11 @@ Item {
         }
     }
 
+    // An FTP/SFTP session to one server, from the row menu's "Connect".
+    TransferConnectDialog {
+        id: connectDialog
+    }
+
     Dialog {
         id: createServerDialog
         modal: true
@@ -413,6 +418,14 @@ Item {
                         text: "Details",
                         action: function(row) {
                             root.openServerDetails(row.serverId, row)
+                        }
+                    },
+                    {
+                        // Log in to the server over its own protocol and upload a file - the
+                        // customer's view of it, for checking a server end to end.
+                        text: "Connect…",
+                        action: function(row) {
+                            connectDialog.openFor(row)
                         }
                     },
                     {

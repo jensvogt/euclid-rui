@@ -62,6 +62,7 @@ qt_add_executable(euclid-rui main.cpp
         client/EssClient.h client/EssClient.cpp
         client/EtsClient.h client/EtsClient.cpp
         client/EdsClient.h client/EdsClient.cpp
+        client/TransferClient.h client/TransferClient.cpp
         client/EapClient.h client/EapClient.cpp
         client/EagClient.h client/EagClient.cpp
         client/EnsClient.h client/EnsClient.cpp
@@ -155,6 +156,7 @@ qt_add_qml_module(euclid-rui
         qml/components/DateFormat.qml
         qml/components/SizeFormat.qml
         qml/components/TextMatch.qml
+        qml/components/TransferConnectDialog.qml
         qml/components/Gauge.qml
         qml/components/LineChart.qml
         qml/components/AboutDialog.qml
@@ -267,4 +269,66 @@ target_link_libraries(euclid-rui
 # plugins of their own and come along with Qt6::Gui. Only when the Qt in use was built with it.
 if(UNIX AND NOT APPLE AND TARGET Qt6::QWaylandIntegrationPlugin)
     qt_import_plugins(euclid-rui INCLUDE Qt6::QWaylandIntegrationPlugin)
+endif()
+
+# SFTP for the ETS "Connect" dialog (client/TransferClient.cpp). libssh, fetched and built static
+# with the app rather than looked for on the system, so the three release builds link the same
+# library the same way and nothing extra has to be installed to run the result. Its crypto is
+# OpenSSL's libcrypto - the static Qt does not link OpenSSL itself (it loads it at run time), so
+# there is no second copy to clash with.
+#
+# Optional: without OpenSSL, or with EUCLID_RUI_SFTP=OFF, the app builds without SFTP and the
+# dialog says so; FTP needs nothing and is always there.
+option(EUCLID_RUI_SFTP "Build the SFTP client (libssh) into the RUI" ON)
+if(EUCLID_RUI_SFTP)
+    # Static libcrypto everywhere, like the rest of the app: the installers then carry no OpenSSL
+    # of their own and depend on none on the target machine - a .deb built on one Ubuntu would
+    # otherwise ask for that release's libssl. On Windows also the static runtime (/MT), which is
+    # what the static Qt is built against.
+    set(OPENSSL_USE_STATIC_LIBS TRUE)
+    if(MSVC)
+        set(OPENSSL_MSVC_STATIC_RT TRUE)
+    endif()
+    find_package(OpenSSL)
+    if(OpenSSL_FOUND)
+        include(FetchContent)
+        set(BUILD_SHARED_LIBS OFF)
+        set(WITH_EXAMPLES OFF CACHE BOOL "" FORCE)
+        set(UNIT_TESTING OFF CACHE BOOL "" FORCE)
+        set(CLIENT_TESTING OFF CACHE BOOL "" FORCE)
+        set(SERVER_TESTING OFF CACHE BOOL "" FORCE)
+        set(WITH_SERVER OFF CACHE BOOL "" FORCE)
+        set(WITH_GSSAPI OFF CACHE BOOL "" FORCE)
+        set(WITH_ZLIB OFF CACHE BOOL "" FORCE)
+        set(WITH_PCAP OFF CACHE BOOL "" FORCE)
+        set(WITH_NACL OFF CACHE BOOL "" FORCE)
+        set(WITH_GCRYPT OFF CACHE BOOL "" FORCE)
+        set(WITH_MBEDTLS OFF CACHE BOOL "" FORCE)
+        set(WITH_SYMBOL_VERSIONING OFF CACHE BOOL "" FORCE)
+        set(WITH_EXEC OFF CACHE BOOL "" FORCE)
+        set(GLOBAL_CLIENT_CONFIG "" CACHE STRING "" FORCE)
+        set(GLOBAL_BIND_CONFIG "" CACHE STRING "" FORCE)
+        FetchContent_Declare(libssh
+                URL https://www.libssh.org/files/0.11/libssh-0.11.5.tar.xz
+                URL_HASH SHA256=6898ba9dd836d618b71dc7a4bb786a502c173cef5cafbf20fe5e0567ba4ea30c
+                DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+                EXCLUDE_FROM_ALL)
+        FetchContent_MakeAvailable(libssh)
+        # Third-party C, built as it is shipped. qt_standard_project_setup() turns AUTOMOC on for
+        # every target, this one included, and the empty mocs_compilation.cpp that produces is then
+        # compiled as C++ with libssh's C-only warning flags - a page of cc1plus noise for a library
+        # with no Qt in it. And libssh's own legacy layer calls its own deprecated API; those
+        # warnings are libssh's to fix, not ours to read on every clean build.
+        set_target_properties(ssh PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+        target_compile_options(ssh PRIVATE $<IF:$<C_COMPILER_ID:MSVC>,/w,-w>)
+        target_link_libraries(euclid-rui PRIVATE ssh OpenSSL::Crypto)
+        target_include_directories(euclid-rui PRIVATE "${libssh_SOURCE_DIR}/include" "${libssh_BINARY_DIR}/include")
+        target_compile_definitions(euclid-rui PRIVATE EUCLID_RUI_HAVE_SFTP LIBSSH_STATIC=1)
+        if(WIN32)
+            # What a static libssh and libcrypto need from Windows itself.
+            target_link_libraries(euclid-rui PRIVATE ws2_32 crypt32 iphlpapi advapi32 user32 bcrypt)
+        endif()
+    else()
+        message(WARNING "OpenSSL not found - building the RUI without its SFTP client")
+    endif()
 endif()
