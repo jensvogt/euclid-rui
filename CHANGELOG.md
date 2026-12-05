@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/jensvogt/euclid-rui/compare/v1.2.0...v1.3.0) (2026-12-05)
+
+
+### Features
+
+* add FTP/SFTP client ([3ebcafd](https://github.com/jensvogt/euclid-rui/commit/3ebcafdb66594b1a0edd90d2b650d3fe7673c308))
+
 ## [1.2.0](https://github.com/jensvogt/euclid-rui/compare/1.1.70...v1.2.0) (2026-12-05)
 
 
