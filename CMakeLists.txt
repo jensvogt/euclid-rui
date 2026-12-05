@@ -313,6 +313,15 @@ if(EUCLID_RUI_SFTP)
                 URL_HASH SHA256=6898ba9dd836d618b71dc7a4bb786a502c173cef5cafbf20fe5e0567ba4ea30c
                 DOWNLOAD_EXTRACT_TIMESTAMP TRUE
                 EXCLUDE_FROM_ALL)
+        if(MSVC)
+            # The static runtime (/MT) for libssh too, like the static Qt and this app. Without it
+            # libssh compiles against the DLL runtime (/MD) and the link fails on its __imp_strdup,
+            # __imp__stricmp and the like, which the static runtime does not have. libssh declares
+            # CMake 3.14, older than the policy (CMP0091) that lets CMAKE_MSVC_RUNTIME_LIBRARY decide
+            # - so the policy's default is set here, and its own directory picks it up.
+            set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
+            set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+        endif()
         FetchContent_MakeAvailable(libssh)
         # Third-party C, built as it is shipped. qt_standard_project_setup() turns AUTOMOC on for
         # every target, this one included, and the empty mocs_compilation.cpp that produces is then
