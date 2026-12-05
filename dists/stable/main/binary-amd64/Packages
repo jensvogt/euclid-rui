@@ -1636,3 +1636,21 @@ Description: no description given
 License: unknown
 Vendor: none
 
+Package: euclid-rui
+Architecture: amd64
+Version: 1.2.0
+Priority: optional
+Section: default
+Maintainer: <runner@runnervm986ps>
+Installed-Size: 105877
+Filename: pool/main/e/euclid-rui/euclid-rui-1.2.0-amd64.deb
+Size: 30920710
+MD5sum: 50809e28328189c9f6292063e2ca7b9b
+SHA1: 08f2f62349ffc0d2dbb27b3414c7d63fbd4109f4
+SHA256: ddae4bef86d12c8c33a1e5fcb972e7a183c19049a7a7c33624fc8c1cb41344f1
+SHA512: d2457aea55801eca47b488b3b5fb0f8ece954d170e4d4f48b0ba5a7684ba4c3291227d45f765956c765c4c491f9162110d840634ae54e58a7ea50d1fd18ab45b
+Homepage: http://example.com/no-uri-given
+Description: no description given
+License: unknown
+Vendor: none
+
