@@ -31,6 +31,32 @@ Item {
     }
     readonly property int totalCount: root.modules.length
 
+    // Sorted here for the same reason it is filtered and paged here: the whole registry is in hand
+    // and "list-modules" has no sort of its own. Name order by default, which is how a registry is
+    // read. State sorts by what the column shows (RUNNING, STOPPED, OOM_KILLED...) rather than the
+    // raw flag behind it, and Instances by how many are running. Ties fall back to the name, so
+    // equal rows keep one order from refresh to refresh.
+    property string sortKey: "name"
+    property bool sortAscending: true
+    function sortValue(row, key) {
+        if (key === "active") return root.stateText(row)
+        if (key === "autoRestart") return row.autoRestart ? 1 : 0
+        return row[key]
+    }
+    readonly property var sortedModules: {
+        const key = root.sortKey
+        const dir = root.sortAscending ? 1 : -1
+        return root.modules.slice().sort(function (a, b) {
+            const av = root.sortValue(a, key), bv = root.sortValue(b, key)
+            let c = 0
+            if (typeof av === "number" && typeof bv === "number") c = av - bv
+            else c = String(av === undefined || av === null ? "" : av).localeCompare(
+                         String(bv === undefined || bv === null ? "" : bv), undefined, { sensitivity: "base", numeric: true })
+            if (c === 0 && key !== "name") c = String(a.name).localeCompare(String(b.name))
+            return c * dir
+        })
+    }
+
     // Cut from the list already in hand: "list-modules" answers with the whole registry in one
     // response, so turning a page is not a re-query and the pager counts what arrived rather than
     // a total the server reported.
@@ -41,7 +67,7 @@ Item {
     // module, can shorten the list under a page that is now past its end - and an empty slice
     // reads as "no modules" rather than as a page that is no longer there.
     readonly property int clampedPageIndex: Math.min(Math.max(0, root.pageIndex), root.pageCount - 1)
-    readonly property var pagedModules: root.modules.slice(
+    readonly property var pagedModules: root.sortedModules.slice(
         root.clampedPageIndex * root.pageSize,
         root.clampedPageIndex * root.pageSize + root.pageSize)
 
@@ -123,21 +149,18 @@ Item {
         return row.runningInstances > 0 ? "RUNNING" : "STOPPED"
     }
 
-    // None of these are sortable: the server has no sort for "list-modules", and the rows are put
-    // in name order below - which is the order a registry is read in anyway.
+    // Every column sorts - in the client, see sortedModules above.
     readonly property var columns: [
         {
             title: "Module",
             key: "name",
             fill: true,
-            sortable: false,
             tooltip: "The module's name. An EAP application appears here under its runtime name "
                      + "rather than its application ID, because that is what the manager runs it as."
         },
         {
             title: "State",
             key: "active",
-            sortable: false,
             tooltip: "What the module's process pool is doing, as the manager sees it - not what "
                      + "it was asked to do.",
             formatter: function (v, row) { return root.stateText(row) },
@@ -146,7 +169,6 @@ Item {
         {
             title: "Instances",
             key: "runningInstances",
-            sortable: false,
             tooltip: "Instances running, against the ceiling the autoscaler may grow to. The floor "
                      + "is on the module's details page.",
             // Running against the ceiling the autoscaler may grow to, written the way the EAP
@@ -159,7 +181,6 @@ Item {
         {
             title: "Auto-restart",
             key: "autoRestart",
-            sortable: false,
             tooltip: "Whether the manager starts the module again when its process exits. \"No\" "
                      + "means a crash leaves it stopped until somebody starts it.",
             formatter: function (v) { return v ? "Yes" : "No" }
@@ -167,14 +188,12 @@ Item {
         {
             title: "Created",
             key: "created",
-            sortable: false,
             tooltip: "When the module was registered with the manager.",
             formatter: function (v) { return DateFormat.format(v) }
         },
         {
             title: "Modified",
             key: "modified",
-            sortable: false,
             tooltip: "When the module's definition last changed.",
             formatter: function (v) { return DateFormat.format(v) }
         }
@@ -651,6 +670,14 @@ Item {
                 error: root.error
                 lastUpdatedText: root.lastUpdatedText
                 searchPlaceholder: "Filter by module name..."
+                sortKey: root.sortKey
+                sortAscending: root.sortAscending
+                // A new order starts at its first page: page two of one order is not of another.
+                onSortRequested: (key, ascending) => {
+                    root.sortKey = key
+                    root.sortAscending = ascending
+                    root.pageIndex = 0
+                }
                 emptyText: root.prefix.length > 0 ? "No module matches that name." : "No modules registered."
                 // Back to the first page: page three of the unfiltered registry is not page three
                 // of what the filter leaves, and staying there lands somewhere arbitrary in it.
