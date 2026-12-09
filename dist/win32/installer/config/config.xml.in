@@ -16,10 +16,20 @@
     <!-- And this one *does* carry its extension - it is a PNG on every platform. Title bar of the
          installer window. -->
     <InstallerWindowIcon>euclid-rui.png</InstallerWindowIcon>
+    <!-- Where the maintenance tool looks for updates. The repogen output published to GitHub
+         Pages by the release workflow's "deploy" job. -->
     <RemoteRepositories>
         <Repository>
             <Url>https://jensvogt.github.io/euclid-rui</Url>
-            <Enabled>true</Enabled>
+            <!-- 1, not "true". IFW reads this as an integer - the manual only ever says "with 0
+                 disabling this repository" - so anything that is not a number reads as 0 and the
+                 repository arrives switched off, which is what left the "Use" box unticked in the
+                 maintenance tool's Repositories tab. Verified by installing the same package with
+                 each spelling and reading DefaultRepositories back out of maintenancetool.ini:
+                 1 and a missing element both store enabled, "true" stores exactly what 0 stores.
+                 Omitting the element entirely would do as well; it is kept and set so that the
+                 intent is written down rather than relied on as a default. -->
+            <Enabled>1</Enabled>
         </Repository>
     </RemoteRepositories>
 </Installer>
