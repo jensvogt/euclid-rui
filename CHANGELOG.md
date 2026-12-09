@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.1](https://github.com/jensvogt/euclid-rui/compare/1.4.0...v1.4.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* windows SFTP client ([d5da531](https://github.com/jensvogt/euclid-rui/commit/d5da5317ad6074a01f577e7ceddf657ebea9c2e5))
+* windows SFTP client ([78a5223](https://github.com/jensvogt/euclid-rui/commit/78a522376b737f609f6bdf45aa0671b94319f17c))
+
 ## [1.4.0](https://github.com/jensvogt/euclid-rui/compare/1.3.0...v1.4.0) (2026-12-06)
 
 
