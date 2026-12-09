@@ -676,6 +676,27 @@ void TransferWorker::sftpPut(const QString &localPath, const QString &remotePath
 // ── The client ─────────────────────────────────────────────────────────────────────────────────
 
 TransferClient::TransferClient(QObject *parent) : QObject(parent), m_worker(new TransferWorker) {
+#ifdef EUCLID_RUI_HAVE_SFTP
+    // libssh is linked statically here, and a statically linked libssh does not start itself:
+    // "If libssh is statically linked, it is necessary to explicitly call ssh_init() before
+    // calling any other provided API" (src/init.c). Without it ssh_connect() refuses every
+    // session with "Library not initialized." before a packet is sent.
+    //
+    // Only Windows ever saw that. libssh does start itself when it can - libssh_constructor() is
+    // tagged __attribute__((constructor)), which GCC and Clang honour even in a static library -
+    // but MSVC has no such attribute, so its own config.h leaves HAVE_CONSTRUCTOR_ATTRIBUTE
+    // undefined and the constructor is never called. The Linux and macOS builds have been
+    // initialising themselves all along, which is why this only ever failed in the Windows
+    // installer.
+    //
+    // Here rather than at the first connection: ssh_init() is global to the process and this runs
+    // on the main thread before the worker thread is started, so there is no moment where two
+    // threads could both be initialising. It is reference counted, so a second TransferClient
+    // costs nothing but a counter.
+    if (ssh_init() != SSH_OK)
+        qWarning("TransferClient: ssh_init() failed; SFTP sessions will not open");
+#endif
+
     m_worker->moveToThread(&m_thread);
     connect(&m_thread, &QThread::finished, m_worker, &QObject::deleteLater);
 
@@ -709,6 +730,12 @@ TransferClient::~TransferClient() {
     QMetaObject::invokeMethod(m_worker, &TransferWorker::close, Qt::BlockingQueuedConnection);
     m_thread.quit();
     m_thread.wait();
+
+#ifdef EUCLID_RUI_HAVE_SFTP
+    // The other half of ssh_init(), which a static libssh also asks for by hand. After the thread
+    // has been joined, so nothing is still inside the library when its resources go.
+    ssh_finalize();
+#endif
 }
 
 bool TransferClient::sftpAvailable() {

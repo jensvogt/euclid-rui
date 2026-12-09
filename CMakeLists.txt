@@ -280,15 +280,71 @@ endif()
 # Optional: without OpenSSL, or with EUCLID_RUI_SFTP=OFF, the app builds without SFTP and the
 # dialog says so; FTP needs nothing and is always there.
 option(EUCLID_RUI_SFTP "Build the SFTP client (libssh) into the RUI" ON)
+set(EUCLID_RUI_SFTP_STATUS "off - EUCLID_RUI_SFTP=OFF")
 if(EUCLID_RUI_SFTP)
-    # Static libcrypto everywhere, like the rest of the app: the installers then carry no OpenSSL
-    # of their own and depend on none on the target machine - a .deb built on one Ubuntu would
-    # otherwise ask for that release's libssl. On Windows also the static runtime (/MT), which is
-    # what the static Qt is built against.
-    set(OPENSSL_USE_STATIC_LIBS TRUE)
-    if(MSVC)
-        set(OPENSSL_MSVC_STATIC_RT TRUE)
+    # Which of the two builds this is. A release build links the static Qt and ships an installer
+    # that must stand on its own; a developer build links the ordinary shared Qt and ships
+    # nothing. They want opposite things from OpenSSL and from the MSVC runtime, and treating a
+    # developer build as though it were a release one is what left this machine without SFTP: it
+    # went looking for a static /MT libcrypto, found none, and quietly built the feature out.
+    #
+    # Asked of Qt6::Core rather than of a Qt variable, because the target's own type is the thing
+    # that actually decides how this app links.
+    get_target_property(_euclid_qt_core_type Qt6::Core TYPE)
+    set(EUCLID_RUI_STATIC_BUILD FALSE)
+    if(_euclid_qt_core_type STREQUAL "STATIC_LIBRARY")
+        set(EUCLID_RUI_STATIC_BUILD TRUE)
     endif()
+
+    if(EUCLID_RUI_STATIC_BUILD)
+        # Static libcrypto, like the rest of a release build: the installers then carry no OpenSSL
+        # of their own and depend on none on the target machine - a .deb built on one Ubuntu would
+        # otherwise ask for that release's libssl. On Windows also the static runtime (/MT), which
+        # is what the static Qt is built against.
+        set(OPENSSL_USE_STATIC_LIBS TRUE)
+        if(MSVC)
+            set(OPENSSL_MSVC_STATIC_RT TRUE)
+        endif()
+    endif()
+    # A developer build takes OpenSSL however it comes, and deliberately says nothing about it: it
+    # links the shared Qt and the default runtime, and a static /MT libcrypto is the one kind that
+    # cannot go into that. Nothing is shipped from such a build, so there is nothing for it to be
+    # self-contained for.
+
+    # Where to look when nobody said. The release workflow passes -DOPENSSL_ROOT_DIR, and Linux
+    # and macOS have OpenSSL where find_package already looks; Windows has no such place, so the
+    # usual ones are tried rather than giving up and building a different application. Hints only
+    # - an OPENSSL_ROOT_DIR given on the command line or already in the cache still wins.
+    if(WIN32 AND NOT OPENSSL_ROOT_DIR)
+        # The triplet that matches how this build links comes first: a static build cannot use the
+        # dynamic one, and a developer build cannot use the /MT static one.
+        if(EUCLID_RUI_STATIC_BUILD)
+            set(_euclid_openssl_triplets "x64-windows-static" "x64-windows")
+        else()
+            set(_euclid_openssl_triplets "x64-windows" "x64-windows-static-md")
+        endif()
+
+        set(_euclid_openssl_roots)
+        foreach(_vcpkg IN ITEMS "$ENV{VCPKG_INSTALLATION_ROOT}" "$ENV{VCPKG_ROOT}" "C:/vcpkg")
+            if(_vcpkg)
+                foreach(_triplet IN LISTS _euclid_openssl_triplets)
+                    list(APPEND _euclid_openssl_roots "${_vcpkg}/installed/${_triplet}")
+                endforeach()
+            endif()
+        endforeach()
+        # What the Windows installer from openssl.org and Qt's own optional OpenSSL component lay
+        # down, for a machine with no vcpkg at all.
+        list(APPEND _euclid_openssl_roots "C:/Program Files/OpenSSL-Win64" "$ENV{QTDIR}/../../Tools/OpenSSLv3/Win_x64")
+
+        foreach(_root IN LISTS _euclid_openssl_roots)
+            if(EXISTS "${_root}/include/openssl/ssl.h")
+                set(OPENSSL_ROOT_DIR "${_root}")
+                message(STATUS "OpenSSL: no OPENSSL_ROOT_DIR given, using ${_root}")
+                break()
+            endif()
+        endforeach()
+    endif()
+
     find_package(OpenSSL)
     if(OpenSSL_FOUND)
         include(FetchContent)
@@ -314,13 +370,22 @@ if(EUCLID_RUI_SFTP)
                 DOWNLOAD_EXTRACT_TIMESTAMP TRUE
                 EXCLUDE_FROM_ALL)
         if(MSVC)
-            # The static runtime (/MT) for libssh too, like the static Qt and this app. Without it
-            # libssh compiles against the DLL runtime (/MD) and the link fails on its __imp_strdup,
-            # __imp__stricmp and the like, which the static runtime does not have. libssh declares
-            # CMake 3.14, older than the policy (CMP0091) that lets CMAKE_MSVC_RUNTIME_LIBRARY decide
-            # - so the policy's default is set here, and its own directory picks it up.
+            # libssh has to be built against the same runtime as the app it is linked into, and
+            # which one that is depends on the build. A release build is /MT, like the static Qt;
+            # a developer build is /MD, which is what CMake would pick anyway and is stated here
+            # so it cannot drift. Getting it wrong fails at the link: a /MD libssh in a /MT app
+            # cannot resolve __imp_strdup, __imp__stricmp and the rest, and a /MT libssh in a /MD
+            # app brings a second copy of the runtime with it.
+            #
+            # libssh declares CMake 3.14, older than the policy (CMP0091) that lets
+            # CMAKE_MSVC_RUNTIME_LIBRARY decide - so the policy's default is set here, and its own
+            # directory picks it up.
             set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
-            set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+            if(EUCLID_RUI_STATIC_BUILD)
+                set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+            else()
+                set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+            endif()
         endif()
         FetchContent_MakeAvailable(libssh)
         # Third-party C, built as it is shipped. qt_standard_project_setup() turns AUTOMOC on for
@@ -337,7 +402,17 @@ if(EUCLID_RUI_SFTP)
             # What a static libssh and libcrypto need from Windows itself.
             target_link_libraries(euclid-rui PRIVATE ws2_32 crypt32 iphlpapi advapi32 user32 bcrypt)
         endif()
+        set(EUCLID_RUI_SFTP_STATUS "on - libssh 0.11.5, OpenSSL ${OPENSSL_VERSION}")
     else()
-        message(WARNING "OpenSSL not found - building the RUI without its SFTP client")
+        set(EUCLID_RUI_SFTP_STATUS "off - no OpenSSL found")
+        message(WARNING
+                "OpenSSL not found - building the RUI without its SFTP client. The ETS Connect "
+                "dialog will offer FTP only and say so for SFTP. Install OpenSSL and configure "
+                "again, or pass -DOPENSSL_ROOT_DIR=<prefix>; -DEUCLID_RUI_SFTP=OFF silences this.")
     endif()
 endif()
+
+# Last word on the one feature that can be absent from an otherwise complete build. The warning
+# above scrolls past in a normal configure, and the first anyone knew of it being off was the
+# Connect dialog saying so at run time - by which point the build is long finished.
+message(STATUS "euclid-rui: SFTP client ${EUCLID_RUI_SFTP_STATUS}")
