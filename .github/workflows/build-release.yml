@@ -386,6 +386,15 @@ jobs:
       APT_DIST: "stable"
       APT_COMPONENT: "main"
       APT_ARCH: "amd64"
+      # How many releases stay installable from the APT repository. The pool is copied whole into
+      # the GitHub Pages artifact by the "deploy" job, and Pages refuses anything over 1 GB - at
+      # roughly 27 MB a package the pool passed that on its own around release 40 and reached
+      # 2.4 GB over 96 of them, which is what made deploy-pages warn and then sit in
+      # "syncing_files". Ten is about 270 MB, which leaves the rest of the site room to grow.
+      #
+      # Only the repository is trimmed. Every release stays downloadable from its GitHub release
+      # page, which is where anything older than this is to be fetched from.
+      APT_POOL_KEEP: "10"
     steps:
       - name: Install apt-ftparchive + gnupg
         run: |
@@ -402,7 +411,10 @@ jobs:
         run: |
           set -euo pipefail
           if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}.git" "$REPO_BRANCH" >/dev/null; then
-            git clone --branch "$REPO_BRANCH" --single-branch "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apt-repo
+            # --depth 1: only the tip is wanted. The published state is the pool plus indices
+            # generated from it, and the commit step below replaces the history outright, so
+            # fetching it would be downloading several gigabytes to throw away.
+            git clone --depth 1 --branch "$REPO_BRANCH" --single-branch "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apt-repo
           else
             mkdir apt-repo
             cd apt-repo
@@ -416,6 +428,26 @@ jobs:
           POOL_DIR="apt-repo/pool/main/e/euclid-rui"
           mkdir -p "$POOL_DIR"
           cp artifacts/linux/*.deb "$POOL_DIR/"
+
+      # Before the indices are built, so apt-ftparchive describes what is actually left and the
+      # Packages file never advertises a .deb that is no longer there.
+      - name: Prune old packages from the pool
+        run: |
+          set -euo pipefail
+          POOL_DIR="apt-repo/pool/main/e/euclid-rui"
+          cd "$POOL_DIR"
+
+          # Version sort, so 1.1.9 comes before 1.1.10 rather than after it the way a plain sort
+          # would have it - which would prune the newest releases and keep the oldest.
+          mapfile -t stale < <(ls -1 *.deb 2>/dev/null | sort -V | head -n "-${APT_POOL_KEEP}")
+
+          if [ "${#stale[@]}" -eq 0 ]; then
+            echo "Pool holds $(ls -1 *.deb | wc -l) package(s); nothing to prune."
+          else
+            for stale_deb in "${stale[@]}"; do echo "pruning ${stale_deb}"; done
+            rm -f -- "${stale[@]}"
+            echo "Pool now holds $(ls -1 *.deb | wc -l) package(s), $(du -sh . | cut -f1)."
+          fi
 
       - name: Import GPG signing key
         run: echo "${{ secrets.APT_GPG_PRIVATE_KEY }}" | gpg --batch --import
@@ -453,15 +485,33 @@ jobs:
             --clearsign -o "dists/$APT_DIST/InRelease" "dists/$APT_DIST/Release"
           gpg --export --armor "${{ secrets.APT_GPG_KEY_ID }}" > euclid-rui.gpg.asc
 
+      # Published as a single root commit each time, replacing whatever was there, rather than as
+      # one more commit on a chain.
+      #
+      # Pruning the pool frees nothing on its own: a .deb removed from the tip is still in every
+      # commit that carried it, so the branch went on holding all 96 of them - 2.4 GB - and every
+      # clone of it paid for that. Nothing here is worth keeping history for either. The branch is
+      # entirely derived: the pool is rebuilt from the release artifacts and the indices are
+      # generated from the pool, so an old commit describes a repository state that is not valid
+      # any more and that nobody can usefully check out. The packages themselves remain on their
+      # GitHub release pages, which is the record.
+      #
+      # Discarding .git and starting again is what makes it one commit: the push is to an explicit
+      # URL rather than to a configured remote, so nothing from the clone is needed to send it.
       - name: Commit and push apt-repo branch
         run: |
           set -euo pipefail
           cd apt-repo
+          rm -rf .git
+          git init -q -b "$REPO_BRANCH"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "chore: publish euclid-rui ${SEMVER} to apt repo" || { echo "Nothing to commit"; exit 0; }
-          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:$REPO_BRANCH"
+          git commit -q -m "chore: publish euclid-rui ${SEMVER} to apt repo" || { echo "Nothing to commit"; exit 0; }
+          # --force because this root commit shares no ancestry with what it replaces, which is
+          # the point of it.
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:$REPO_BRANCH"
+          echo "Published $(git rev-parse --short HEAD) - $(du -sh --exclude=.git . | cut -f1) in $(git ls-files | wc -l) files."
 
   build-macos:
     name: Build & Package (macOS)
