@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.3](https://github.com/jensvogt/euclid-rui/compare/1.4.2...v1.4.3) (2026-12-09)
+
+
+### Bug Fixes
+
+* windows installer and default repo ([ec0b826](https://github.com/jensvogt/euclid-rui/commit/ec0b8267cbb2e2cf158bb6806aa121f886806cb5))
+
 ## [1.4.2](https://github.com/jensvogt/euclid-rui/compare/1.4.1...v1.4.2) (2026-12-09)
 
 
