@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.6](https://github.com/jensvogt/euclid-rui/compare/1.4.5...v1.4.6) (2026-12-12)
+
+
+### Bug Fixes
+
+* delete single job run history, breadcrumbs fixed ([44d3aa9](https://github.com/jensvogt/euclid-rui/commit/44d3aa9b778ed521a8b36a6e73a16e3275eca44d))
+
 ## [1.4.5](https://github.com/jensvogt/euclid-rui/compare/1.4.4...v1.4.5) (2026-12-12)
 
 
