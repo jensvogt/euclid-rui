@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.5](https://github.com/jensvogt/euclid-rui/compare/1.4.4...v1.4.5) (2026-12-12)
+
+
+### Bug Fixes
+
+* delete job run history ([f8a83d3](https://github.com/jensvogt/euclid-rui/commit/f8a83d34967af05626d357eb34b15ec7f7fafa58))
+
 ## [1.4.4](https://github.com/jensvogt/euclid-rui/compare/1.4.3...v1.4.4) (2026-12-12)
 
 
