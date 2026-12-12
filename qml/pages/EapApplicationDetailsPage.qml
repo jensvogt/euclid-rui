@@ -29,6 +29,126 @@ Item {
     // case, which is what makes them the thing worth editing here.
     property bool savingArguments: false
 
+    // The cron schedule of a JOB. Edited in place - one field - and sent as update-application's
+    // "schedule", which the server checks before storing (an expression it cannot read is refused
+    // here, rather than stored and never fired). Empty unschedules: the job then runs only when it
+    // is started. EAP evaluates schedules in UTC, so the next run is shown in local time beside it.
+    readonly property bool isJob: root.detail("type", "") === "JOB"
+    readonly property string schedule: root.detail("schedule", "")
+    readonly property string nextRunAt: root.detail("nextRunAt", "")
+    property bool savingSchedule: false
+    property string scheduleError: ""
+    property string scheduleNote: ""
+
+    // A save answered, or a refresh that brought a changed schedule: the field shows what is stored
+    // again, whatever it was edited to.
+    onScheduleChanged: scheduleField.text = Qt.binding(function () { return root.schedule })
+    onApplicationIdChanged: {
+        root.scheduleError = ""
+        root.scheduleNote = ""
+        root.jobRuns = []
+        root.jobRunTotal = 0
+        root.jobRunPageIndex = 0
+        root.jobRunsError = ""
+    }
+
+    // A JOB's history: its runs, newest first, as EAP recorded them - list-job-runs. Paged by the
+    // server. Read with the rest of the page, so a run that finishes while this is open turns up.
+    property var jobRuns: []
+    property int jobRunTotal: 0
+    property int jobRunPageIndex: 0
+    property int jobRunPageSize: 10
+    property bool jobRunsLoading: false
+    property string jobRunsError: ""
+    property string jobRunsUpdated: "—"
+
+    function loadJobRuns() {
+        if (!root.loggedIn || !root.isJob || root.applicationId.length === 0) return
+        root.jobRunsLoading = true
+        eapClient.fetchJobRuns(root.applicationId, root.jobRunPageIndex, root.jobRunPageSize)
+    }
+    onIsJobChanged: if (isJob && visible) loadJobRuns()
+
+    function jobRunStateColor(state) {
+        if (state === "COMPLETED") return "#4cd97b"
+        if (state === "RUNNING") return "#4f8cff"
+        if (state === "CRASHED" || state === "OOM_KILLED") return "#ff6b6b"
+        if (state === "LOST") return "#ffb545"
+        return "#9aa1ac"
+    }
+
+    // 950 ms, 42 s, 3 min 12 s, 2 h 05 min - a run is read for whether it took as long as usual.
+    function formatDuration(ms) {
+        const n = Number(ms)
+        if (!(n >= 0)) return "—"
+        if (n < 1000) return n + " ms"
+        const sec = Math.floor(n / 1000)
+        if (sec < 60) return sec + " s"
+        const min = Math.floor(sec / 60)
+        if (min < 60) return min + " min " + (sec % 60) + " s"
+        const h = Math.floor(min / 60)
+        return h + " h " + String(min % 60).padStart(2, "0") + " min"
+    }
+
+    readonly property var jobRunColumns: [
+        {
+            title: "Started",
+            key: "startedAt",
+            sortable: false,
+            formatter: function (v) { return DateFormat.format(v) }
+        },
+        {
+            title: "State",
+            key: "state",
+            sortable: false,
+            tooltip: "COMPLETED: exited 0. CRASHED: exited otherwise. OOM_KILLED: over its memory limit. "
+                     + "STOPPED: stopped on request. LOST: its end was never reported - the same slot "
+                     + "started again first. RUNNING: still going.",
+            colorFor: function (v) { return root.jobRunStateColor(v) }
+        },
+        {
+            title: "Duration",
+            key: "elapsedMs",
+            sortable: false,
+            tooltip: "How long it ran - or, while it runs, how long so far.",
+            formatter: function (v, row) {
+                return root.formatDuration(v) + (row && row.state === "RUNNING" ? " so far" : "")
+            }
+        },
+        {
+            title: "Ended",
+            key: "endedAt",
+            sortable: false,
+            formatter: function (v) { return v && String(v).length > 0 ? DateFormat.format(v) : "—" }
+        },
+        {
+            title: "Exit",
+            key: "exit",
+            fill: true,
+            sortable: false,
+            tooltip: "How the process ended, in the worker's words.",
+            formatter: function (v) { return v && String(v).length > 0 ? v : "—" }
+        },
+        {
+            title: "Ran on",
+            key: "host",
+            sortable: false,
+            tooltip: "The host - or node - the run's process was started on.",
+            formatter: function (v, row) {
+                const where = v && String(v).length > 0 ? v : (row ? row.node : "")
+                return where && String(where).length > 0 ? where : "manager"
+            }
+        },
+        { title: "Instance", key: "instanceId", sortable: false, hidden: true }
+    ]
+
+    function saveSchedule(value) {
+        root.scheduleError = ""
+        root.scheduleNote = ""
+        root.savingSchedule = true
+        eapClient.updateApplication(root.applicationId, { schedule: value })
+    }
+
     readonly property var arguments: root.detail("arguments", [])
 
     // The interpreter the runtime brings, for showing what the arguments will follow. Mirrors
@@ -540,6 +660,7 @@ Item {
         // Nothing to do with this application, and asked for with it all the same: it is the
         // answer to "why is my application waiting on that site", which is asked here.
         root.refreshEgress()
+        root.loadJobRuns()
     }
 
     // Measures the artifact through ESM, for the one case that still needs it: a definition from
@@ -634,7 +755,29 @@ Item {
         function onApplicationsFailed(message) {
             root.error = message
         }
+        function onJobRunsLoaded(applicationId, runs, total) {
+            if (applicationId !== root.applicationId) return
+            root.jobRunsLoading = false
+            root.jobRunsError = ""
+            root.jobRuns = runs
+            root.jobRunTotal = total
+            root.jobRunsUpdated = Qt.formatDateTime(new Date(), "hh:mm:ss")
+        }
+        function onJobRunsFailed(applicationId, message) {
+            if (applicationId !== root.applicationId) return
+            root.jobRunsLoading = false
+            // A server from before job history answers "Action not implemented: list-job-runs";
+            // say what that means rather than showing the raw refusal.
+            root.jobRunsError = /not implemented/i.test(message)
+                    ? "This euclid server does not record job runs yet - update EAP to see the history."
+                    : message
+        }
         function onApplicationStateFailed(message) {
+            if (root.savingSchedule) {
+                root.savingSchedule = false
+                root.scheduleError = message
+                return
+            }
             root.deleting = false
             root.savingEnvironment = false
             root.savingRuntime = false
@@ -648,6 +791,12 @@ Item {
         }
         function onApplicationStateChanged(applicationId, desiredState) {
             if (applicationId !== root.applicationId) return
+            if (root.savingSchedule) {
+                root.savingSchedule = false
+                root.scheduleNote = scheduleField.text.trim().length > 0
+                        ? "Schedule saved. The next run below is worked out from it."
+                        : "Unscheduled: the job now runs only when it is started."
+            }
             root.savingEnvironment = false
             root.savingRuntime = false
             root.savingNodeLabels = false
@@ -1025,7 +1174,7 @@ Item {
                         columnSpacing: 24
                         rowSpacing: 16
 
-                        DetailField { width: (identityCol.width - 48) / 3; label: "Application ID"; value: root.applicationId }
+                        DetailField { width: (identityCol.width - 48) / 3; label: "Application ID"; value: root.applicationId; copyable: true }
                         DetailField {
                             width: (identityCol.width - 48) / 3
                             // The one field on this page that an operator takes to a host: the
@@ -1201,6 +1350,176 @@ Item {
                         label: "Started as"
                         value: root.commandLineText(root.arguments)
                         copyable: true
+                    }
+                }
+            }
+
+            // The schedule - a JOB's only. See saveSchedule().
+            Rectangle {
+                width: parent.width
+                height: scheduleCol.implicitHeight + 40
+                radius: 14
+                color: "#20242e"
+                border.color: "#2c313c"
+                border.width: 1
+                visible: root.isJob
+
+                Column {
+                    id: scheduleCol
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 20
+                    spacing: 14
+
+                    Row {
+                        spacing: 10
+                        Text { text: "Schedule"; color: "white"; font.pixelSize: 15; font.bold: true }
+                        BusyIndicator {
+                            running: root.savingSchedule
+                            visible: root.savingSchedule
+                            width: 18
+                            height: 18
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                    }
+
+                    Row {
+                        width: parent.width
+                        spacing: 12
+
+                        TextField {
+                            id: scheduleField
+                            width: Math.min(360, parent.width - saveScheduleButton.width - unscheduleButton.width - 24)
+                            placeholderText: "e.g. 30 1 * * *  or  @daily"
+                            font.family: "monospace"
+                            Material.accent: "#4f8cff"
+                            selectByMouse: true
+                            enabled: !root.savingSchedule && root.loggedIn
+                            // Follows what is stored until edited, and again once a save is
+                            // answered - see onScheduleChanged.
+                            text: root.schedule
+                            Keys.onReturnPressed: if (saveScheduleButton.enabled) saveScheduleButton.clicked()
+                            Keys.onEscapePressed: text = Qt.binding(function () { return root.schedule })
+                        }
+                        Button {
+                            id: saveScheduleButton
+                            text: "Save"
+                            highlighted: true
+                            anchors.verticalCenter: scheduleField.verticalCenter
+                            Material.theme: Material.Dark
+                            Material.accent: "#4f8cff"
+                            enabled: !root.savingSchedule && root.loggedIn
+                                     && scheduleField.text.trim().length > 0 && scheduleField.text.trim() !== root.schedule
+                            onClicked: root.saveSchedule(scheduleField.text.trim())
+                        }
+                        Button {
+                            id: unscheduleButton
+                            text: "Unschedule"
+                            flat: true
+                            anchors.verticalCenter: scheduleField.verticalCenter
+                            Material.theme: Material.Dark
+                            enabled: !root.savingSchedule && root.loggedIn && root.schedule.length > 0
+                            onClicked: {
+                                scheduleField.text = ""
+                                root.saveSchedule("")
+                            }
+                        }
+                    }
+
+                    DetailField {
+                        width: scheduleCol.width
+                        label: "Next run"
+                        value: root.nextRunAt.length > 0
+                               ? DateFormat.format(root.nextRunAt) + " (local time)"
+                               : (root.schedule.length > 0 ? "—" : "Not scheduled - runs only when started")
+                    }
+
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        color: "#9aa1ac"
+                        font.pixelSize: 12
+                        text: "Five cron fields - minute, hour, day of month, month, day of week - or @hourly, @daily, "
+                              + "@weekly, @monthly, @yearly. Evaluated in UTC: \"30 1 * * *\" is 01:30 UTC, which is "
+                              + "02:30 in Central European winter time and 03:30 in summer. Checked by the server before it "
+                              + "is stored, so an expression it cannot read is refused here rather than never firing."
+                    }
+
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        color: "#e0a458"
+                        font.pixelSize: 12
+                        visible: root.scheduleNote.length > 0
+                        text: root.scheduleNote
+                    }
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        color: "#ff6b6b"
+                        font.pixelSize: 12
+                        visible: root.scheduleError.length > 0
+                        text: root.scheduleError
+                    }
+                }
+            }
+
+            // History - a JOB's only. See loadJobRuns().
+            Rectangle {
+                width: parent.width
+                height: jobRunsCol.implicitHeight + 40
+                radius: 14
+                color: "#20242e"
+                border.color: "#2c313c"
+                border.width: 1
+                visible: root.isJob
+
+                Column {
+                    id: jobRunsCol
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 20
+                    spacing: 14
+
+                    Text {
+                        text: "Run History (" + root.jobRunTotal + ")"
+                        color: "white"
+                        font.pixelSize: 15
+                        font.bold: true
+                    }
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        color: "#9aa1ac"
+                        font.pixelSize: 12
+                        text: "Every run of this job, newest first - started by its schedule or by hand. Runs are "
+                              + "kept for a while and then expire on the server."
+                    }
+
+                    DataTable {
+                        width: parent.width
+                        columns: root.jobRunColumns
+                        rows: root.jobRuns
+                        totalCount: root.jobRunTotal
+                        pageSize: root.jobRunPageSize
+                        pageIndex: root.jobRunPageIndex
+                        loading: root.jobRunsLoading
+                        error: root.jobRunsError
+                        lastUpdatedText: root.jobRunsUpdated
+                        searchable: false
+                        emptyText: "No runs yet." + (root.schedule.length > 0 ? " The next is due by its schedule." : "")
+                        onRefreshRequested: root.loadJobRuns()
+                        onPageChanged: (index) => {
+                            root.jobRunPageIndex = index
+                            root.loadJobRuns()
+                        }
+                        onPageSizeRequested: (size) => {
+                            root.jobRunPageSize = size
+                            root.jobRunPageIndex = 0
+                            root.loadJobRuns()
+                        }
                     }
                 }
             }

@@ -36,10 +36,20 @@ Item {
     // rows keep a stable order from one refresh to the next.
     property string sortKey: "applicationId"
     property bool sortAscending: true
+
+    // Services and jobs apart, one tab each. A JOB runs to completion and nothing restarts it; a
+    // service - PROCESS, or a type this build has no word for, which runs as one - is held at its
+    // instance count. Read differently, so listed apart: a finished job is not a stopped service.
+    // Kept across visits, so coming back from a job's page lands on the jobs again.
+    property string typeTab: "services"
+    readonly property var services: root.applications.filter(a => a.type !== "JOB")
+    readonly property var jobs: root.applications.filter(a => a.type === "JOB")
+    readonly property var tabApplications: root.typeTab === "jobs" ? root.jobs : root.services
+
     readonly property var sortedApplications: {
         const key = root.sortKey
         const dir = root.sortAscending ? 1 : -1
-        return root.applications.slice().sort(function (a, b) {
+        return root.tabApplications.slice().sort(function (a, b) {
             const av = a[key], bv = b[key]
             let c = 0
             if (typeof av === "number" && typeof bv === "number") c = av - bv
@@ -51,7 +61,7 @@ Item {
         })
     }
 
-    readonly property int pageCount: Math.max(1, Math.ceil(root.applications.length / root.pageSize))
+    readonly property int pageCount: Math.max(1, Math.ceil(root.tabApplications.length / root.pageSize))
     // Clamped rather than left where it was: filtering or a refresh can shorten the list under a
     // page that is now past its end, and that would read as "no applications" rather than as a
     // page that is no longer there.
@@ -84,7 +94,17 @@ Item {
         return "#9aa1ac"
     }
 
-    readonly property var columns: [
+    // The table's columns for the tab on screen - see allColumns. No Type column: the tab is the
+    // type. A job has no Desired column - it is started by its schedule or by hand and finishes,
+    // so "asked to be RUNNING" says little - and gets Next start instead, which is what a job's row
+    // is read for.
+    readonly property var columns: root.allColumns.filter(function (column) {
+        if (column.jobsOnly) return root.typeTab === "jobs"
+        if (column.key === "desiredState") return root.typeTab !== "jobs"
+        return true
+    })
+
+    readonly property var allColumns: [
         {
             title: "Application ID",
             key: "applicationId",
@@ -123,28 +143,6 @@ Item {
                      + "and the artifact's checksum with it."
         },
         {
-            // What the row beside it means: a PROCESS is held at its instance count and an exit is
-            // a fault, a JOB runs to completion and nothing restarts it. Without this, a finished
-            // job and a dead process read identically down the State column - and only one of them
-            // is something to go and look at.
-            //
-            // The identity each runs as is on the details page: it is a name nobody scans a list
-            // for, where the type changes how every other column is read.
-            title: "Type",
-            key: "type",
-            tooltip: "PROCESS: held at its instance count, and an exit is a fault.\n"
-                     + "JOB: runs to completion, and nothing restarts it - so a finished job is not "
-                     + "something to go and look at.\n"
-                     + "UNKNOWN: a type this build has no word for, written by a newer euclid. It "
-                     + "runs here as a PROCESS.",
-            colorFor: function (v) {
-                // UNKNOWN is a type this build does not have a word for - written by a newer
-                // euclid, run here as a PROCESS - so it is marked rather than printed flat.
-                if (v === "UNKNOWN") return "#ffb545"
-                return v === "JOB" ? "#c56bff" : "#c4c9d1"
-            }
-        },
-        {
             title: "State",
             key: "state",
             tooltip: "What the pool is actually doing. A crash reads as its own state rather than "
@@ -158,6 +156,18 @@ Item {
                      + "the reconciler is what makes \"State\" catch up. The two disagreeing is the "
                      + "manager saying it could not get there.",
             colorFor: function (v) { return root.stateColor(v) }
+        },
+        {
+            // When the scheduler next starts the job: the server's own reading of its cron
+            // expression, in local time here. A job without a schedule runs only when started.
+            title: "Next start",
+            key: "nextRunAt",
+            jobsOnly: true,
+            tooltip: "When the job's schedule next starts it, in local time. The schedule itself is "
+                     + "evaluated in UTC. \"On demand\" is a job with no schedule: it runs only when "
+                     + "somebody starts it.",
+            formatter: function (v) { return v && String(v).length > 0 ? DateFormat.format(v) : "On demand" },
+            colorFor: function (v) { return v && String(v).length > 0 ? "#c4c9d1" : "#6b7280" }
         },
         // Running against the ceiling the pool may grow to, which is the pair that says whether
         // there is headroom left. The floor is on the details page: it matters when scaling, not
@@ -1345,6 +1355,11 @@ Item {
         property var declarationFileNames: []
         property string declarationSummary: ""
         property bool uploadingDeclaration: false
+        // Use only: what the files own, this application only uses - every access level an owner
+        // has, granted on the objects another application owns, and nothing created, changed or
+        // deleted. For the same service again as a cron job under another profile, say. EAP refuses
+        // a second owner; see EapClient::mergeDeclaration().
+        property bool declarationUseOnly: false
 
         readonly property string declarationKey: applicationIdField.text.trim().length > 0
                                                  ? applicationIdField.text.trim() + ".euclid.json" : ""
@@ -1379,6 +1394,23 @@ Item {
         // "image-processing" leaves it empty, which is the case that has to be filled in by hand.
         // Cleared rather than left behind when the key stops carrying one: a version derived from a
         // key that is no longer there belongs to no build.
+        // An artifact already deployed for another application - the same build again, as a cron
+        // JOB under another profile, say. Its key, its version exactly as that application has it
+        // (rather than read back out of the name), and the runtime it starts under. Nothing is
+        // uploaded: the bytes are in the bucket already.
+        function useExistingArtifact(application) {
+            createApplicationDialog.pendingFile = ""
+            createApplicationDialog.versionEdited = false
+            artifactField.text = application.artifactKey
+            if (application.version && String(application.version).length > 0) {
+                versionField.text = application.version
+                createApplicationDialog.versionEdited = true
+            }
+            const runtimeIndex = runtimeCombo.model.indexOf(application.runtime)
+            if (runtimeIndex >= 0) runtimeCombo.currentIndex = runtimeIndex
+            createApplicationDialog.errorText = ""
+        }
+
         function deriveVersion() {
             if (createApplicationDialog.versionEdited) return
             versionField.text = createApplicationDialog.versionFromName(artifactField.text.trim())
@@ -1405,7 +1437,7 @@ Item {
             createApplicationDialog.declarationSummary = ""
             if (sources.length === 0) return
 
-            const merged = eapClient.mergeDeclaration(sources, "")
+            const merged = eapClient.mergeDeclaration(sources, "", createApplicationDialog.declarationUseOnly)
             if (merged.error.length > 0) {
                 createApplicationDialog.declarationSources = []
                 createApplicationDialog.errorText = merged.error
@@ -1414,6 +1446,7 @@ Item {
             createApplicationDialog.declarationFileNames = merged.fileNames
             createApplicationDialog.declarationSummary = merged.fileNames.length + " file(s)  ·  owns "
                     + merged.creates + ", uses " + merged.uses
+                    + (merged.skippedRoutes > 0 ? "  ·  " + merged.skippedRoutes + " route(s) left out" : "")
         }
 
         // Straight after the artifact, and before the application exists: the declaration is read
@@ -1423,7 +1456,8 @@ Item {
         // Written as text through put-object, which is what the merged document is.
         function uploadDeclaration() {
             const merged = eapClient.mergeDeclaration(createApplicationDialog.declarationSources,
-                                                      applicationIdField.text.trim())
+                                                      applicationIdField.text.trim(),
+                                                      createApplicationDialog.declarationUseOnly)
             if (merged.error.length > 0) {
                 createApplicationDialog.creating = false
                 createApplicationDialog.errorText = merged.error
@@ -1479,6 +1513,7 @@ Item {
             createApplicationDialog.declarationFileNames = []
             createApplicationDialog.declarationSummary = ""
             createApplicationDialog.uploadingDeclaration = false
+            createApplicationDialog.declarationUseOnly = false
             createApplicationDialog.bytesSent = 0
             createApplicationDialog.bytesTotal = 0
             // PROCESS first in the model, and the default the server applies to a create that
@@ -1717,7 +1752,7 @@ Item {
 
                             TextField {
                                 id: artifactField
-                                width: artifactColumn.width - uploadButton.width - 8
+                                width: artifactColumn.width - uploadButton.width - existingArtifactButton.width - 16
                                 placeholderText: "object key, e.g. euclid-inbox-app.jar"
                                 Material.accent: "#4f8cff"
                                 selectByMouse: true
@@ -1735,6 +1770,64 @@ Item {
                                 Material.accent: "#4f8cff"
                                 enabled: !createApplicationDialog.creating
                                 onClicked: artifactFileDialog.open()
+                            }
+                            Button {
+                                id: existingArtifactButton
+                                text: "Existing…"
+                                flat: true
+                                Material.theme: Material.Dark
+                                Material.accent: "#4f8cff"
+                                enabled: !createApplicationDialog.creating && root.applications.length > 0
+                                onClicked: existingArtifactMenu.popup(existingArtifactButton, 0, existingArtifactButton.height)
+                                ToolTip.visible: hovered
+                                ToolTip.delay: 500
+                                ToolTip.text: "Use the artifact of an application deployed already - its key, version "
+                                              + "and runtime. Nothing is uploaded."
+                            }
+                        }
+
+                        // The deployed applications, each with the build it runs. By application
+                        // rather than by key, because that is how somebody looking for "the golden
+                        // record jar" thinks of it - two applications on one build are two lines.
+                        Menu {
+                            id: existingArtifactMenu
+                            width: Math.min(620, createApplicationDialog.width - 40)
+                            Material.theme: Material.Dark
+                            Material.accent: "#4f8cff"
+
+                            Repeater {
+                                // Only builds in the bucket this dialog deploys from: the new
+                                // application names its artifact by key in "apps", so a key from
+                                // another bucket would not be found.
+                                model: root.applications.filter(a => a.artifactKey && a.artifactKey.length > 0
+                                                                     && (root.applicationsBucketErn.length === 0
+                                                                         || a.bucketErn === root.applicationsBucketErn))
+                                                        .slice().sort((a, b) => String(a.applicationId).localeCompare(String(b.applicationId)))
+                                MenuItem {
+                                    required property var modelData
+                                    width: existingArtifactMenu.width
+                                    contentItem: Column {
+                                        spacing: 2
+                                        Text {
+                                            text: modelData.applicationId + (modelData.type === "JOB" ? "  ·  job" : "")
+                                            color: "white"
+                                            font.pixelSize: 13
+                                            elide: Text.ElideRight
+                                            width: existingArtifactMenu.width - 32
+                                        }
+                                        Text {
+                                            text: modelData.artifactKey
+                                                  + (modelData.version ? "  ·  " + modelData.version : "")
+                                                  + "  ·  " + modelData.runtime
+                                            color: "#9aa1ac"
+                                            font.pixelSize: 11
+                                            font.family: "monospace"
+                                            elide: Text.ElideMiddle
+                                            width: existingArtifactMenu.width - 32
+                                        }
+                                    }
+                                    onTriggered: createApplicationDialog.useExistingArtifact(modelData)
+                                }
                             }
                         }
 
@@ -1856,6 +1949,29 @@ Item {
                                 color: "#6b7280"
                                 font.pixelSize: 11
                             }
+                        }
+
+                        CheckBox {
+                            id: useOnlyCheck
+                            text: "Use only - don't own"
+                            visible: createApplicationDialog.hasDeclaration
+                            checked: createApplicationDialog.declarationUseOnly
+                            enabled: !createApplicationDialog.creating
+                            Material.theme: Material.Dark
+                            Material.accent: "#4f8cff"
+                            // Merged again at once, so the counts beside the files say what will
+                            // actually be applied.
+                            onToggled: {
+                                createApplicationDialog.declarationUseOnly = checked
+                                createApplicationDialog.setDeclarationSources(createApplicationDialog.declarationSources)
+                            }
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 500
+                            ToolTip.text: "For files written for another application - the same service as a cron job, "
+                                          + "say. Everything they create becomes something this application uses, with "
+                                          + "every access an owner has, and their applicationId is dropped. Nothing is "
+                                          + "created, changed or deleted on this application's account: the owner's "
+                                          + "declaration still decides what exists. Routes are left out."
                         }
 
                         Text {
@@ -2032,20 +2148,48 @@ Item {
                 }
             }
 
+            TabBar {
+                id: typeTabs
+                width: Math.min(parent.width, 360)
+                Material.theme: Material.Dark
+                Material.accent: "#4f8cff"
+                background: Item {}
+                currentIndex: root.typeTab === "jobs" ? 1 : 0
+                // A tab's own list starts at its first page: page three of the services says
+                // nothing about the jobs.
+                onCurrentIndexChanged: {
+                    const tab = currentIndex === 1 ? "jobs" : "services"
+                    if (tab === root.typeTab) return
+                    root.typeTab = tab
+                    root.pageIndex = 0
+                }
+
+                TabButton {
+                    text: "Services (" + root.services.length + ")"
+                    width: implicitWidth + 24
+                }
+                TabButton {
+                    text: "Jobs (" + root.jobs.length + ")"
+                    width: implicitWidth + 24
+                }
+            }
+
             DataTable {
                 width: parent.width
                 columns: root.columns
                 rows: root.pagedApplications
-                // The whole list, which is what the pager counts in: the rows above are one page
+                // This tab's list, which is what the pager counts in: the rows above are one page
                 // of it, and both come from the same answer.
-                totalCount: root.applications.length
+                totalCount: root.tabApplications.length
                 pageSize: root.pageSize
                 pageIndex: root.clampedPageIndex
                 loading: root.loading
                 error: root.error
                 lastUpdatedText: root.lastUpdatedText
                 searchPlaceholder: "Filter by application ID prefix..."
-                emptyText: "No applications defined."
+                emptyText: root.prefix.length > 0
+                           ? (root.typeTab === "jobs" ? "No job matches that filter." : "No service matches that filter.")
+                           : (root.typeTab === "jobs" ? "No jobs defined." : "No services defined.")
                 rowsClickable: true
                 onRowClicked: (row) => root.openApplicationDetails(row.applicationId, row)
 
