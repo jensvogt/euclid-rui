@@ -18,6 +18,14 @@ QtObject {
     // anything else: writing it would move the crumb without moving the page.
     property string current: ""
 
+    // What the page on screen wants its breadcrumb to end with - a zone's name, a message id - and
+    // which route said so. The window draws one breadcrumb, fixed above the scrolling page; the
+    // pages' own report into these (see Breadcrumb.reporter). Keyed by route, so a label left
+    // behind by the page before is never shown under the next one.
+    property string leaf: ""
+    property var segments: []
+    property string reportedFor: ""
+
     // Asked for, not done. Main.qml applies it, because going somewhere is more than setting a
     // string - it is the selection state that belongs to the page being left and the one arrived at.
     signal requested(string route)

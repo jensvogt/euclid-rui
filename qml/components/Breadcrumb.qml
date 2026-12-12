@@ -23,6 +23,30 @@ Item {
     // a listing is "Applications" whichever application you came from.
     property string leaf: ""
 
+    // A page's breadcrumb only reports: it hands its leaf (and any explicit segments) to Nav and
+    // takes no room, and the window draws the one breadcrumb that stays put while the page
+    // scrolls - see Main.qml. The window's own sets this false and is the one drawn.
+    property bool reporter: true
+    // Visible means on screen here: an item reads as visible only when every ancestor is, so this
+    // is true exactly while the page holding it is the one shown. The reporter's own visibility
+    // cannot say that - it is hidden to take no room - so its parent's is read instead.
+    readonly property bool onScreen: root.reporter && root.parent !== null && root.parent.visible
+    function report() {
+        if (!root.onScreen) return
+        Nav.leaf = root.leaf
+        Nav.segments = root.segments
+        Nav.reportedFor = Nav.current
+    }
+    onOnScreenChanged: report()
+    onLeafChanged: report()
+    onSegmentsChanged: report()
+    Connections {
+        target: Nav
+        enabled: root.reporter
+        function onCurrentChanged() { Qt.callLater(root.report) }
+    }
+    visible: !root.reporter
+
     // [{ label: string, action: function|undefined }] - in order, outermost first. Overrides the
     // trail the route would have produced.
     property var segments: []
