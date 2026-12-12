@@ -8,6 +8,10 @@ Item {
     property string moduleName: ""
     property bool loggedIn: false
     property var stats: []
+    // One row of equal cards - every module's stats read side by side, the way the main dashboard
+    // lays out its own. Wraps into equal rows only when the window is too narrow for every card at
+    // a readable width. False gives the older flow of natural-width cards.
+    property bool statsInOneRow: true
     property var activity: []
     // The stat clicked rides along, so a card can say more than where to go - EAP's Services and
     // Jobs name the tab to open on. A handler written as (route) => ... keeps working.
@@ -264,12 +268,38 @@ Item {
                 }
             }
 
+            Grid {
+                id: statsGrid
+                width: parent.width
+                spacing: 18
+                visible: root.statsInOneRow
+                readonly property int minCardWidth: 150
+                columns: Math.max(1, Math.min(root.stats.length,
+                                              Math.floor((statsGrid.width + statsGrid.spacing) / (statsGrid.minCardWidth + statsGrid.spacing))))
+                readonly property real cardWidth: (statsGrid.width - statsGrid.spacing * (statsGrid.columns - 1)) / statsGrid.columns
+
+                Repeater {
+                    model: root.statsInOneRow ? stats : []
+                    delegate: StatCard {
+                        width: statsGrid.cardWidth
+                        title: modelData.title
+                        value: modelData.value
+                        trend: modelData.trend
+                        trendUp: modelData.trendUp
+                        accent: modelData.accent
+                        clickable: modelData.route !== undefined
+                        onClicked: root.navigate(modelData.route, modelData)
+                    }
+                }
+            }
+
             Flow {
                 width: parent.width
                 spacing: 18
+                visible: !root.statsInOneRow
 
                 Repeater {
-                    model: stats
+                    model: root.statsInOneRow ? [] : stats
                     delegate: StatCard {
                         title: modelData.title
                         value: modelData.value

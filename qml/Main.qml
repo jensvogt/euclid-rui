@@ -1078,10 +1078,31 @@ ApplicationWindow {
 
             // Every page is instantiated here and shown by route, so the one on screen is the one
             // visible child - which is what F5 refreshes (see refreshCurrentPage()).
+            // The breadcrumb, fixed: outside the page's scrolling area, so where you are stays on
+            // screen however far down the page has scrolled. Pages report their own label into
+            // Nav (see Breadcrumb.reporter); one left by another route is not used.
+            Rectangle {
+                id: breadcrumbBar
+                width: parent.width
+                height: 44
+                color: "#14161b"
+
+                Breadcrumb {
+                    reporter: false
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 28
+                    anchors.rightMargin: 28
+                    anchors.bottom: parent.bottom
+                    leaf: Nav.reportedFor === Nav.current ? Nav.leaf : ""
+                    segments: Nav.reportedFor === Nav.current ? Nav.segments : []
+                }
+            }
+
             Item {
                 id: pageLoader
                 width: parent.width
-                height: parent.height - 64
+                height: parent.height - 64 - breadcrumbBar.height
 
                 DashboardPage {
                     anchors.fill: parent
