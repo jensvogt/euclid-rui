@@ -1,4 +1,7 @@
 #include "EapClient.h"
+
+#include <QHash>
+#include <algorithm>
 #include "EuclidBaseClient.h"
 
 #include <QDir>
@@ -80,6 +83,10 @@ QVariantMap applicationToMap(const QJsonObject &application) {
     // send it at all, which is the same default the definition itself carries - everything that
     // existed before the field is one.
     entry["type"] = application.value("type").toString(QStringLiteral("PROCESS"));
+    // A cron expression for a JOB that runs on one, empty for one that runs only when started - and
+    // when the server next means to start it, empty without a schedule.
+    entry["schedule"] = application.value("schedule").toString();
+    entry["nextRunAt"] = application.value("nextRunAt").toString();
     entry["instances"] = application.value("instances").toInt();
     entry["created"] = application.value("created").toString();
     entry["modified"] = application.value("modified").toString();
@@ -157,6 +164,21 @@ QString readDeclaration(const QJsonDocument &document, Declaration &declaration)
         }
     }
     return {};
+}
+
+// Every access level a kind has - what owning one means, spelled out for a `uses` entry, which may
+// not say "own". The same table EAP grants from (Infrastructure::PermissionsFor): an application that
+// uses what another owns, at all of these, can do with it what the owner can, and still never
+// creates, changes or deletes the object itself. A kind not listed cannot be reached that way -
+// routes are published by the one application they lead to.
+QStringList accessLevelsFor(const QString &kind) {
+    static const QHash<QString, QStringList> levels{
+            {QStringLiteral("queues"), {"produce", "consume", "control"}},
+            {QStringLiteral("topics"), {"produce", "subscribe"}},
+            {QStringLiteral("buckets"), {"read", "write", "subscribe", "delete", "move", "rename"}},
+            {QStringLiteral("tables"), {"read", "write"}},
+    };
+    return levels.value(kind);
 }
 
 // The document as the sidecar object holds it. Sorted by kind and then name so that the same files
@@ -448,6 +470,37 @@ void EapClient::updateApplication(const QString &applicationId, const QVariantMa
          });
 }
 
+void EapClient::fetchJobRuns(const QString &applicationId, const int pageIndex, const int pageSize) {
+    QJsonObject body;
+    body["applicationId"] = applicationId;
+    body["pageIndex"] = pageIndex;
+    body["pageSize"] = pageSize;
+
+    m_base->post("eap", "list-job-runs", body, true,
+         [this, applicationId](const QJsonObject &response) {
+             QVariantList runs;
+             for (const QJsonValue &value: response.value("runs").toArray()) {
+                 const QJsonObject run = value.toObject();
+                 QVariantMap entry;
+                 entry["instanceId"] = run.value("instanceId").toString();
+                 entry["node"] = run.value("node").toString();
+                 entry["host"] = run.value("host").toString();
+                 entry["pid"] = run.value("pid").toInteger();
+                 entry["state"] = run.value("state").toString();
+                 entry["startedAt"] = run.value("startedAt").toString();
+                 // Absent while it runs; elapsedMs is then how long it has been running so far.
+                 entry["endedAt"] = run.value("endedAt").toString();
+                 entry["elapsedMs"] = run.value("elapsedMs").toInteger();
+                 entry["exit"] = run.value("exit").toString();
+                 runs << entry;
+             }
+             emit jobRunsLoaded(applicationId, runs, response.value("total").toInt());
+         },
+         [this, applicationId](const QString &message) {
+             emit jobRunsFailed(applicationId, message);
+         });
+}
+
 void EapClient::deleteApplication(const QString &applicationId) {
     QJsonObject body;
     body["applicationId"] = applicationId;
@@ -552,7 +605,7 @@ void EapClient::reportInfrastructure(const QString &applicationId, const QJsonOb
                                ernList("granted"), ernList("revoked"));
 }
 
-QVariantMap EapClient::mergeDeclaration(const QList<QUrl> &sources, const QString &applicationId) const {
+QVariantMap EapClient::mergeDeclaration(const QList<QUrl> &sources, const QString &applicationId, const bool useOnly) const {
     const auto refuse = [](const QString &message) {
         return QVariantMap{{"error", message}};
     };
@@ -585,6 +638,29 @@ QVariantMap EapClient::mergeDeclaration(const QList<QUrl> &sources, const QStrin
         fileNames << name;
     }
 
+    // Use only: what the files own becomes what this application uses, at every level an owner has,
+    // with the owner noted beside it. Done per file, before the merge, so that the owner each entry
+    // is noted with is the one its own file named - and so the checks below see the result.
+    int skippedRoutes = 0;
+    if (useOnly) {
+        for (auto &declaration: declarations) {
+            for (const auto &resource: declaration.creates) {
+                const QStringList levels = accessLevelsFor(resource.kind);
+                if (levels.isEmpty()) {
+                    ++skippedRoutes;
+                    continue;
+                }
+                QJsonObject entry{{"name", resource.name}, {"access", QJsonArray::fromStringList(levels)}};
+                if (!declaration.applicationId.isEmpty())
+                    entry["owner"] = declaration.applicationId;
+                declaration.uses << DeclaredResource{resource.kind, resource.name, entry};
+            }
+            declaration.creates.clear();
+            // Whose the files were says nothing about whose this document is.
+            declaration.applicationId.clear();
+        }
+    }
+
     Declaration merged;
     // One claim, or none. Two files naming different applications is refused rather than settled by
     // taking the last: picking one silently is how a declaration ends up attributed to an
@@ -606,13 +682,33 @@ QVariantMap EapClient::mergeDeclaration(const QList<QUrl> &sources, const QStrin
                 // Across both sections: owning a queue and declaring that you use it are two
                 // statements about the same resource, and only one of them can be the one that
                 // counts.
-                if (seen.contains(resource.kind + '/' + resource.name))
+                // Use only folds a resource two files both named into one entry instead: owning it
+                // in one and using it in another is a disagreement only while something is owned.
+                if (seen.contains(resource.kind + '/' + resource.name) && !useOnly)
                     return refuse("declared twice: " + resource.kind + " \"" + resource.name + "\"");
                 seen.insert(resource.kind + '/' + resource.name);
             }
         }
         merged.creates << declaration.creates;
-        merged.uses << declaration.uses;
+        if (!useOnly) {
+            merged.uses << declaration.uses;
+            continue;
+        }
+        for (const auto &resource: declaration.uses) {
+            auto existing = std::find_if(merged.uses.begin(), merged.uses.end(), [&](const DeclaredResource &other) {
+                return other.kind == resource.kind && other.name == resource.name;
+            });
+            if (existing == merged.uses.end()) {
+                merged.uses << resource;
+                continue;
+            }
+            // The union of what both asked for.
+            QStringList access;
+            for (const auto &value: existing->entry.value("access").toArray()) access << value.toString();
+            for (const auto &value: resource.entry.value("access").toArray())
+                if (!access.contains(value.toString())) access << value.toString();
+            existing->entry["access"] = QJsonArray::fromStringList(access);
+        }
     }
 
     // Stamped, so that from here on the document says which application it is for rather than
@@ -635,7 +731,8 @@ QVariantMap EapClient::mergeDeclaration(const QList<QUrl> &sources, const QStrin
                        {"document", QString::fromUtf8(QJsonDocument(writeDeclaration(merged)).toJson(QJsonDocument::Indented))},
                        {"fileNames", fileNames},
                        {"creates", static_cast<int>(merged.creates.size())},
-                       {"uses", static_cast<int>(merged.uses.size())}};
+                       {"uses", static_cast<int>(merged.uses.size())},
+                       {"skippedRoutes", skippedRoutes}};
 }
 
 void EapClient::planInfrastructure(const QString &applicationId, const QString &document) {

@@ -166,6 +166,11 @@ ApplicationWindow {
     // EAP. Same control-plane shape as ETS: the module owns application definitions and a desired
     // state, and euclid-mgr's reconciler runs the processes.
     property int eapApplicationCount: -1
+    // The two kinds of application, apart. A JOB runs to completion and nothing restarts it; a
+    // service (PROCESS, or a type this build has no word for, which runs as one) is held at its
+    // instance count - so "how many are there" means something different for each.
+    property int eapProcessCount: -1
+    property int eapJobCount: -1
     property int eapRunningCount: -1
     property int eapInstanceCount: -1
     // The hosts euclid may place applications on. Three numbers rather than one, because the total
@@ -396,6 +401,8 @@ ApplicationWindow {
         target: eapClient
         function onApplicationsLoaded(list, total) {
             window.eapApplicationCount = total
+            window.eapJobCount = list.filter(a => a.type === "JOB").length
+            window.eapProcessCount = list.length - window.eapJobCount
             // Counted on `state`, not `desiredState`: the module page should say what is actually
             // up, not what was asked for.
             window.eapRunningCount = list.filter(a => a.state === "RUNNING").length
@@ -405,6 +412,8 @@ ApplicationWindow {
         }
         function onApplicationsFailed(message) {
             window.eapApplicationCount = -1
+            window.eapProcessCount = -1
+            window.eapJobCount = -1
             window.eapRunningCount = -1
             window.eapInstanceCount = -1
         }
@@ -1351,8 +1360,12 @@ ApplicationWindow {
                     loggedIn: window.loggedIn
                     stats: [
                         {
-                            title: "Applications", value: window.eapApplicationCount < 0 ? "—" : String(window.eapApplicationCount),
-                            trend: "live", trendUp: true, accent: "#4f8cff", route: "modules-eap-applications"
+                            title: "Services", value: window.eapProcessCount < 0 ? "—" : String(window.eapProcessCount),
+                            trend: "kept running", trendUp: true, accent: "#4f8cff", route: "modules-eap-applications"
+                        },
+                        {
+                            title: "Jobs", value: window.eapJobCount < 0 ? "—" : String(window.eapJobCount),
+                            trend: "run to completion", trendUp: true, accent: "#c56bff", route: "modules-eap-applications"
                         },
                         {
                             title: "Running", value: window.eapRunningCount < 0 ? "—" : String(window.eapRunningCount),

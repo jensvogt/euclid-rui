@@ -104,6 +104,11 @@ public:
     // Only the fields named are changed server-side, so this sends just those.
     Q_INVOKABLE void updateApplication(const QString &applicationId, const QVariantMap &changes);
 
+    // A JOB's runs, newest first: one row per process - when it started and ended, how long it
+    // took, how it ended (COMPLETED, CRASHED, OOM_KILLED, STOPPED, LOST, or RUNNING still), and
+    // where it ran. Rows expire on the server after a while.
+    Q_INVOKABLE void fetchJobRuns(const QString &applicationId, int pageIndex = 0, int pageSize = 25);
+
     Q_INVOKABLE void deleteApplication(const QString &applicationId);
 
     // Deploys a build that is already in the application's bucket: it repoints the definition at
@@ -169,7 +174,14 @@ public:
     // Returns {error, document, fileNames, creates, uses}: `error` empty means `document` is the
     // JSON to store and `fileNames` the files it was made of - a folder expanded into them - and
     // non-empty means nothing was merged and it says why, naming the file.
-    Q_INVOKABLE QVariantMap mergeDeclaration(const QList<QUrl> &sources, const QString &applicationId) const;
+    //
+    // `useOnly` turns ownership into access: every `creates` entry becomes a `uses` entry with every
+    // access level its kind has, noting the application that owns it, and the files' own
+    // applicationId is dropped. For an application sharing another's resources - the same service
+    // as a cron job under another profile, say - which may not own them too: EAP refuses a second
+    // owner. Routes are left out (one application publishes a route), and counted as skippedRoutes.
+    Q_INVOKABLE QVariantMap mergeDeclaration(const QList<QUrl> &sources, const QString &applicationId,
+                                             bool useOnly = false) const;
 
     // Applies the declaration stored beside the application's artifact - the object called
     // "<applicationId>.euclid.json" in the application's own bucket, which names the queues and
@@ -269,6 +281,10 @@ public:
     Q_INVOKABLE void restartApplication(const QString &applicationId);
 
 signals:
+    // Each run: {instanceId, node, host, pid, state, startedAt, endedAt (absent while running),
+    // elapsedMs, exit}.
+    void jobRunsLoaded(const QString &applicationId, const QVariantList &runs, int total);
+    void jobRunsFailed(const QString &applicationId, const QString &message);
     // Each entry: {applicationId, ern, accountId, region, runtime, bucketErn, artifactKey, command,
     // arguments, environment, resources, userId, minInstances, maxInstances, readyTimeoutMs,
     // state, desiredState, instances, created, modified}. `total` is just the number of entries.
