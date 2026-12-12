@@ -9,7 +9,9 @@ Item {
     property bool loggedIn: false
     property var stats: []
     property var activity: []
-    signal navigate(string route)
+    // The stat clicked rides along, so a card can say more than where to go - EAP's Services and
+    // Jobs name the tab to open on. A handler written as (route) => ... keeps working.
+    signal navigate(string route, var stat)
 
     property int runningInstances: -1
     property int maxInstances: -1
@@ -275,7 +277,7 @@ Item {
                         trendUp: modelData.trendUp
                         accent: modelData.accent
                         clickable: modelData.route !== undefined
-                        onClicked: root.navigate(modelData.route)
+                        onClicked: root.navigate(modelData.route, modelData)
                     }
                 }
             }

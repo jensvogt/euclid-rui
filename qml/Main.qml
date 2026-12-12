@@ -1361,11 +1361,11 @@ ApplicationWindow {
                     stats: [
                         {
                             title: "Services", value: window.eapProcessCount < 0 ? "—" : String(window.eapProcessCount),
-                            trend: "kept running", trendUp: true, accent: "#4f8cff", route: "modules-eap-applications"
+                            trend: "kept running", trendUp: true, accent: "#4f8cff", route: "modules-eap-applications", tab: "services"
                         },
                         {
                             title: "Jobs", value: window.eapJobCount < 0 ? "—" : String(window.eapJobCount),
-                            trend: "run to completion", trendUp: true, accent: "#c56bff", route: "modules-eap-applications"
+                            trend: "run to completion", trendUp: true, accent: "#c56bff", route: "modules-eap-applications", tab: "jobs"
                         },
                         {
                             title: "Running", value: window.eapRunningCount < 0 ? "—" : String(window.eapRunningCount),
@@ -1405,12 +1405,19 @@ ApplicationWindow {
                         { initials: "AP", avatarColor: "#4cd97b", title: "Artifacts come out of ESM buckets", subtitle: "storage · esm", time: "—" },
                         { initials: "AP", avatarColor: "#ffb545", title: "Each runs as an EAM user's access key", subtitle: "access · eam", time: "—" }
                     ]
-                    onNavigate: (route) => {
+                    onNavigate: (route, stat) => {
                         window.selectedApplicationId = ""
+                        // Services and Jobs open the list on their own tab, and back on page one
+                        // of it. Set before the route, so the list is on the right tab when shown.
+                        if (stat && stat.tab) {
+                            eapApplicationsPage.typeTab = stat.tab
+                            eapApplicationsPage.pageIndex = 0
+                        }
                         window.currentRoute = route
                     }
                 }
                 EapApplicationsPage {
+                    id: eapApplicationsPage
                     anchors.fill: parent
                     visible: window.currentRoute === "modules-eap-applications"
                     loggedIn: window.loggedIn

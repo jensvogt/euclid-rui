@@ -85,7 +85,17 @@ Item {
 
     // Reserves room so the trailing drill-in chevron / actions button don't collide with the
     // last column's text (fill-column sizing otherwise has no idea they're there).
-    readonly property int trailingIconsWidth: root.contextMenuActions.length > 0 ? (root.columnSpacing + 26) : 0
+    // A delete icon at the end of each row, for tables whose rows are deleted one at a time. Off
+    // unless the owner sets rowDeletable; rowDeleteEnabled(row) greys it out for a row that cannot
+    // go (a job run still going, say), and the click only asks - rowDeleteRequested(row) - so the
+    // owner confirms and deletes.
+    property bool rowDeletable: false
+    property var rowDeleteEnabled: null
+    property string rowDeleteTooltip: "Delete"
+    signal rowDeleteRequested(var row)
+
+    readonly property int trailingIconsWidth: (root.contextMenuActions.length > 0 ? (root.columnSpacing + 26) : 0)
+                                              + (root.rowDeletable ? (root.columnSpacing + 26) : 0)
 
     function recomputeColumnWidths() {
         let widths = []
@@ -132,7 +142,10 @@ Item {
     onColumnsChanged: recomputeColumnWidths()
     onRowsChanged: recomputeColumnWidths()
     onWidthChanged: recomputeColumnWidths()
-    Component.onCompleted: recomputeColumnWidths()
+    Component.onCompleted: {
+        recomputeColumnWidths()
+        if (visible) Qt.callLater(root.takeKeysIfFree)
+    }
 
     TextMetrics {
         id: headerMetrics
@@ -142,6 +155,54 @@ Item {
     TextMetrics {
         id: cellMetrics
         font.pixelSize: 12
+    }
+
+    // ── Keyboard paging ─────────────────────────────────────────────────────────────────────
+    // Home / End to the first and last page, PageUp / PageDown one back and on - the pager's four
+    // buttons, from the keyboard. Handled on the table itself, so they also arrive from anything
+    // focused inside it that has no use for them (a pager button, the page-size box), and the
+    // search field lets PageUp/PageDown through while keeping Home/End for its own cursor. Taken
+    // only when there is somewhere to go - one page lets the keys pass on to whatever is around.
+    activeFocusOnTab: true
+    readonly property bool pageable: root.totalCount > root.pageSize
+
+    function goToPage(index) {
+        const clamped = Math.max(0, Math.min(root.pageCount - 1, index))
+        if (clamped !== root.pageIndex) root.pageChanged(clamped)
+    }
+
+    Keys.onPressed: (event) => {
+        if (!root.pageable || (event.modifiers & (Qt.AltModifier | Qt.MetaModifier))) return
+        switch (event.key) {
+        case Qt.Key_Home: root.goToPage(0); break
+        case Qt.Key_End: root.goToPage(root.pageCount - 1); break
+        case Qt.Key_PageUp: root.goToPage(root.pageIndex - 1); break
+        case Qt.Key_PageDown: root.goToPage(root.pageIndex + 1); break
+        default: return
+        }
+        event.accepted = true
+    }
+
+    // The table takes the keys when its page comes up - unless somebody is typing somewhere, which
+    // a page appearing must not interrupt. Of several tables on one page, the last one shown wins;
+    // a click on any of them hands the keys to that one.
+    function takeKeysIfFree() {
+        const focused = root.Window.activeFocusItem
+        if (focused && (focused instanceof TextInput || focused instanceof TextEdit)) return
+        root.forceActiveFocus()
+    }
+    onVisibleChanged: if (visible) Qt.callLater(root.takeKeysIfFree)
+
+    // Clicks on the table's empty parts hand it the keys; rows and headers do so in their own
+    // handlers, since their MouseAreas take the click before this one would see it.
+    MouseArea {
+        anchors.fill: parent
+        z: -1
+        acceptedButtons: Qt.LeftButton
+        onPressed: (mouse) => {
+            root.forceActiveFocus()
+            mouse.accepted = false
+        }
     }
 
     implicitWidth: contentCol.implicitWidth
@@ -312,6 +373,7 @@ Item {
                                     ToolTip.delay: 500
                                     ToolTip.text: headerCell.tooltip
                                     onClicked: {
+                                        root.forceActiveFocus()
                                         if (!headerCell.sortable)
                                             return
                                         const ascending = root.sortKey === modelData.key ? !root.sortAscending : true
@@ -338,9 +400,12 @@ Item {
                             MouseArea {
                                 id: rowArea
                                 anchors.fill: parent
-                                hoverEnabled: root.rowsClickable
+                                hoverEnabled: root.rowsClickable || root.rowDeletable
                                 cursorShape: root.rowsClickable ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                onClicked: if (root.rowsClickable) root.rowClicked(rowItem.rowData)
+                                onClicked: {
+                                    root.forceActiveFocus()
+                                    if (root.rowsClickable) root.rowClicked(rowItem.rowData)
+                                }
                             }
 
                             Row {
@@ -360,6 +425,42 @@ Item {
                                             : (modelData.color !== undefined ? modelData.color : "#c4c9d1")
                                         font.pixelSize: 12
                                         elide: Text.ElideRight
+                                    }
+                                }
+
+                                // Trailing delete icon - see rowDeletable. Its own area sits above
+                                // the row's, so a click deletes rather than opening the row.
+                                Rectangle {
+                                    id: deleteCell
+                                    visible: root.rowDeletable
+                                    readonly property bool allowed: !root.rowDeleteEnabled || root.rowDeleteEnabled(rowItem.rowData)
+                                    width: 26
+                                    height: 26
+                                    radius: 13
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: deleteArea.containsMouse && deleteCell.allowed ? "#3a2226" : "transparent"
+                                    Behavior on color { ColorAnimation { duration: 120 } }
+                                    opacity: !deleteCell.allowed ? 0.25 : (deleteArea.containsMouse || rowArea.containsMouse ? 1.0 : 0.5)
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "🗑"
+                                        color: deleteArea.containsMouse && deleteCell.allowed ? "#ff6b6b" : "#9aa1ac"
+                                        font.pixelSize: 13
+                                    }
+
+                                    MouseArea {
+                                        id: deleteArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: deleteCell.allowed ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                        onClicked: {
+                                            root.forceActiveFocus()
+                                            if (deleteCell.allowed) root.rowDeleteRequested(rowItem.rowData)
+                                        }
+                                        ToolTip.visible: containsMouse
+                                        ToolTip.delay: 500
+                                        ToolTip.text: root.rowDeleteTooltip
                                     }
                                 }
 
