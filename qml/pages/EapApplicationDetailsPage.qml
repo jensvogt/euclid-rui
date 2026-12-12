@@ -50,6 +50,7 @@ Item {
         root.jobRunTotal = 0
         root.jobRunPageIndex = 0
         root.jobRunsError = ""
+        root.jobRunsNote = ""
     }
 
     // A JOB's history: its runs, newest first, as EAP recorded them - list-job-runs. Paged by the
@@ -61,6 +62,9 @@ Item {
     property bool jobRunsLoading: false
     property string jobRunsError: ""
     property string jobRunsUpdated: "—"
+    property bool clearingJobHistory: false
+    property string jobRunsNote: ""
+    readonly property bool jobRunning: root.jobRuns.some(r => r.state === "RUNNING")
 
     function loadJobRuns() {
         if (!root.loggedIn || !root.isJob || root.applicationId.length === 0) return
@@ -732,6 +736,179 @@ Item {
         onTriggered: root.refresh()
     }
 
+    // Asked, not done from the button: the history is gone for good, and a run still going loses
+    // its row - its end is then never recorded.
+    Dialog {
+        id: deleteRunDialog
+        modal: true
+        anchors.centerIn: parent
+        width: 400
+        padding: 24
+        standardButtons: Dialog.NoButton
+        property var run: null
+        property bool deleting: false
+        property string errorText: ""
+
+        function openFor(run) {
+            deleteRunDialog.run = run
+            deleteRunDialog.errorText = ""
+            deleteRunDialog.deleting = false
+            deleteRunDialog.open()
+        }
+
+        background: Rectangle {
+            radius: 14
+            color: "#1b1e25"
+            border.color: "#2c313c"
+            border.width: 1
+        }
+
+        contentItem: Column {
+            width: deleteRunDialog.availableWidth
+            spacing: 14
+
+            Text { text: "Delete Run"; color: "white"; font.pixelSize: 16; font.bold: true }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: "#c4c9d1"
+                font.pixelSize: 13
+                text: deleteRunDialog.run
+                      ? "Delete the " + deleteRunDialog.run.state + " run started " + DateFormat.format(deleteRunDialog.run.startedAt)
+                        + " from the history? It cannot be brought back."
+                      : ""
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: "#ff6b6b"
+                font.pixelSize: 12
+                visible: deleteRunDialog.errorText.length > 0
+                text: deleteRunDialog.errorText
+            }
+            Item {
+                width: parent.width
+                height: 40
+                Button {
+                    text: "Cancel"
+                    flat: true
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    onClicked: deleteRunDialog.close()
+                }
+                BusyIndicator {
+                    running: deleteRunDialog.deleting
+                    visible: running
+                    width: 22
+                    height: 22
+                    anchors.right: confirmDeleteRunButton.left
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Button {
+                    id: confirmDeleteRunButton
+                    text: "Delete"
+                    highlighted: true
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    Material.accent: "#ff6b6b"
+                    enabled: !deleteRunDialog.deleting && deleteRunDialog.run !== null
+                    onClicked: {
+                        deleteRunDialog.errorText = ""
+                        deleteRunDialog.deleting = true
+                        eapClient.deleteJobRun(root.applicationId, deleteRunDialog.run.runId)
+                    }
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: clearHistoryDialog
+        modal: true
+        anchors.centerIn: parent
+        width: 420
+        padding: 24
+        standardButtons: Dialog.NoButton
+        property string errorText: ""
+
+        background: Rectangle {
+            radius: 14
+            color: "#1b1e25"
+            border.color: "#2c313c"
+            border.width: 1
+        }
+
+        contentItem: Column {
+            width: clearHistoryDialog.availableWidth
+            spacing: 14
+
+            Text { text: "Clear Run History"; color: "white"; font.pixelSize: 16; font.bold: true }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: "#c4c9d1"
+                font.pixelSize: 13
+                text: "Delete all " + root.jobRunTotal + " recorded run(s) of " + root.applicationId
+                      + "? The job and its schedule stay; only the history goes, and it cannot be brought back."
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: "#e0a458"
+                font.pixelSize: 12
+                visible: root.jobRunning
+                text: "A run is still going. Its row is deleted too, so how it ends will not be recorded."
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: "#ff6b6b"
+                font.pixelSize: 12
+                visible: clearHistoryDialog.errorText.length > 0
+                text: clearHistoryDialog.errorText
+            }
+            Item {
+                width: parent.width
+                height: 40
+                Button {
+                    text: "Cancel"
+                    flat: true
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    onClicked: clearHistoryDialog.close()
+                }
+                BusyIndicator {
+                    running: root.clearingJobHistory
+                    visible: running
+                    width: 22
+                    height: 22
+                    anchors.right: confirmClearButton.left
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Button {
+                    id: confirmClearButton
+                    text: "Clear"
+                    highlighted: true
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    Material.accent: "#ff6b6b"
+                    enabled: !root.clearingJobHistory
+                    onClicked: {
+                        clearHistoryDialog.errorText = ""
+                        root.clearingJobHistory = true
+                        eapClient.clearJobHistory(root.applicationId)
+                    }
+                }
+            }
+        }
+    }
+
     Connections {
         target: eapClient
 
@@ -762,6 +939,35 @@ Item {
             root.jobRuns = runs
             root.jobRunTotal = total
             root.jobRunsUpdated = Qt.formatDateTime(new Date(), "hh:mm:ss")
+        }
+        function onJobHistoryCleared(applicationId, removed) {
+            if (applicationId !== root.applicationId) return
+            root.clearingJobHistory = false
+            clearHistoryDialog.close()
+            root.jobRunsNote = "Cleared " + removed + " run(s)."
+            root.jobRunPageIndex = 0
+            root.loadJobRuns()
+        }
+        function onJobHistoryClearFailed(applicationId, message) {
+            if (applicationId !== root.applicationId) return
+            root.clearingJobHistory = false
+            clearHistoryDialog.errorText = /not implemented/i.test(message)
+                    ? "This euclid server cannot clear job history yet - update EAP."
+                    : message
+        }
+        function onJobRunDeleted(applicationId, runId) {
+            if (applicationId !== root.applicationId) return
+            deleteRunDialog.deleting = false
+            deleteRunDialog.close()
+            root.jobRunsNote = "Run deleted."
+            root.loadJobRuns()
+        }
+        function onJobRunDeleteFailed(applicationId, runId, message) {
+            if (applicationId !== root.applicationId) return
+            deleteRunDialog.deleting = false
+            deleteRunDialog.errorText = /not implemented/i.test(message)
+                    ? "This euclid server cannot delete single runs yet - update EAP."
+                    : message
         }
         function onJobRunsFailed(applicationId, message) {
             if (applicationId !== root.applicationId) return
@@ -1483,11 +1689,40 @@ Item {
                     anchors.margins: 20
                     spacing: 14
 
+                    Item {
+                        width: parent.width
+                        height: clearHistoryButton.implicitHeight
+
+                        Text {
+                            text: "Run History (" + root.jobRunTotal + ")"
+                            color: "white"
+                            font.pixelSize: 15
+                            font.bold: true
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                        Button {
+                            id: clearHistoryButton
+                            text: "Clear"
+                            flat: true
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            Material.theme: Material.Dark
+                            Material.accent: "#ff6b6b"
+                            enabled: root.jobRunTotal > 0 && !root.clearingJobHistory && root.loggedIn
+                            onClicked: {
+                                root.jobRunsNote = ""
+                                clearHistoryDialog.errorText = ""
+                                clearHistoryDialog.open()
+                            }
+                        }
+                    }
                     Text {
-                        text: "Run History (" + root.jobRunTotal + ")"
-                        color: "white"
-                        font.pixelSize: 15
-                        font.bold: true
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        color: "#e0a458"
+                        font.pixelSize: 12
+                        visible: root.jobRunsNote.length > 0
+                        text: root.jobRunsNote
                     }
                     Text {
                         width: parent.width
@@ -1509,6 +1744,15 @@ Item {
                         error: root.jobRunsError
                         lastUpdatedText: root.jobRunsUpdated
                         searchable: false
+                        // One run at a time. Not one still going: the server keeps its row so its
+                        // end has somewhere to be written, and the icon is greyed out until then.
+                        rowDeletable: true
+                        rowDeleteEnabled: function (run) { return !!run && run.runId && run.state !== "RUNNING" }
+                        rowDeleteTooltip: "Delete this run from the history"
+                        onRowDeleteRequested: (run) => {
+                            root.jobRunsNote = ""
+                            deleteRunDialog.openFor(run)
+                        }
                         emptyText: "No runs yet." + (root.schedule.length > 0 ? " The next is due by its schedule." : "")
                         onRefreshRequested: root.loadJobRuns()
                         onPageChanged: (index) => {

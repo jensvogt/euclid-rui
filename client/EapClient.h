@@ -108,6 +108,11 @@ public:
     // took, how it ended (COMPLETED, CRASHED, OOM_KILLED, STOPPED, LOST, or RUNNING still), and
     // where it ran. Rows expire on the server after a while.
     Q_INVOKABLE void fetchJobRuns(const QString &applicationId, int pageIndex = 0, int pageSize = 25);
+    // Deletes every recorded run of the job - the history only; the job and its schedule stay.
+    Q_INVOKABLE void clearJobHistory(const QString &applicationId);
+    // One run out of the history, by the runId list-job-runs gave it. The server refuses a run that
+    // is still going: its end would otherwise have nowhere to be recorded.
+    Q_INVOKABLE void deleteJobRun(const QString &applicationId, const QString &runId);
 
     Q_INVOKABLE void deleteApplication(const QString &applicationId);
 
@@ -285,6 +290,10 @@ signals:
     // elapsedMs, exit}.
     void jobRunsLoaded(const QString &applicationId, const QVariantList &runs, int total);
     void jobRunsFailed(const QString &applicationId, const QString &message);
+    void jobHistoryCleared(const QString &applicationId, int removed);
+    void jobHistoryClearFailed(const QString &applicationId, const QString &message);
+    void jobRunDeleted(const QString &applicationId, const QString &runId);
+    void jobRunDeleteFailed(const QString &applicationId, const QString &runId, const QString &message);
     // Each entry: {applicationId, ern, accountId, region, runtime, bucketErn, artifactKey, command,
     // arguments, environment, resources, userId, minInstances, maxInstances, readyTimeoutMs,
     // state, desiredState, instances, created, modified}. `total` is just the number of entries.

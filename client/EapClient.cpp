@@ -482,6 +482,9 @@ void EapClient::fetchJobRuns(const QString &applicationId, const int pageIndex, 
              for (const QJsonValue &value: response.value("runs").toArray()) {
                  const QJsonObject run = value.toObject();
                  QVariantMap entry;
+                 // The one field that names a single row - a failed job's retries share their
+                 // instanceId - and what delete-job-run takes.
+                 entry["runId"] = run.value("runId").toString();
                  entry["instanceId"] = run.value("instanceId").toString();
                  entry["node"] = run.value("node").toString();
                  entry["host"] = run.value("host").toString();
@@ -499,6 +502,27 @@ void EapClient::fetchJobRuns(const QString &applicationId, const int pageIndex, 
          [this, applicationId](const QString &message) {
              emit jobRunsFailed(applicationId, message);
          });
+}
+
+void EapClient::clearJobHistory(const QString &applicationId) {
+    QJsonObject body;
+    body["applicationId"] = applicationId;
+    m_base->post("eap", "clear-job-history", body, true,
+         [this, applicationId](const QJsonObject &response) {
+             emit jobHistoryCleared(applicationId, response.value("removed").toInt());
+         },
+         [this, applicationId](const QString &message) {
+             emit jobHistoryClearFailed(applicationId, message);
+         });
+}
+
+void EapClient::deleteJobRun(const QString &applicationId, const QString &runId) {
+    QJsonObject body;
+    body["applicationId"] = applicationId;
+    body["runId"] = runId;
+    m_base->post("eap", "delete-job-run", body, true,
+         [this, applicationId, runId](const QJsonObject &) { emit jobRunDeleted(applicationId, runId); },
+         [this, applicationId, runId](const QString &message) { emit jobRunDeleteFailed(applicationId, runId, message); });
 }
 
 void EapClient::deleteApplication(const QString &applicationId) {
