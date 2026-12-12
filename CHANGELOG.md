@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.4](https://github.com/jensvogt/euclid-rui/compare/1.4.3...v1.4.4) (2026-12-12)
+
+
+### Bug Fixes
+
+* job history ([2bc0288](https://github.com/jensvogt/euclid-rui/commit/2bc028823f4b237cf89302a720fb394fcb193d3e))
+
 ## [1.4.3](https://github.com/jensvogt/euclid-rui/compare/1.4.2...v1.4.3) (2026-12-09)
 
 
