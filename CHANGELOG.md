@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.7](https://github.com/jensvogt/euclid-rui/compare/1.4.6...v1.4.7) (2026-12-13)
+
+
+### Bug Fixes
+
+* application logging ([deaef71](https://github.com/jensvogt/euclid-rui/commit/deaef71a5f6cdf80859186ae9387f80c0280a282))
+* application logging ([d01f93a](https://github.com/jensvogt/euclid-rui/commit/d01f93a0fb8c1e49761bcfadedb11e2d40bf8538))
+
 ## [1.4.6](https://github.com/jensvogt/euclid-rui/compare/1.4.5...v1.4.6) (2026-12-12)
 
 
