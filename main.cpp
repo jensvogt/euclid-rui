@@ -25,6 +25,7 @@
 #include "client/EtsClient.h"
 #include "client/EdsClient.h"
 #include "client/TransferClient.h"
+#include "client/LogStreamClient.h"
 #include "client/EuclidBaseClient.h"
 
 namespace {
@@ -172,6 +173,8 @@ int main(int argc, char *argv[]) {
     // FTP/SFTP sessions to ETS transfer servers, for their "Connect" dialog. Not an API client:
     // it speaks the transfer protocols themselves, on a thread of its own.
     TransferClient transferClient;
+    // Live application logs, on one WebSocket to the gateway opened while somebody watches.
+    LogStreamClient logStreamClient(&euclidClient);
     EagClient eagClient(&euclidClient);
     EmoClient emoClient(&euclidClient);
     EadClient eadClient(&euclidClient);
@@ -220,6 +223,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("etsClient", &etsClient);
     engine.rootContext()->setContextProperty("edsClient", &edsClient);
     engine.rootContext()->setContextProperty("transferClient", &transferClient);
+    engine.rootContext()->setContextProperty("logStreamClient", &logStreamClient);
     engine.rootContext()->setContextProperty("eagClient", &eagClient);
     engine.rootContext()->setContextProperty("emoClient", &emoClient);
     engine.rootContext()->setContextProperty("eadClient", &eadClient);

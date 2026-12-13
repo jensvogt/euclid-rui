@@ -40,9 +40,11 @@ env:
   # required build dependency of qtdeclarative, not directly used by the app.
   # qtsvg is needed for the branding mark: it is an SVG, and without the module the image
   # format plugin does not exist, so every Image pointing at it renders nothing.
-  QT_MODULES: "qtbase,qtdeclarative,qtshadertools,qtsvg"
+  # qtwebsockets carries the live application logs: the RUI subscribes to them over the
+  # gateway's WebSocket (client/LogStreamClient.cpp).
+  QT_MODULES: "qtbase,qtdeclarative,qtshadertools,qtsvg,qtwebsockets"
   # Bump to force every static-Qt cache to rebuild from scratch (e.g. after changing QT_MODULES).
-  QT_CACHE_VERSION: "v3"
+  QT_CACHE_VERSION: "v4"
   APP_NAME: "euclid-rui"
   INSTALLER_ID: "de.jensvogt.euclidrui" # Qt Installer Framework package path (Windows only)
   # Every -dev package Qt's "xcb_syslibs" configure test links against (qtbase

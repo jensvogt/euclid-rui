@@ -46,6 +46,20 @@ public:
     [[nodiscard]]
     QString baseUrl() const { return m_baseUrl; }
 
+    // Authorizes the upgrade request of a WebSocket to the gateway - a GET with no body, signed or
+    // carrying the bearer token exactly as an action call would be. The gateway checks it once, at
+    // the handshake, and every frame on the connection is that caller's. See LogStreamClient.
+    //
+    // The upgrade names a target and action like any call - "gateway" / "websocket" - because the
+    // RFC 9421 signature covers both headers: without them the server cannot rebuild the signature
+    // base, and the handshake is refused 403 "Signature does not match". The gateway takes the
+    // upgrade before routing anything, so the values route nowhere.
+    void authorizeWebSocket(QNetworkRequest &request) const {
+        request.setRawHeader("x-euclid-target", "gateway");
+        request.setRawHeader("x-euclid-action", "websocket");
+        authorize(request, QByteArray(), QStringLiteral("GET"));
+    }
+
     // Pointing at a different gateway invalidates the session: a token minted by one euclid-mgr
     // means nothing to another, and the account/region/namespace it resolved belong to that
     // backend too. So this drops all of it and reports the session as ended, rather than letting
@@ -179,7 +193,7 @@ private:
     // Applies whichever scheme m_authMode names to a request that is about to be sent. `target`
     // and `action` are already on the request; the body is passed separately because the
     // signature covers it and QNetworkRequest cannot be asked for it afterwards.
-    void authorize(QNetworkRequest &request, const QByteArray &body) const;
+    void authorize(QNetworkRequest &request, const QByteArray &body, const QString &method = QStringLiteral("POST")) const;
 
     // Renews the session before the token on it expires, rather than after. A token is good for an
     // hour and the server has no way to accept an expired one - refresh-session authenticates like
