@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.8](https://github.com/jensvogt/euclid-rui/compare/1.4.7...v1.4.8) (2026-12-13)
+
+
+### Bug Fixes
+
+* detachable application log window ([ba481bf](https://github.com/jensvogt/euclid-rui/commit/ba481bf4d6af394b006ae78a9c3693a229cdd317))
+
 ## [1.4.7](https://github.com/jensvogt/euclid-rui/compare/1.4.6...v1.4.7) (2026-12-13)
 
 
