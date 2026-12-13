@@ -159,6 +159,7 @@ qt_add_qml_module(euclid-rui
         qml/components/SizeFormat.qml
         qml/components/TextMatch.qml
         qml/components/TransferConnectDialog.qml
+        qml/components/LogViewer.qml
         qml/components/Gauge.qml
         qml/components/LineChart.qml
         qml/components/AboutDialog.qml

@@ -44,10 +44,7 @@ Item {
     // again, whatever it was edited to.
     onScheduleChanged: scheduleField.text = Qt.binding(function () { return root.schedule })
     onApplicationIdChanged: {
-        root.stopLogs()
-        root.logEntries = []
-        root.logTargets = []
-        root.logInstance = ""
+        logViewer.reset()
         root.scheduleError = ""
         root.scheduleNote = ""
         root.jobRuns = []
@@ -151,71 +148,28 @@ Item {
     ]
 
     // ── Logs ────────────────────────────────────────────────────────────────────────────────────
-    // Live output of the application's instances, through the gateway's WebSocket - see
-    // LogStreamClient. Started on request rather than with the page: following a busy application
-    // costs the node a stream, and most visits are not about its log.
-    property bool logsFollowing: false
-    property var logEntries: []
-    property var logTargets: []
-    property string logInstance: ""
-    property int logBacklog: 200
-    property string logFilter: ""
-    property bool logAutoScroll: true
-    // What the view keeps. Enough to scroll back through a burst; the server's file has the rest.
-    readonly property int maxLogEntries: 5000
+    // The panel is a LogViewer (components/LogViewer.qml), which holds what it shows and follows on
+    // its own. Detach moves it - its lines, its settings and its stream, mid-flight - into a window
+    // of its own, and the panel is free again: follow another instance and detach that too, as
+    // many as wanted. Each window keeps following while this page is left; closing it ends it.
+    property var logWindows: []
 
-    function startLogs() {
-        root.logEntries = []
-        root.logsFollowing = true
-        logStreamClient.watch(root.applicationId, root.logInstance, root.logBacklog)
+    function detachLogs() {
+        const w = logWindowComponent.createObject(null, {
+            title: "Logs - " + root.applicationId
+                   + (logViewer.instance.length > 0 ? " · " + logViewer.shortInstance(logViewer.instance) : "")
+        })
+        if (!w) return
+        w.viewer.loggedIn = Qt.binding(function () { return root.loggedIn })
+        w.viewer.adoptFrom(logViewer)
+        logViewer.release()
+        logViewer.entries = []
+        logViewer.targets = []
+        root.logWindows = root.logWindows.concat([w])
+        w.show()
     }
-    function stopLogs() {
-        if (!root.logsFollowing) return
-        root.logsFollowing = false
-        logStreamClient.stop()
-    }
-    readonly property var visibleLogEntries: root.logFilter.length === 0 ? root.logEntries
-        : root.logEntries.filter(e => TextMatch.matches(e.message, root.logFilter, "contains", true))
-    function logLevelColor(level) {
-        const l = String(level || "").toLowerCase()
-        if (l === "error" || l === "fatal" || l === "critical") return "#ff6b6b"
-        if (l === "warning" || l === "warn") return "#ffb545"
-        if (l === "debug" || l === "trace") return "#6b7280"
-        return "#c4c9d1"
-    }
-    // What tells one instance from another: an id is "<runtime name>-<uuid>", so its first eight
-    // characters are the runtime name every instance shares. The uuid's first block is the part
-    // that differs; an id of another shape is shown whole up to twenty characters.
-    // The instances the picker offers: the pool this page already shows - so they are there before
-    // Follow is pressed - joined with what the gateway reported for the running watch, which adds
-    // whether each one's node is connected and any instance the pool has not listed yet.
-    readonly property var logInstanceChoices: {
-        const byId = {}
-        const list = []
-        for (const i of root.instances) {
-            if (!i || !i.instanceId) continue
-            const entry = { instanceId: i.instanceId, host: i.host || "", state: i.state || "", available: true }
-            byId[i.instanceId] = entry
-            list.push(entry)
-        }
-        for (const t of root.logTargets) {
-            const known = byId[t.instanceId]
-            if (known) {
-                known.available = t.available !== false
-                if (!known.host && t.host) known.host = t.host
-                continue
-            }
-            list.push({ instanceId: t.instanceId, host: t.host || (t.node ? "" : "manager"), state: "",
-                        available: t.available !== false })
-        }
-        return list
-    }
-
-    function shortInstance(id) {
-        if (!id) return ""
-        const uuid = String(id).match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)
-        if (uuid) return uuid[0].substring(0, 8)
-        return id.length > 20 ? id.substring(id.length - 20) : id
+    function forgetLogWindow(w) {
+        root.logWindows = root.logWindows.filter(x => x !== w)
     }
 
     function saveSchedule(value) {
@@ -773,8 +727,9 @@ Item {
         else {
             limitsNote = ""
             // A log nobody is looking at is not followed: the gateway stops relaying, and a
-            // worker stops streaming, once the last viewer lets go.
-            root.stopLogs()
+            // worker stops streaming, once the last viewer lets go. A detached window is still
+            // being looked at, and keeps its stream.
+            logViewer.stop()
         }
     }
     onLoggedInChanged: if (loggedIn && visible) refresh()
@@ -981,22 +936,33 @@ Item {
         }
     }
 
-    Connections {
-        target: logStreamClient
-        enabled: root.logsFollowing
-        function onWatching(applicationId, targets) {
-            if (applicationId !== root.applicationId) return
-            root.logTargets = targets
-        }
-        function onLogsReceived(applicationId, instanceId, node, host, backlog, entries) {
-            if (applicationId !== root.applicationId) return
-            const tagged = entries.map(e => Object.assign({ instanceId: instanceId, node: node, host: host }, e))
-            const all = root.logEntries.concat(tagged)
-            root.logEntries = all.length > root.maxLogEntries ? all.slice(all.length - root.maxLogEntries) : all
-        }
-        function onWatchFailed(applicationId, message) {
-            if (applicationId !== root.applicationId) return
-            root.logsFollowing = false
+    // The detached log window. A top-level window of its own - it outlives this page being left,
+    // and only closing it ends its stream.
+    Component {
+        id: logWindowComponent
+        ApplicationWindow {
+            id: logWin
+            width: 1200
+            height: 700
+            minimumWidth: 700
+            minimumHeight: 360
+            color: "#14161b"
+            Material.theme: Material.Dark
+            Material.accent: "#4f8cff"
+            property alias viewer: winViewer
+
+            LogViewer {
+                id: winViewer
+                anchors.fill: parent
+                anchors.margins: 20
+                detached: true
+            }
+
+            onClosing: {
+                winViewer.stop()
+                root.forgetLogWindow(logWin)
+                logWin.destroy()
+            }
         }
     }
 
@@ -1770,239 +1736,26 @@ Item {
                 }
             }
 
-            // Logs - live, through the gateway. See startLogs().
+            // Logs - live, through the gateway. See LogViewer and detachLogs().
             Rectangle {
                 width: parent.width
-                height: logsCol.implicitHeight + 40
+                height: logViewer.implicitHeight + 40
                 radius: 14
                 color: "#20242e"
                 border.color: "#2c313c"
                 border.width: 1
 
-                Column {
-                    id: logsCol
+                LogViewer {
+                    id: logViewer
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 12
-
-                    // Tall enough for the controls on the right, with the title centred against them -
-                    // sized to the title alone, the controls stood out above the panel's edge.
-                    Item {
-                        width: parent.width
-                        height: Math.max(logsHeaderRow.implicitHeight, logsControlsRow.implicitHeight)
-
-                        Row {
-                            id: logsHeaderRow
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 10
-                            Text { text: "Logs"; color: "white"; font.pixelSize: 15; font.bold: true }
-                            Rectangle {
-                                width: 8; height: 8; radius: 4
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: root.logsFollowing
-                                color: logStreamClient.state === "live" ? "#4cd97b"
-                                       : logStreamClient.state === "error" ? "#ff6b6b" : "#ffb545"
-                            }
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: root.logsFollowing
-                                font.pixelSize: 12
-                                // An instance whose worker is not connected to the gateway sends
-                                // nothing - said, so its silence is not read as a quiet application.
-                                readonly property int unavailable: root.logTargets.filter(t => t.available === false).length
-                                color: unavailable > 0 && logStreamClient.state === "live" ? "#ffb545" : "#9aa1ac"
-                                text: logStreamClient.state === "live"
-                                      ? "live · " + root.logTargets.length + " instance(s)"
-                                        + (unavailable > 0 ? " · " + unavailable + " not reachable (worker not connected)" : "")
-                                      : logStreamClient.state + (logStreamClient.lastError.length > 0 ? " - " + logStreamClient.lastError : "")
-                            }
-                        }
-
-                        Row {
-                            id: logsControlsRow
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 8
-
-                            ComboBox {
-                                id: logInstanceCombo
-                                // Wide enough for the instance and the host it runs on; the list
-                                // below grows to its longest entry rather than eliding it.
-                                width: 300
-                                popup.width: Math.max(width, popupWidthHint.width + 48)
-                                // Right-aligned with the box: it sits at the panel's right edge, and
-                                // a wider list growing rightwards would leave the window.
-                                popup.x: width - popup.width
-                                height: 36
-                                anchors.verticalCenter: parent.verticalCenter
-                                // "All", then every instance of the application - see logInstanceChoices.
-                                model: ["All instances"].concat(root.logInstanceChoices.map(c => root.shortInstance(c.instanceId)
-                                                                                  + (c.host ? "  ·  " + c.host : "")
-                                                                                  + (c.state && c.state !== "RUNNING" ? "  ·  " + c.state : "")
-                                                                                  + (c.available === false ? "  (not reachable)" : "")))
-                                // Follows the choice as the list changes underneath it - an instance
-                                // added or gone moves the others' positions.
-                                currentIndex: root.logInstance === "" ? 0
-                                              : Math.max(0, root.logInstanceChoices.findIndex(c => c.instanceId === root.logInstance) + 1)
-                                Material.theme: Material.Dark
-                                Material.accent: "#4f8cff"
-                                TextMetrics {
-                                    id: popupWidthHint
-                                    font: logInstanceCombo.font
-                                    text: logInstanceCombo.model.reduce((a, b) => String(b).length > String(a).length ? b : a, "")
-                                }
-                                onActivated: (index) => {
-                                    root.logInstance = index === 0 ? "" : root.logInstanceChoices[index - 1].instanceId
-                                    if (root.logsFollowing) root.startLogs()
-                                }
-                            }
-                            ComboBox {
-                                width: 120
-                                height: 36
-                                anchors.verticalCenter: parent.verticalCenter
-                                model: ["100 lines", "200 lines", "500 lines", "2000 lines"]
-                                currentIndex: 1
-                                Material.theme: Material.Dark
-                                Material.accent: "#4f8cff"
-                                onActivated: (index) => {
-                                    root.logBacklog = [100, 200, 500, 2000][index]
-                                    if (root.logsFollowing) root.startLogs()
-                                }
-                                ToolTip.visible: hovered
-                                ToolTip.delay: 500
-                                ToolTip.text: "History shown when following starts, per instance"
-                            }
-                            Button {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: root.logsFollowing ? "Stop" : "Follow"
-                                highlighted: !root.logsFollowing
-                                flat: root.logsFollowing
-                                Material.theme: Material.Dark
-                                Material.accent: "#4f8cff"
-                                enabled: root.loggedIn
-                                onClicked: root.logsFollowing ? root.stopLogs() : root.startLogs()
-                            }
-                        }
-                    }
-
-                    Row {
-                        width: parent.width
-                        height: 36
-                        spacing: 8
-                        visible: root.logEntries.length > 0 || root.logsFollowing
-
-                        TextField {
-                            id: logFilterField
-                            width: parent.width - 3 * 8 - autoScrollCheck.width - copyLogsButton.width - clearLogsButton.width
-                            height: parent.height
-                            placeholderText: "Filter lines..."
-                            Material.accent: "#4f8cff"
-                            selectByMouse: true
-                            onTextChanged: root.logFilter = text
-                        }
-                        CheckBox {
-                            height: parent.height
-                            id: autoScrollCheck
-                            anchors.verticalCenter: logFilterField.verticalCenter
-                            text: "Follow tail"
-                            checked: root.logAutoScroll
-                            Material.theme: Material.Dark
-                            Material.accent: "#4f8cff"
-                            onToggled: root.logAutoScroll = checked
-                        }
-                        Button {
-                            height: parent.height
-                            id: copyLogsButton
-                            anchors.verticalCenter: logFilterField.verticalCenter
-                            text: "Copy"
-                            flat: true
-                            Material.theme: Material.Dark
-                            enabled: root.visibleLogEntries.length > 0
-                            onClicked: {
-                                logClipboard.text = root.visibleLogEntries.map(e =>
-                                    (e.timestamp || "") + " " + root.shortInstance(e.instanceId) + " "
-                                    + String(e.level || "").toUpperCase() + " " + e.message).join("\n")
-                                logClipboard.selectAll()
-                                logClipboard.copy()
-                            }
-                        }
-                        Button {
-                            height: parent.height
-                            id: clearLogsButton
-                            anchors.verticalCenter: logFilterField.verticalCenter
-                            text: "Clear"
-                            flat: true
-                            Material.theme: Material.Dark
-                            enabled: root.logEntries.length > 0
-                            onClicked: root.logEntries = []
-                        }
-                    }
-
-                    TextEdit { id: logClipboard; visible: false }
-
-                    Rectangle {
-                        width: parent.width
-                        height: 360
-                        radius: 8
-                        color: "#14161b"
-                        border.color: "#2c313c"
-                        border.width: 1
-                        visible: root.logEntries.length > 0 || root.logsFollowing
-
-                        ListView {
-                            id: logList
-                            anchors.fill: parent
-                            anchors.margins: 8
-                            clip: true
-                            model: root.visibleLogEntries
-                            boundsBehavior: Flickable.StopAtBounds
-                            ScrollBar.vertical: ScrollBar {}
-                            // Scrolling up stops the view chasing new lines; back at the bottom, it
-                            // follows again.
-                            onMovementEnded: root.logAutoScroll = atYEnd
-                            onCountChanged: if (root.logAutoScroll) Qt.callLater(logList.positionViewAtEnd)
-
-                            delegate: TextEdit {
-                                required property var modelData
-                                width: logList.width - 12
-                                readOnly: true
-                                selectByMouse: true
-                                wrapMode: TextEdit.WrapAnywhere
-                                font.family: "monospace"
-                                font.pixelSize: 12
-                                textFormat: TextEdit.PlainText
-                                color: root.logLevelColor(modelData.level)
-                                text: (modelData.timestamp ? DateFormat.format(modelData.timestamp) + "  " : "")
-                                      + (root.logTargets.length > 1 || root.logInstance === "" && modelData.instanceId
-                                         ? "[" + root.shortInstance(modelData.instanceId) + "] " : "")
-                                      + (modelData.stream === "stderr" ? "! " : "")
-                                      + modelData.message
-                            }
-
-                            Text {
-                                anchors.centerIn: parent
-                                visible: logList.count === 0
-                                color: "#6b7280"
-                                font.pixelSize: 12
-                                text: !root.logsFollowing ? "Press Follow to see this application's output."
-                                      : root.logFilter.length > 0 && root.logEntries.length > 0 ? "No line matches the filter."
-                                      : logStreamClient.state === "live" ? "No output yet - waiting for lines." : "Connecting..."
-                            }
-                        }
-                    }
-
-                    Text {
-                        width: parent.width
-                        wrapMode: Text.WordWrap
-                        color: "#6b7280"
-                        font.pixelSize: 11
-                        text: "Live from wherever the instances run - the manager's own host or a worker node - relayed by "
-                              + "the gateway. The view keeps the last " + root.maxLogEntries + " lines; stderr lines are "
-                              + "marked with \"!\". The instances are the ones running when Follow was pressed - after a "
-                              + "restart or scale-up, press Stop and Follow to include new ones."
-                    }
+                    height: implicitHeight
+                    applicationId: root.applicationId
+                    instances: root.instances
+                    loggedIn: root.loggedIn
+                    onDetachRequested: root.detachLogs()
                 }
             }
 
