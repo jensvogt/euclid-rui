@@ -41,6 +41,7 @@ find_package(Qt6 COMPONENTS
         Quick
         QuickControls2
         QuickDialogs2
+        WebSockets
         REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.4)
@@ -63,6 +64,7 @@ qt_add_executable(euclid-rui main.cpp
         client/EtsClient.h client/EtsClient.cpp
         client/EdsClient.h client/EdsClient.cpp
         client/TransferClient.h client/TransferClient.cpp
+        client/LogStreamClient.h client/LogStreamClient.cpp
         client/EapClient.h client/EapClient.cpp
         client/EagClient.h client/EagClient.cpp
         client/EnsClient.h client/EnsClient.cpp
@@ -260,6 +262,8 @@ target_link_libraries(euclid-rui
         # The branding mark is an SVG, and a static build only gets the SVG image-format plugin
         # if the module is linked - without it every Image pointing at it renders nothing.
         Qt6::Svg
+        # Live application logs over the gateway's WebSocket - client/LogStreamClient.cpp.
+        Qt6::WebSockets
 )
 
 # The native Wayland platform plugin. A static Qt links xcb in by default but not this one, and

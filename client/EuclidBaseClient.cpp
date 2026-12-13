@@ -211,7 +211,7 @@ void EuclidBaseClient::setAccessKey(const QString &accessKeyId, const QString &s
 // Everything an authorized request needs to prove itself. The x-euclid-* headers are set here
 // rather than at the call sites because both signature schemes cover them: a header added after
 // signing would not be covered, and one changed afterwards would break the signature.
-void EuclidBaseClient::authorize(QNetworkRequest &request, const QByteArray &body) const {
+void EuclidBaseClient::authorize(QNetworkRequest &request, const QByteArray &body, const QString &method) const {
 
     const QUrl url(m_baseUrl);
     // Same spelling Qt puts in the Host header, which is what the server signs against: the port
@@ -263,7 +263,7 @@ void EuclidBaseClient::authorize(QNetworkRequest &request, const QByteArray &bod
     }
 
     RequestSigner::Request signable;
-    signable.method = QStringLiteral("POST");
+    signable.method = method;
     signable.path = url.path().isEmpty() ? QStringLiteral("/") : url.path();
     signable.authority = authority;
     signable.body = body;
