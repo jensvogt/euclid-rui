@@ -27,44 +27,44 @@ LogStreamClient::LogStreamClient(EuclidBaseClient *baseClient, QObject *parent)
     connect(&m_socket, &QWebSocket::errorOccurred, this, &LogStreamClient::onError);
 }
 
-void LogStreamClient::watch(const QString &applicationId, const QString &instanceId, const int lines) {
-    // A new watch replaces the old: the old subscription is let go first, so its lines stop
-    // arriving under the new one's heading.
-    if (!m_subscription.isEmpty() && m_socket.state() == QAbstractSocket::ConnectedState)
-        sendJson({{"type", "logs-unsubscribe"}, {"subscription", m_subscription}});
-    m_subscription.clear();
-    m_pendingId.clear();
-
-    m_applicationId = applicationId;
-    m_instanceId = instanceId;
-    m_lines = std::clamp(lines, 0, 2000);
-    m_reconnectAttempt = 0;
+QString LogStreamClient::watch(const QString &applicationId, const QString &instanceId, const int lines) {
+    const QString watchId = QStringLiteral("w%1").arg(m_nextWatch++);
+    Watch watch;
+    watch.applicationId = applicationId;
+    watch.instanceId = instanceId;
+    watch.lines = std::clamp(lines, 0, 2000);
+    m_watches.insert(watchId, watch);
 
     if (m_socket.state() == QAbstractSocket::ConnectedState) {
-        sendSubscribe();
-        return;
-    }
-    if (m_socket.state() == QAbstractSocket::UnconnectedState)
+        subscribe(watchId);
+    } else if (m_socket.state() == QAbstractSocket::UnconnectedState && !m_reconnectTimer.isActive()) {
+        m_reconnectAttempt = 0;
         open();
-    // Connecting: onConnected() sends the subscribe.
+    }
+    // Connecting, or waiting to reconnect: onConnected() subscribes every watch.
+    return watchId;
 }
 
-void LogStreamClient::stop() {
-    if (!m_subscription.isEmpty() && m_socket.state() == QAbstractSocket::ConnectedState)
-        sendJson({{"type", "logs-unsubscribe"}, {"subscription", m_subscription}});
-    m_applicationId.clear();
-    m_instanceId.clear();
-    m_subscription.clear();
-    m_pendingId.clear();
+void LogStreamClient::stop(const QString &watchId) {
+    const auto it = m_watches.constFind(watchId);
+    if (it == m_watches.constEnd()) return;
+    if (!it->subscription.isEmpty() && m_socket.state() == QAbstractSocket::ConnectedState)
+        sendJson({{"type", "logs-unsubscribe"}, {"subscription", it->subscription}});
+    m_watches.erase(it);
+    closeIfIdle();
+}
+
+void LogStreamClient::closeIfIdle() {
+    // Nothing else uses this connection: closed with its last watch rather than kept idle.
+    if (!m_watches.isEmpty()) return;
     m_reconnectTimer.stop();
-    // Nothing else uses this connection: closed rather than kept idle against the gateway.
     if (m_socket.state() != QAbstractSocket::UnconnectedState)
         m_socket.close();
     setState(QStringLiteral("idle"));
 }
 
 void LogStreamClient::open() {
-    if (m_applicationId.isEmpty()) return;
+    if (m_watches.isEmpty()) return;
 
     // The gateway upgrades any request on its usual port; http(s) becomes ws(s), the rest stays.
     QUrl url(m_base->baseUrl());
@@ -87,20 +87,25 @@ void LogStreamClient::open() {
 
 void LogStreamClient::onConnected() {
     m_reconnectAttempt = 0;
-    if (m_applicationId.isEmpty()) {
+    if (m_watches.isEmpty()) {
         m_socket.close();
         return;
     }
-    sendSubscribe();
+    setState(QStringLiteral("live"));
+    for (auto it = m_watches.keyBegin(); it != m_watches.keyEnd(); ++it)
+        subscribe(*it);
 }
 
-void LogStreamClient::sendSubscribe() {
-    m_pendingId = QStringLiteral("logs-%1").arg(m_nextId++);
+void LogStreamClient::subscribe(const QString &watchId) {
+    auto it = m_watches.find(watchId);
+    if (it == m_watches.end()) return;
+    it->pendingId = QStringLiteral("logs-%1").arg(m_nextFrame++);
+    it->subscription.clear();
     QJsonObject frame{{"type", "logs-subscribe"},
-                      {"id", m_pendingId},
-                      {"applicationId", m_applicationId},
-                      {"lines", m_lines}};
-    if (!m_instanceId.isEmpty()) frame["instanceId"] = m_instanceId;
+                      {"id", it->pendingId},
+                      {"applicationId", it->applicationId},
+                      {"lines", it->lines}};
+    if (!it->instanceId.isEmpty()) frame["instanceId"] = it->instanceId;
     sendJson(frame);
 }
 
@@ -108,23 +113,45 @@ void LogStreamClient::sendJson(const QJsonObject &frame) {
     m_socket.sendTextMessage(QString::fromUtf8(QJsonDocument(frame).toJson(QJsonDocument::Compact)));
 }
 
+QString LogStreamClient::watchForSubscription(const QString &subscription) const {
+    if (subscription.isEmpty()) return {};
+    for (auto it = m_watches.constBegin(); it != m_watches.constEnd(); ++it)
+        if (it->subscription == subscription) return it.key();
+    return {};
+}
+
+QString LogStreamClient::watchForPending(const QString &pendingId) const {
+    if (pendingId.isEmpty()) return {};
+    for (auto it = m_watches.constBegin(); it != m_watches.constEnd(); ++it)
+        if (it->pendingId == pendingId) return it.key();
+    return {};
+}
+
 void LogStreamClient::onTextMessage(const QString &text) {
     const QJsonObject frame = QJsonDocument::fromJson(text.toUtf8()).object();
     const QString type = frame.value("type").toString();
 
     if (type == QLatin1String("logs-ack")) {
-        if (frame.value("id").toString() != m_pendingId) return;
-        m_subscription = frame.value("subscription").toString();
-        m_pendingId.clear();
+        const QString watchId = watchForPending(frame.value("id").toString());
+        if (watchId.isEmpty()) {
+            // The watch was stopped while its subscribe was in flight: let the subscription go.
+            const QString orphan = frame.value("subscription").toString();
+            if (!orphan.isEmpty()) sendJson({{"type", "logs-unsubscribe"}, {"subscription", orphan}});
+            return;
+        }
+        Watch &watch = m_watches[watchId];
+        watch.subscription = frame.value("subscription").toString();
+        watch.pendingId.clear();
         setState(QStringLiteral("live"));
-        emit watching(m_applicationId, frame.value("targets").toArray().toVariantList());
+        emit watching(watchId, watch.applicationId, frame.value("targets").toArray().toVariantList());
         return;
     }
 
     if (type == QLatin1String("log")) {
-        // Lines of a subscription let go of already, still in flight: not this watch's.
-        if (m_subscription.isEmpty() || frame.value("subscription").toString() != m_subscription) return;
-        emit logsReceived(frame.value("applicationId").toString(m_applicationId),
+        // Lines of a subscription let go of already, still in flight, match no watch and are dropped.
+        const QString watchId = watchForSubscription(frame.value("subscription").toString());
+        if (watchId.isEmpty()) return;
+        emit logsReceived(watchId, frame.value("applicationId").toString(m_watches.value(watchId).applicationId),
                           frame.value("instanceId").toString(), frame.value("node").toString(),
                           frame.value("host").toString(), frame.value("backlog").toBool(),
                           frame.value("entries").toArray().toVariantList());
@@ -132,31 +159,34 @@ void LogStreamClient::onTextMessage(const QString &text) {
     }
 
     if (type == QLatin1String("error")) {
-        // An error naming the subscribe in flight is the watch refused; any other is about some
-        // other frame and only worth the state line.
+        // An error naming a subscribe in flight is that watch refused; it is dropped, and its view
+        // told. Any other error is about some other frame.
+        const QString watchId = watchForPending(frame.value("id").toString());
+        if (watchId.isEmpty()) return;
         const QString message = frame.value("message").toString(QStringLiteral("refused by the gateway"));
-        if (!m_pendingId.isEmpty() && frame.value("id").toString() == m_pendingId) {
-            m_pendingId.clear();
-            setState(QStringLiteral("error"), message);
-            emit watchFailed(m_applicationId, message);
-        }
+        m_watches.remove(watchId);
+        emit watchFailed(watchId, message);
+        closeIfIdle();
         return;
     }
 
     if (type == QLatin1String("lag")) {
-        // The gateway dropped frames this client was too slow to take; said rather than hidden,
-        // since the view now has a gap in it.
-        emit logsReceived(m_applicationId, QString(), QString(), QString(), false,
-                          QVariantList{QVariantMap{{"level", "warning"},
-                                                   {"message", QStringLiteral("[%1 frame(s) dropped - the view was too slow to keep up]")
-                                                                       .arg(frame.value("dropped").toInt())}}});
+        // The gateway dropped frames this connection was too slow to take - every watch on it may
+        // have a gap now, so each view is told.
+        const QVariantList note{QVariantMap{{"level", "warning"},
+                                            {"message", QStringLiteral("[%1 frame(s) dropped - the view was too slow to keep up]")
+                                                                .arg(frame.value("dropped").toInt())}}};
+        for (auto it = m_watches.constBegin(); it != m_watches.constEnd(); ++it)
+            emit logsReceived(it.key(), it->applicationId, QString(), QString(), QString(), false, note);
     }
 }
 
 void LogStreamClient::onDisconnected() {
-    m_subscription.clear();
-    m_pendingId.clear();
-    if (m_applicationId.isEmpty()) {
+    for (auto &watch: m_watches) {
+        watch.subscription.clear();
+        watch.pendingId.clear();
+    }
+    if (m_watches.isEmpty()) {
         setState(QStringLiteral("idle"));
         return;
     }
@@ -167,7 +197,7 @@ void LogStreamClient::onError(QAbstractSocket::SocketError) {
     m_lastError = m_socket.errorString();
     // disconnected() follows for a connection that was up; a handshake that failed never had one,
     // so the retry is arranged here for that case.
-    if (m_socket.state() == QAbstractSocket::UnconnectedState && !m_applicationId.isEmpty())
+    if (m_socket.state() == QAbstractSocket::UnconnectedState && !m_watches.isEmpty())
         scheduleReconnect();
 }
 
