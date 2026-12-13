@@ -1889,18 +1889,21 @@ Item {
 
                     Row {
                         width: parent.width
+                        height: 36
                         spacing: 8
                         visible: root.logEntries.length > 0 || root.logsFollowing
 
                         TextField {
                             id: logFilterField
                             width: parent.width - 3 * 8 - autoScrollCheck.width - copyLogsButton.width - clearLogsButton.width
+                            height: parent.height
                             placeholderText: "Filter lines..."
                             Material.accent: "#4f8cff"
                             selectByMouse: true
                             onTextChanged: root.logFilter = text
                         }
                         CheckBox {
+                            height: parent.height
                             id: autoScrollCheck
                             anchors.verticalCenter: logFilterField.verticalCenter
                             text: "Follow tail"
@@ -1910,6 +1913,7 @@ Item {
                             onToggled: root.logAutoScroll = checked
                         }
                         Button {
+                            height: parent.height
                             id: copyLogsButton
                             anchors.verticalCenter: logFilterField.verticalCenter
                             text: "Copy"
@@ -1925,6 +1929,7 @@ Item {
                             }
                         }
                         Button {
+                            height: parent.height
                             id: clearLogsButton
                             anchors.verticalCenter: logFilterField.verticalCenter
                             text: "Clear"
