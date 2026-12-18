@@ -1,0 +1,23 @@
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Fri, 18 Dec 2026 17:40:59 +0000
+Label: Euclid RUI
+Origin: Euclid RUI
+Suite: stable
+MD5Sum:
+ 235fd566fc3f47a7a2c4ed287df67a47              144 Release
+ cd5cf372da7e61d7bc1faa58741c3ab8             6290 main/binary-amd64/Packages
+ 10ab42cd8035f4b14d0e2e8d7c11bd5c             2137 main/binary-amd64/Packages.gz
+SHA1:
+ e9865bcc9ea30824db0fa63e13c3e5a7a8ecb548              144 Release
+ 8a0be8d331b900904f8fc74a19b6f954f056c1ba             6290 main/binary-amd64/Packages
+ 6684d42bb3822dc51bf0085e49cf73f4b6e80949             2137 main/binary-amd64/Packages.gz
+SHA256:
+ 5104b27839dadd21df492d23a09f70277e031c7c90389751820ea0ba208a6cdc              144 Release
+ 1d430115f8437e414eb8b42239e4daf3fdafabe2f04f946a2342bdea2dea80ba             6290 main/binary-amd64/Packages
+ e9878314f1a86be31e46226ed5b9be1087ac6d8d5a6d54d69c91d41a17a847a2             2137 main/binary-amd64/Packages.gz
+SHA512:
+ d165c4398e116d4a87a1d2acf50cd4eb27feb4b4aaf317d5d071e656b2f00ca6675be9cb3633dbc0044b25c1a2a274b30a0fb49c438112353d7b569b630aac84              144 Release
+ 95669c9f9de9394909293934a7d0743933741853456ce4aba1dcac3b3a3edcdb6d24906ab7e0bebc375c2ad95d58200c4913c5526e1924b1bee367b3e233ea53             6290 main/binary-amd64/Packages
+ 556f4d33125ff7ef7241632d1ae5b537b2359d886304c5fcee84220a140c2264a4cdac583d2f5ee97a030cde01f123cd412f5a71c581d41191961f0c3e9eeccf             2137 main/binary-amd64/Packages.gz
