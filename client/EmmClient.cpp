@@ -87,7 +87,10 @@ void EmmClient::fetchModuleStatus(const QString &moduleName) {
                  const qint64 uptimeSeconds = earliestStart.isValid()
                      ? earliestStart.secsTo(QDateTime::currentDateTimeUtc())
                      : 0;
-                 const int maxInstances = module.value("maxInstances").toInt(1);
+                 // The ceiling in force: a limit set through set-instances wins over the configured
+                 // one on the record, which the manager rewrites from its configuration.
+                 const int desiredMax = module.value("desiredMaxInstances").toInt(-1);
+                 const int maxInstances = desiredMax >= 0 ? desiredMax : module.value("maxInstances").toInt(1);
                  emit moduleStatusLoaded(moduleName, uptimeSeconds, runningInstances, maxInstances);
                  return;
              }
@@ -158,13 +161,24 @@ void EmmClient::fetchModules() {
                  entry["core"] = module.value("core").toBool(true);
                  entry["desiredStopped"] = module.value("desiredStopped").toBool(false);
                  entry["autoRestart"] = module.value("autoRestart").toBool();
-                 entry["minInstances"] = module.value("minInstances").toInt();
-                 entry["maxInstances"] = module.value("maxInstances").toInt(1);
-                 // The limits asked for but not yet reconciled, -1 when there is nothing pending.
-                 // A caller adjusting a bound twice in a row has to count from these, or the second
-                 // change starts from a number the first one already replaced.
-                 entry["desiredMinInstances"] = module.value("desiredMinInstances").toInt(-1);
-                 entry["desiredMaxInstances"] = module.value("desiredMaxInstances").toInt(-1);
+                 // The limits in force - the server's own rule: one set through set-instances (the
+                 // "desired" fields) wins, because minInstances/maxInstances on the record are
+                 // rewritten from the manager's configuration and never become the runtime value.
+                 // Reading the record's pair showed a limit that had been set and applied as unset.
+                 // The configured pair is kept beside them for whoever wants to say where a limit
+                 // came from.
+                 const int configuredMin = module.value("minInstances").toInt();
+                 const int configuredMax = module.value("maxInstances").toInt(1);
+                 const int desiredMin = module.value("desiredMinInstances").toInt(-1);
+                 const int desiredMax = module.value("desiredMaxInstances").toInt(-1);
+                 entry["minInstances"] = desiredMin >= 0 ? desiredMin : configuredMin;
+                 entry["maxInstances"] = desiredMax >= 0 ? desiredMax : configuredMax;
+                 entry["configuredMinInstances"] = configuredMin;
+                 entry["configuredMaxInstances"] = configuredMax;
+                 // Still passed on: -1 when nothing was set at runtime, which is how a view tells a
+                 // configured limit from one somebody set.
+                 entry["desiredMinInstances"] = desiredMin;
+                 entry["desiredMaxInstances"] = desiredMax;
                  entry["desiredThreads"] = module.value("desiredThreads").toInt(-1);
                  entry["runningInstances"] = runningInstances;
                  entry["instances"] = instanceList;
