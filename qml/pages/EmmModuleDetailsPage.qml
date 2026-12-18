@@ -98,8 +98,13 @@ Item {
 
     // A limit that has been asked for but not yet reconciled is shown as "1 → 3" rather than
     // silently as the old value, since that gap is exactly what an operator is waiting on.
-    function pending(current, desired) {
-        return desired >= 0 && desired !== current ? current + " → " + desired : String(current)
+    // A limit as it stands, and where it comes from: set at runtime through set-instances (which
+    // the manager applies on its next pass, and keeps across restarts), or the configured one.
+    // `current` is already the one in force - see EmmClient's module mapping.
+    function limitText(current, desired, configured) {
+        return desired >= 0 && desired !== configured
+                ? current + "  (set at runtime; configured " + configured + ")"
+                : String(current)
     }
 
     ScrollView {
@@ -176,8 +181,8 @@ Item {
                         columnSpacing: 24
                         rowSpacing: 16
 
-                        DetailField { width: (definitionCol.width - 48) / 3; label: "Min instances"; value: root.pending(root.minInstances, root.desiredMinInstances) }
-                        DetailField { width: (definitionCol.width - 48) / 3; label: "Max instances"; value: root.pending(root.maxInstances, root.desiredMaxInstances) }
+                        DetailField { width: (definitionCol.width - 48) / 3; label: "Min instances"; value: root.limitText(root.minInstances, root.desiredMinInstances, Number(root.detail("configuredMinInstances", root.minInstances))) }
+                        DetailField { width: (definitionCol.width - 48) / 3; label: "Max instances"; value: root.limitText(root.maxInstances, root.desiredMaxInstances, Number(root.detail("configuredMaxInstances", root.maxInstances))) }
                         DetailField {
                             width: (definitionCol.width - 48) / 3
                             label: "Worker threads"
