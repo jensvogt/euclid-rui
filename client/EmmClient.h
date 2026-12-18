@@ -25,6 +25,9 @@ public:
     ~EmmClient() override;
 
     Q_INVOKABLE void fetchModuleStatus(const QString &moduleName);
+    // The euclid version the server runs - its manager's, which every module is started with. Any
+    // signed-in caller may ask; the About dialog does.
+    Q_INVOKABLE void fetchServerVersion();
 
     // The whole module registry as euclid-mgr keeps it - the same "list-modules" call
     // fetchModuleStatus() makes, without narrowing it to one module. For a caller that wants the
@@ -61,6 +64,11 @@ public:
     // Worker threads per instance, 1..256. A thread count is fixed when a process starts, so this
     // takes effect as the manager cycles the instances through it rather than immediately.
     Q_INVOKABLE void setModuleThreads(const QString &name, int threads);
+
+    // The worker threads per instance as the server works them out ("get-threads"): set-threads
+    // first, then euclid.modules.<name>.threads. -1 when neither says anything and the module runs
+    // the default compiled into it, which only the module knows - source says which it was.
+    Q_INVOKABLE void fetchModuleThreads(const QString &name);
 
     // The modules whose data can be exported and imported, in the order the UI should offer them.
     // Every module EMM has an export spec for except EMO, which is deliberately absent: it holds
@@ -108,7 +116,11 @@ public:
     Q_INVOKABLE void cancel();
 
 signals:
+    void serverVersionLoaded(const QString &version);
+    void serverVersionFailed(const QString &message);
     void moduleStatusLoaded(const QString &moduleName, qint64 uptimeSeconds, int runningInstances, int maxInstances);
+    void moduleThreadsLoaded(const QString &moduleName, int threads, const QString &source);
+    void moduleThreadsFailed(const QString &moduleName, const QString &message);
     void moduleStatusFailed(const QString &moduleName, const QString &message);
     // Each entry: {name, active, autoRestart, minInstances, maxInstances, runningInstances,
     // created, modified}. "active" is whether the module is enabled in the registry - whether

@@ -33,6 +33,50 @@ Item {
     readonly property int desiredThreads: Number(detail("desiredThreads", -1))
     readonly property var instances: detail("instances", [])
 
+    // What the server says each instance runs ("emm get-threads"), which the registry the rest of
+    // this page comes from does not hold. -1 with source "module default" when nothing sets it.
+    property int serverThreads: -1
+    property string threadsSource: ""
+    property bool threadsKnown: false
+
+    function loadThreads() {
+        root.threadsKnown = false
+        root.threadsSource = ""
+        if (root.loggedIn && root.visible && root.moduleName.length > 0)
+            emmClient.fetchModuleThreads(root.moduleName)
+    }
+
+    onModuleNameChanged: loadThreads()
+    onVisibleChanged: if (visible) loadThreads()
+
+    Connections {
+        target: emmClient
+        function onModuleThreadsLoaded(name, threads, source) {
+            if (name !== root.moduleName)
+                return
+            root.serverThreads = threads
+            root.threadsSource = source
+            root.threadsKnown = true
+        }
+        function onModuleThreadsFailed(name, message) {
+            // An older server has no get-threads; the field then says what it said before.
+            if (name === root.moduleName)
+                root.threadsKnown = false
+        }
+        function onModuleActionDone(name, action) {
+            if (name === root.moduleName && action === "set-threads")
+                root.loadThreads()
+        }
+    }
+
+    function threadsText() {
+        if (!root.threadsKnown)
+            return root.desiredThreads >= 0 ? root.desiredThreads + " (pending)" : "—"
+        if (root.serverThreads < 0)
+            return "module default"
+        return root.serverThreads + (root.threadsSource === "set-threads" ? " (set through EMM)" : " (configuration)")
+    }
+
     // The same three states the table shows, by the same rule: a module nobody asked to run is not
     // a problem, so it reads grey rather than red.
     readonly property string state: !root.active ? "DISABLED"
@@ -137,9 +181,9 @@ Item {
                         DetailField {
                             width: (definitionCol.width - 48) / 3
                             label: "Worker threads"
-                            // Only ever known here when a change is pending: what a running process
-                            // was started with is not in the registry.
-                            value: root.desiredThreads >= 0 ? root.desiredThreads + " (pending)" : "—"
+                            // Per instance, as the server reports it - see threadsText(). Instances
+                            // started before a set-threads keep their old count until cycled.
+                            value: root.threadsText()
                         }
                         DetailField { width: (definitionCol.width - 48) / 3; label: "Enabled"; value: root.active ? "Yes" : "No" }
                         DetailField { width: (definitionCol.width - 48) / 3; label: "Stopped through EMM"; value: root.desiredStopped ? "Yes" : "No" }

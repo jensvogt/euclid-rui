@@ -14,6 +14,33 @@ Dialog {
     property string currentNamespace: ""
     property bool signedIn: false
 
+    // The server this session talks to: asked each time the dialog opens, since it is the one
+    // thing here that can change under a running client - an upgrade of the installation.
+    property string serverVersion: ""
+    property string serverVersionError: ""
+    property bool serverVersionLoading: false
+
+    onOpened: {
+        root.serverVersion = ""
+        root.serverVersionError = ""
+        if (!root.signedIn) return
+        root.serverVersionLoading = true
+        emmClient.fetchServerVersion()
+    }
+
+    Connections {
+        target: emmClient
+        enabled: root.visible
+        function onServerVersionLoaded(version) {
+            root.serverVersionLoading = false
+            root.serverVersion = version
+        }
+        function onServerVersionFailed(message) {
+            root.serverVersionLoading = false
+            root.serverVersionError = message
+        }
+    }
+
     modal: true
     anchors.centerIn: parent
     width: 420
@@ -91,6 +118,18 @@ Dialog {
                     columns: 2
                     columnSpacing: 12
                     rowSpacing: 4
+
+                    Text { text: "Server"; color: "#6b7280"; font.pixelSize: 11; width: 90 }
+                    Text {
+                        text: !root.signedIn ? "sign in to see the server's version"
+                              : root.serverVersionLoading ? "asking…"
+                              : root.serverVersion.length > 0 ? "euclid " + root.serverVersion
+                              : "version unavailable" + (root.serverVersionError.length > 0 ? " - " + root.serverVersionError : "")
+                        color: root.serverVersion.length > 0 ? "#c4c9d1" : "#6b7280"
+                        font.pixelSize: 11
+                        elide: Text.ElideRight
+                        width: sessionColumn.width - 102
+                    }
 
                     Text { text: "Gateway"; color: "#6b7280"; font.pixelSize: 11; width: 90 }
                     Text {
