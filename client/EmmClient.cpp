@@ -54,6 +54,12 @@ QStringList EmmClient::exportableModules() {
             QStringLiteral("ets")};
 }
 
+void EmmClient::fetchServerVersion() {
+    m_base->post("emm", "get-server-version", QJsonObject(), true,
+         [this](const QJsonObject &response) { emit serverVersionLoaded(response.value("version").toString()); },
+         [this](const QString &message) { emit serverVersionFailed(message); });
+}
+
 void EmmClient::fetchModuleStatus(const QString &moduleName) {
     m_base->post("emm", "list-modules", QJsonObject{}, true,
          [this, moduleName](const QJsonObject &response) {
@@ -261,6 +267,16 @@ void EmmClient::setModuleThreads(const QString &name, const int threads) {
     body["threads"] = threads;
 
     postModuleAction(QStringLiteral("set-threads"), name, body);
+}
+
+void EmmClient::fetchModuleThreads(const QString &name) {
+    m_base->post("emm", "get-threads", QJsonObject{{"name", name}}, true,
+         [this, name](const QJsonObject &response) {
+             // null, not a number, when the module's built-in default applies.
+             const auto threads = response.value("threads");
+             emit moduleThreadsLoaded(name, threads.isDouble() ? threads.toInt() : -1, response.value("source").toString());
+         },
+         [this, name](const QString &message) { emit moduleThreadsFailed(name, message); });
 }
 
 void EmmClient::exportModules(const QStringList &modules, const bool includeObjects, const QUrl &destination,

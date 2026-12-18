@@ -43,6 +43,7 @@ Item {
     function start() {
         if (root.watchId.length > 0) logStreamClient.stop(root.watchId)
         root.entries = []
+        root.clearSelection()
         root.targets = []
         root.acknowledged = false
         root.failure = ""
@@ -79,8 +80,69 @@ Item {
     function reset() {
         root.stop()
         root.entries = []
+        root.clearSelection()
         root.targets = []
         root.instance = ""
+    }
+
+    // ── Row selection ──
+    // By line, not by position: every line gets a sequence number when it arrives (`seq`), and the
+    // selection is a set of those - so it stays on the same lines while new ones arrive, old ones
+    // are trimmed off the top, or the filter hides some. Click selects one, Ctrl+click toggles,
+    // Shift+click or a drag selects a range; Ctrl+A, Ctrl+C and Escape on the list.
+    property int nextSeq: 1
+    property var selection: ({})
+    property int selectionCount: 0
+    property int anchorSeq: -1
+
+    function isSelected(seq) { return root.selection[seq] === true }
+    function clearSelection() {
+        root.selection = ({})
+        root.selectionCount = 0
+        root.anchorSeq = -1
+    }
+    function setSelection(map) {
+        root.selection = map
+        root.selectionCount = Object.keys(map).length
+    }
+    function selectRange(fromIndex, toIndex, additive) {
+        const lo = Math.max(0, Math.min(fromIndex, toIndex))
+        const hi = Math.min(root.visibleEntries.length - 1, Math.max(fromIndex, toIndex))
+        const map = additive ? Object.assign({}, root.selection) : {}
+        for (let i = lo; i <= hi; ++i) map[root.visibleEntries[i].seq] = true
+        root.setSelection(map)
+    }
+    function indexOfSeq(seq) { return root.visibleEntries.findIndex(e => e.seq === seq) }
+    function clickRow(index, modifiers) {
+        const seq = root.visibleEntries[index].seq
+        if ((modifiers & Qt.ShiftModifier) && root.anchorSeq >= 0 && root.indexOfSeq(root.anchorSeq) >= 0) {
+            root.selectRange(root.indexOfSeq(root.anchorSeq), index, (modifiers & Qt.ControlModifier) !== 0)
+            return
+        }
+        if (modifiers & Qt.ControlModifier) {
+            const map = Object.assign({}, root.selection)
+            if (map[seq]) delete map[seq]
+            else map[seq] = true
+            root.setSelection(map)
+        } else {
+            const only = {}
+            only[seq] = true
+            root.setSelection(only)
+        }
+        root.anchorSeq = seq
+    }
+    function selectAllVisible() { root.selectRange(0, root.visibleEntries.length - 1, false) }
+    function lineText(e) {
+        return (e.timestamp || "") + " " + root.levelTag(e.level) + " " + root.shortInstance(e.instanceId) + " " + e.message
+    }
+    // The selected lines in the order they appear, or - nothing selected - everything visible.
+    function copyLines() {
+        const lines = root.selectionCount > 0 ? root.visibleEntries.filter(e => root.selection[e.seq])
+                                              : root.visibleEntries
+        if (lines.length === 0) return
+        clipboard.text = lines.map(root.lineText).join("\n")
+        clipboard.selectAll()
+        clipboard.copy()
     }
 
     readonly property var visibleEntries: root.filter.length === 0 ? root.entries
@@ -143,11 +205,13 @@ Item {
             if (watchId !== root.watchId) return
             root.targets = targets
             root.entries = []
+        root.clearSelection()
             root.acknowledged = true
         }
         function onLogsReceived(watchId, applicationId, instanceId, node, host, backlog, entries) {
             if (watchId !== root.watchId) return
-            const tagged = entries.map(e => Object.assign({ instanceId: instanceId, node: node, host: host }, e))
+            const tagged = entries.map(e => Object.assign({ instanceId: instanceId, node: node, host: host,
+                                                            seq: root.nextSeq++ }, e))
             const all = root.entries.concat(tagged)
             root.entries = all.length > root.maxEntries ? all.slice(all.length - root.maxEntries) : all
         }
@@ -313,17 +377,12 @@ Item {
                 id: copyButton
                 height: parent.height
                 anchors.verticalCenter: filterField.verticalCenter
-                text: "Copy"
+                // The selection when there is one, else everything the filter leaves.
+                text: root.selectionCount > 0 ? "Copy " + root.selectionCount : "Copy"
                 flat: true
                 Material.theme: Material.Dark
                 enabled: root.visibleEntries.length > 0
-                onClicked: {
-                    clipboard.text = root.visibleEntries.map(e =>
-                        (e.timestamp || "") + " " + root.levelTag(e.level) + " "
-                        + root.shortInstance(e.instanceId) + " " + e.message).join("\n")
-                    clipboard.selectAll()
-                    clipboard.copy()
-                }
+                onClicked: root.copyLines()
             }
             Button {
                 id: clearButton
@@ -333,7 +392,10 @@ Item {
                 flat: true
                 Material.theme: Material.Dark
                 enabled: root.entries.length > 0
-                onClicked: root.entries = []
+                onClicked: {
+                    root.entries = []
+                    root.clearSelection()
+                }
             }
         }
 
@@ -359,27 +421,74 @@ Item {
                 clip: true
                 model: root.visibleEntries
                 boundsBehavior: Flickable.StopAtBounds
+                // A drag over the rows selects them rather than scrolling the list - the rows' own
+                // MouseArea keeps its press (preventStealing); the wheel and scroll bar scroll.
+                activeFocusOnTab: true
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_A) {
+                        root.selectAllVisible()
+                        event.accepted = true
+                    } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_C) {
+                        root.copyLines()
+                        event.accepted = true
+                    } else if (event.key === Qt.Key_Escape && root.selectionCount > 0) {
+                        root.clearSelection()
+                        event.accepted = true
+                    }
+                }
                 ScrollBar.vertical: ScrollBar {}
                 // Scrolling up stops the view chasing new lines; back at the bottom, it follows.
                 onMovementEnded: root.autoScroll = atYEnd
                 onCountChanged: if (root.autoScroll) Qt.callLater(list.positionViewAtEnd)
 
-                delegate: TextEdit {
+                delegate: Rectangle {
+                    id: row
                     required property var modelData
+                    required property int index
+                    readonly property bool selected: root.isSelected(modelData.seq)
                     width: list.width - 12
-                    readOnly: true
-                    selectByMouse: true
-                    wrapMode: TextEdit.WrapAnywhere
-                    font.family: "monospace"
-                    font.pixelSize: 12
-                    textFormat: TextEdit.PlainText
-                    color: root.levelColor(modelData.level)
-                    text: (modelData.timestamp ? DateFormat.format(modelData.timestamp) + "  " : "")
-                          + root.levelTag(modelData.level) + " "
-                          + (root.targets.length > 1 || root.instance === "" && modelData.instanceId
-                             ? "[" + root.shortInstance(modelData.instanceId) + "] " : "")
-                          + (modelData.stream === "stderr" ? "! " : "")
-                          + modelData.message
+                    height: lineText.implicitHeight + 2
+                    color: row.selected ? "#2c3648" : "transparent"
+
+                    Text {
+                        id: lineText
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        wrapMode: Text.WrapAnywhere
+                        font.family: "monospace"
+                        font.pixelSize: 12
+                        textFormat: Text.PlainText
+                        color: root.levelColor(row.modelData.level)
+                        text: (row.modelData.timestamp ? DateFormat.format(row.modelData.timestamp) + "  " : "")
+                              + root.levelTag(row.modelData.level) + " "
+                              + (root.targets.length > 1 || root.instance === "" && row.modelData.instanceId
+                                 ? "[" + root.shortInstance(row.modelData.instanceId) + "] " : "")
+                              + (row.modelData.stream === "stderr" ? "! " : "")
+                              + row.modelData.message
+                    }
+
+                    // Click, Ctrl/Shift+click, and a drag across rows - see clickRow(). The press
+                    // stays with this row while dragging; the row under the pointer is found by
+                    // mapping into the list, so a drag selects from here to wherever it is.
+                    MouseArea {
+                        anchors.fill: parent
+                        preventStealing: true
+                        onPressed: (mouse) => {
+                            list.forceActiveFocus()
+                            root.clickRow(row.index, mouse.modifiers)
+                        }
+                        onPositionChanged: (mouse) => {
+                            if (!pressed) return
+                            const p = mapToItem(list.contentItem, mouse.x, mouse.y)
+                            const at = list.indexAt(10, p.y)
+                            if (at >= 0 && root.anchorSeq >= 0) {
+                                root.autoScroll = false
+                                root.selectRange(root.indexOfSeq(root.anchorSeq), at, (mouse.modifiers & Qt.ControlModifier) !== 0)
+                            }
+                        }
+                    }
                 }
 
                 Text {
