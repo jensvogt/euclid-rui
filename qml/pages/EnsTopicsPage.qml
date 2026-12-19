@@ -227,7 +227,11 @@ Item {
         function onTopicDeliveryFailed(message) {
             root.error = message
         }
+        // Only the answer to this page's own resend: the message list republishes single messages
+        // through the same call and reports those itself.
         function onMessagesResent(topicErn, resent, held) {
+            if (!resendDialog.pending) return
+            resendDialog.pending = false
             const name = root.topicNameForErn(topicErn)
             root.actionNote = "Resent " + resent + " message(s) from '" + name + "' to every subscription."
                               + (held > 0
@@ -236,6 +240,8 @@ Item {
                                  : "")
         }
         function onMessagesResendFailed(message) {
+            if (!resendDialog.pending) return
+            resendDialog.pending = false
             root.error = message
         }
     }
@@ -253,6 +259,7 @@ Item {
         property string topicErn: ""
         property string topicName: ""
         property int messages: 0
+        property bool pending: false
 
         function openFor(row) {
             resendDialog.topicErn = row.ern
@@ -320,6 +327,7 @@ Item {
                     onClicked: {
                         root.actionNote = ""
                         root.error = ""
+                        resendDialog.pending = true
                         ensClient.resendMessages(resendDialog.topicErn)
                         resendDialog.close()
                     }
