@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.10](https://github.com/jensvogt/euclid-rui/compare/1.4.9...v1.4.10) (2026-12-19)
+
+
+### Bug Fixes
+
+* add a kind to the EMM monitoring ([a57c162](https://github.com/jensvogt/euclid-rui/commit/a57c1622520e7b26f5a46ed4877f87697a9508f9))
+
 ## [1.4.9](https://github.com/jensvogt/euclid-rui/compare/1.4.8...v1.4.9) (2026-12-18)
 
 
