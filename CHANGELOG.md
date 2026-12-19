@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.11](https://github.com/jensvogt/euclid-rui/compare/1.4.10...v1.4.11) (2026-12-19)
+
+
+### Bug Fixes
+
+* add a resend ENS message menu item ([2328e8f](https://github.com/jensvogt/euclid-rui/commit/2328e8f680e14b13abef75c593af51de50e779ec))
+
 ## [1.4.10](https://github.com/jensvogt/euclid-rui/compare/1.4.9...v1.4.10) (2026-12-19)
 
 
