@@ -1,5 +1,10 @@
 # Euclid RUI
 
+![Release](https://img.shields.io/github/v/release/jensvogt/euclid-rui)
+![Downloads](https://img.shields.io/github/downloads/jensvogt/euclid-rui/total)
+![Language](https://img.shields.io/github/languages/top/jensvogt/euclid-rui)
+![CI](https://img.shields.io/github/actions/workflow/status/jensvogt/euclid-rui/build-release.yml)
+
 A Qt6/QML desktop admin dashboard for the [Euclid](https://github.com/jensvogt/euclid) backend - a
 header-routed HTTP gateway exposing account management, storage, queueing, notification, and key
 management services behind a single endpoint.
