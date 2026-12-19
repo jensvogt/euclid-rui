@@ -253,6 +253,23 @@ Item {
                 : "Topic purged."
         }
 
+        // Only the answer to this page's own republish: the topic list asks the same call for a
+        // whole topic and reports it there.
+        function onMessagesResent(topicErn, resent, held) {
+            if (!republishDialog.pending) return
+            republishDialog.pending = false
+            root.actionNote = resent > 0
+                ? "Message " + republishDialog.messageId + " republished to every subscription of '"
+                  + republishDialog.topicName + "'."
+                : "Message " + republishDialog.messageId + " was not republished: it was published while the "
+                  + "topic was stopped and has never been delivered - starting the topic releases it."
+        }
+        function onMessagesResendFailed(message) {
+            if (!republishDialog.pending) return
+            republishDialog.pending = false
+            root.error = message
+        }
+
         function onMessagePublished(ern) {
             addMessageDialog.sending = false
             addMessageDialog.close()
@@ -260,6 +277,101 @@ Item {
         function onMessagePublishFailed(message) {
             addMessageDialog.sending = false
             addMessageDialog.errorText = message
+        }
+    }
+
+    Dialog {
+        id: republishDialog
+        modal: true
+        anchors.centerIn: parent
+        width: 460
+        padding: 28
+        topPadding: 24
+        bottomPadding: 24
+        standardButtons: Dialog.NoButton
+
+        property string topicErn: ""
+        property string topicName: ""
+        property string messageId: ""
+        // Set while this page's request is out, so the answer is told apart from a topic resend.
+        property bool pending: false
+
+        function openFor(row) {
+            republishDialog.topicErn = row.topicErn && row.topicErn.length > 0 ? row.topicErn : root.topicErn
+            republishDialog.topicName = root.topicNameFor(row)
+            republishDialog.messageId = row.messageId
+            republishDialog.open()
+        }
+
+        function confirm() {
+            root.actionNote = ""
+            root.error = ""
+            republishDialog.pending = true
+            ensClient.resendMessages(republishDialog.topicErn, republishDialog.messageId)
+            republishDialog.close()
+        }
+
+        background: Rectangle {
+            radius: 16
+            color: "#1b1e25"
+            border.color: "#2c313c"
+            border.width: 1
+        }
+
+        onOpened: republishContent.forceActiveFocus()
+
+        contentItem: Column {
+            id: republishContent
+            width: republishDialog.availableWidth
+            spacing: 18
+            focus: true
+            Keys.onReturnPressed: republishDialog.confirm()
+            Keys.onEnterPressed: republishDialog.confirm()
+
+            Text { text: "Republish Message"; color: "white"; font.pixelSize: 18; font.bold: true }
+
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: "#9aa1ac"
+                font.pixelSize: 12
+                text: "Hands message " + republishDialog.messageId + " in \"" + republishDialog.topicName
+                      + "\" to every subscription of the topic again. The message itself is unchanged - "
+                      + "no new message is published."
+            }
+
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: "#e0a458"
+                font.pixelSize: 12
+                text: "⚠ Every subscriber receives it, including those that already processed it. A consumer "
+                      + "that is not prepared for a message it has seen before will process it twice."
+            }
+
+            Item {
+                width: parent.width
+                height: 40
+
+                Button {
+                    text: "Cancel"
+                    flat: true
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    onClicked: republishDialog.close()
+                }
+
+                Button {
+                    text: "Republish"
+                    highlighted: true
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    Material.accent: "#ffb545"
+                    onClicked: republishDialog.confirm()
+                }
+            }
         }
     }
 
@@ -627,6 +739,13 @@ Item {
                         action: function(row) {
                             root.openMessageDetails(row.ern, row.messageId, root.topicNameFor(row), row)
                         }
+                    },
+                    {
+                        // A message published while its topic was stopped has never gone out, and
+                        // the server will not resend it - starting the topic is what releases it.
+                        text: "Republish…",
+                        enabled: function(row) { return !!row && row.status !== "HELD" },
+                        action: function(row) { republishDialog.openFor(row) }
                     }
                 ]
             }
