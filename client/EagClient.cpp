@@ -26,6 +26,9 @@ QVariantMap routeToMap(const QJsonObject &route) {
     // backend-timeout. Per route because it describes what is behind the path: a search that
     // answers in milliseconds and a bulk job that walks a table for minutes share one gateway.
     entry["timeout"] = route.value("timeout").toInt();
+    // Client addresses and CIDR networks allowed to call the route, in the server's canonical
+    // form. Empty means anywhere; anybody else gets 403 from the gateway.
+    entry["allowedSources"] = route.value("allowedSources").toArray().toVariantList();
     entry["active"] = route.value("active").toBool();
     entry["created"] = route.value("created").toString();
     entry["modified"] = route.value("modified").toString();
@@ -103,7 +106,7 @@ void EagClient::fetchRoute(const QString &routeId) {
 void EagClient::createRoute(const QString &routeId, const QString &path, const QString &applicationId,
                             const QString &moduleTarget, const QString &moduleAction,
                             const QStringList &methods, const QString &authentication, const bool active,
-                            const int timeout) {
+                            const int timeout, const QStringList &allowedSources) {
     QJsonObject body;
     body["routeId"] = routeId;
     body["path"] = path;
@@ -123,6 +126,8 @@ void EagClient::createRoute(const QString &routeId, const QString &path, const Q
     // stores the zero and follows euclid.gateway.http.backend-timeout, so a route that never chose
     // one keeps following that setting when it changes.
     body["timeout"] = timeout;
+    // Always sent, an empty list being "anywhere" - the same as leaving it out.
+    body["allowedSources"] = toJsonArray(allowedSources);
 
     m_base->post("eag", "create-route", body, true,
          [this, routeId](const QJsonObject &response) {
