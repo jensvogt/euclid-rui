@@ -41,6 +41,9 @@ Item {
     // Seconds, or 0 for the gateway's own backend-timeout - see Entity::EAG::Route::timeout.
     readonly property int timeoutSeconds: Number(detail("timeout", 0)) || 0
     readonly property var methods: detail("methods", [])
+    readonly property var allowedSources: detail("allowedSources", [])
+    readonly property string allowedSourcesText: !root.allowedSources || root.allowedSources.length === 0
+                                                 ? "anywhere" : root.allowedSources.join(", ")
     readonly property string methodsText: !root.methods || root.methods.length === 0 ? "ALL" : root.methods.join(", ")
 
     property string actionNote: ""
@@ -351,6 +354,14 @@ Item {
                             value: root.timeoutSeconds > 0
                                    ? root.timeoutSeconds + " s"
                                    : "gateway default"
+                        }
+                        DetailField {
+                            width: (routingCol.width - 48) / 3
+                            // Everybody else is refused with 403 by the gateway, before the
+                            // request reaches the application or any authentication.
+                            label: "Allowed sources"
+                            value: root.allowedSourcesText
+                            copyable: root.allowedSources.length > 0
                         }
                     }
 

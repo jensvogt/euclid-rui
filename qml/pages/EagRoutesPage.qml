@@ -206,6 +206,18 @@ Item {
             colorFor: function (v) { return v === "EUCLID" ? "#4cd97b" : "#ffb545" }
         },
         {
+            title: "Sources",
+            key: "allowedSources",
+            sortable: false,
+            tooltip: "The client addresses or CIDR networks allowed to call the route. \"ANY\" "
+                     + "means no restriction; anybody outside a list gets 403 Forbidden.",
+            formatter: function (v) {
+                return !v || v.length === 0 ? "ANY"
+                     : v.length === 1 ? v[0] : v[0] + " +" + (v.length - 1)
+            },
+            colorFor: function (v) { return !v || v.length === 0 ? "#9aa1ac" : "#4cd97b" }
+        },
+        {
             title: "State",
             key: "active",
             tooltip: "SERVED: the gateway is publishing this route.\n"

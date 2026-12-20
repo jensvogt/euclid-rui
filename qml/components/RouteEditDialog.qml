@@ -55,6 +55,16 @@ Dialog {
                                          && !isNaN(control.timeoutSeconds)
                                          && control.timeoutSeconds >= 0
                                          && control.timeoutSeconds <= control.maxTimeout
+    // The allow-list as typed: addresses or CIDR networks, separated by commas, spaces or new
+    // lines. Checked properly by the server, which refuses an entry it cannot read rather than
+    // dropping it - an allow-list missing the one entry its author cared about locks them out.
+    readonly property var allowedSources: sourcesField.text.split(/[\s,;]+/).filter(s => s.length > 0)
+    readonly property string badSource: {
+        for (const s of control.allowedSources)
+            if (!/^[0-9A-Fa-f.:]+(\/[0-9]{1,3})?$/.test(s)) return s
+        return ""
+    }
+
     // Which kind of target the form is filling in: 0 = an application euclid runs, 1 = euclid
     // itself. Only one of the two is ever sent, which is what the server insists on.
     property int targetKind: 0
@@ -75,6 +85,7 @@ Dialog {
         moduleActionField.text = ""
         authenticationField.currentIndex = 0
         timeoutField.text = "0"
+        sourcesField.text = ""
         activeSwitch.checked = true
         control.selectedMethods = ({})
         control.open()
@@ -92,6 +103,7 @@ Dialog {
         moduleActionField.text = row.moduleAction ? String(row.moduleAction) : ""
         authenticationField.currentIndex = row.authentication === "EUCLID" ? 1 : 0
         timeoutField.text = String(row.timeout !== undefined ? row.timeout : 0)
+        sourcesField.text = (row.allowedSources || []).join(", ")
         activeSwitch.checked = !!row.active
         const picked = ({})
         for (const m of (row.methods || [])) picked[m] = true
@@ -118,6 +130,8 @@ Dialog {
             return "Name the one action this route publishes, e.g. \"login\"."
         if (!control.timeoutValid)
             return "The timeout is a whole number of seconds from 0 to " + control.maxTimeout + ", 0 being the gateway's default."
+        if (control.badSource.length > 0)
+            return "\"" + control.badSource + "\" is not an IP address or CIDR network."
         return ""
     }
 
@@ -140,6 +154,9 @@ Dialog {
                 methods: methods,
                 authentication: authentication,
                 timeout: control.timeoutSeconds,
+                // The whole list, always: update-route replaces it, and an empty one opens the
+                // route to every address again.
+                allowedSources: control.allowedSources,
                 active: activeSwitch.checked
             }
             if (module) {
@@ -152,7 +169,7 @@ Dialog {
         } else {
             eagClient.createRoute(routeIdField.text.trim(), pathField.text.trim(), application,
                                   moduleTarget, moduleAction, methods, authentication,
-                                  activeSwitch.checked, control.timeoutSeconds)
+                                  activeSwitch.checked, control.timeoutSeconds, control.allowedSources)
         }
     }
 
@@ -448,6 +465,32 @@ Dialog {
                                   : "Seconds the backend has to answer before the gateway gives up on it. "
                                     + "At most " + control.maxTimeout + "; 0 follows the gateway's default."
                         }
+                    }
+                }
+
+                // Checked by the gateway against the caller's address before anything else about the
+                // request: a caller outside the list gets 403 whatever its credentials are.
+                Column {
+                    width: parent.width
+                    spacing: 4
+                    Text { text: "Allowed sources"; color: "#9aa1ac"; font.pixelSize: 12 }
+                    TextField {
+                        id: sourcesField
+                        width: parent.width
+                        placeholderText: "anywhere - e.g. 10.0.0.0/8, 192.168.1.7, 2001:db8::/32"
+                        Material.theme: Material.Dark
+                        Material.accent: "#4f8cff"
+                        selectByMouse: true
+                    }
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        color: "#6b7280"
+                        font.pixelSize: 11
+                        text: control.allowedSources.length === 0
+                              ? "Empty: any client address may call the route."
+                              : "Only these client addresses may call the route; everybody else gets 403 Forbidden. "
+                                + "Separate entries with commas or spaces."
                     }
                 }
 

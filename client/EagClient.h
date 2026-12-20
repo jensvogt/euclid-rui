@@ -43,11 +43,14 @@ public:
     // have nothing to dispatch on.
     // `timeout` is the seconds the backend has to answer on this route, 0 being the gateway's own
     // default - see Entity::EAG::Route::timeout. The server refuses anything above 3600.
+    // `allowedSources` are IP addresses or CIDR networks allowed to call the route; empty means
+    // anywhere. The server refuses an entry that is not one, rather than dropping it.
     Q_INVOKABLE void createRoute(const QString &routeId, const QString &path, const QString &applicationId,
                                  const QString &moduleTarget = QString(), const QString &moduleAction = QString(),
                                  const QStringList &methods = QStringList(),
                                  const QString &authentication = QStringLiteral("NONE"),
-                                 bool active = true, int timeout = 0);
+                                 bool active = true, int timeout = 0,
+                                 const QStringList &allowedSources = QStringList());
 
     // Only the fields named are changed server-side, so a caller can send one of them without
     // restating the rest. Pass "methods" as a list, "active" as a bool.
