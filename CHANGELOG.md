@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.12](https://github.com/jensvogt/euclid-rui/compare/1.4.11...v1.4.12) (2026-12-20)
+
+
+### Bug Fixes
+
+* add allowed IP ranges EAG routes ([d7dba84](https://github.com/jensvogt/euclid-rui/commit/d7dba8425315885c59aba11de7e16d530c693710))
+
 ## [1.4.11](https://github.com/jensvogt/euclid-rui/compare/1.4.10...v1.4.11) (2026-12-19)
 
 
