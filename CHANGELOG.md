@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.13](https://github.com/jensvogt/euclid-rui/compare/1.4.12...v1.4.13) (2026-12-21)
+
+
+### Bug Fixes
+
+* UI density ([2683dc1](https://github.com/jensvogt/euclid-rui/commit/2683dc1f1821cb421d0af33ecd9ecbd6d5ccd082))
+
 ## [1.4.12](https://github.com/jensvogt/euclid-rui/compare/1.4.11...v1.4.12) (2026-12-20)
 
 
