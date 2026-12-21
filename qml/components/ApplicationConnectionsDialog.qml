@@ -137,7 +137,7 @@ Dialog {
 
     contentItem: Column {
         width: root.availableWidth
-        spacing: 14
+        spacing: Density.space(14)
 
         Item {
             width: parent.width
@@ -146,7 +146,7 @@ Dialog {
             Column {
                 id: titleColumn
                 width: parent.width - 90
-                spacing: 2
+                spacing: Density.space(2)
 
                 Text { text: "Connections"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
@@ -239,7 +239,7 @@ Dialog {
             Column {
                 anchors.centerIn: parent
                 width: parent.width - 80
-                spacing: 8
+                spacing: Density.space(8)
                 visible: !root.loading && !root.hasGraph
 
                 Text {

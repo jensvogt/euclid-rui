@@ -185,7 +185,7 @@ Item {
         Column {
             anchors.centerIn: parent
             width: parent.width - 20
-            spacing: 2
+            spacing: Density.space(2)
 
             Text {
                 width: parent.width

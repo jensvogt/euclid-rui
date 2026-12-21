@@ -34,7 +34,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: 16
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 6
+        spacing: Density.space(6)
 
         Text {
             text: root.title
@@ -82,7 +82,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: 14
         anchors.top: parent.top
-        anchors.topMargin: 10
+        anchors.topMargin: Density.space(10)
     }
 
     scale: hoverArea.containsMouse ? 1.02 : 1.0

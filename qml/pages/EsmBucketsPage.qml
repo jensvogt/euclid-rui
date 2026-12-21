@@ -326,8 +326,8 @@ Item {
         anchors.centerIn: parent
         width: 440
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property var bucket: null
@@ -359,11 +359,11 @@ Item {
 
         contentItem: Column {
             width: priorityDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Notification Priority"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: priorityDialog.bucketName + "  ·  currently "
@@ -455,8 +455,8 @@ Item {
         anchors.centerIn: parent
         width: 440
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property var bucket: null
@@ -481,11 +481,11 @@ Item {
 
         contentItem: Column {
             width: purgeDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Purge Bucket"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: purgeDialog.bucketName + "  ·  " + purgeDialog.objectCount + " objects"
@@ -520,7 +520,7 @@ Item {
             // a purge does, and this is the box that stops it.
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
 
                 CheckBox {
                     id: notifyCheck
@@ -603,8 +603,8 @@ Item {
         anchors.centerIn: parent
         width: 460
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property var bucket: null
@@ -628,11 +628,11 @@ Item {
 
         contentItem: Column {
             width: touchDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Touch All Objects"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: touchDialog.bucketName + "  ·  " + touchDialog.objectCount + " objects"
@@ -733,8 +733,8 @@ Item {
         anchors.centerIn: parent
         width: 400
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property var bucket: null
@@ -766,11 +766,11 @@ Item {
 
         contentItem: Column {
             width: renameBucketDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Rename Bucket"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     // Not a cosmetic change: the name is part of the bucket's ERN and of every
@@ -801,7 +801,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "New name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: newBucketNameField
@@ -881,8 +881,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool creating: false
@@ -905,11 +905,11 @@ Item {
 
         contentItem: Column {
             width: createBucketDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Create Bucket"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Enter a name for the new bucket."
@@ -922,7 +922,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Bucket name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: nameField
@@ -944,7 +944,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Notification priority"; color: "#9aa1ac"; font.pixelSize: 12 }
                 ComboBox {
                     id: createPriorityCombo
@@ -1019,7 +1019,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

@@ -20,8 +20,8 @@ Dialog {
     anchors.centerIn: parent
     width: 560
     padding: 28
-    topPadding: 24
-    bottomPadding: 24
+    topPadding: Density.space(24)
+    bottomPadding: Density.space(24)
     standardButtons: Dialog.NoButton
 
     // Set when replacing a particular certificate: the name is then what addresses it and must not
@@ -104,11 +104,11 @@ Dialog {
 
     contentItem: Column {
         width: root.availableWidth
-        spacing: 16
+        spacing: Density.space(16)
 
         Column {
             width: parent.width
-            spacing: 4
+            spacing: Density.space(4)
             Text {
                 text: root.nameFixed ? "Replace Certificate" : "Import Certificate"
                 color: "white"
@@ -131,7 +131,7 @@ Dialog {
 
         Column {
             width: parent.width
-            spacing: 4
+            spacing: Density.space(4)
             Text { text: "Name"; color: "#9aa1ac"; font.pixelSize: 12 }
             TextField {
                 id: nameField
@@ -145,7 +145,7 @@ Dialog {
 
         Column {
             width: parent.width
-            spacing: 4
+            spacing: Density.space(4)
             Text { text: "Description"; color: "#9aa1ac"; font.pixelSize: 12 }
             TextField {
                 id: descriptionField
@@ -158,7 +158,7 @@ Dialog {
 
         Column {
             width: parent.width
-            spacing: 6
+            spacing: Density.space(6)
             Text { text: "Certificate (PEM)"; color: "#9aa1ac"; font.pixelSize: 12 }
             Row {
                 width: parent.width
@@ -192,7 +192,7 @@ Dialog {
 
         Column {
             width: parent.width
-            spacing: 6
+            spacing: Density.space(6)
             Text { text: "Private key (PEM)"; color: "#9aa1ac"; font.pixelSize: 12 }
             Row {
                 width: parent.width

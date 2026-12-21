@@ -108,7 +108,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -216,7 +216,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -224,7 +224,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "User ID"; value: root.userId }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Email"; value: root.detail("email", "—") }
@@ -262,7 +262,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Group Membership"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -289,7 +289,7 @@ Item {
                             required property var modelData
 
                             width: root.width - 96
-                            height: 34
+                            height: Density.row(34)
                             spacing: 12
 
                             Column {
@@ -363,8 +363,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         background: Rectangle {
@@ -376,11 +376,11 @@ Item {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Delete User"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Permanently deletes \"" + root.userId + "\", including their access keys and grants. "

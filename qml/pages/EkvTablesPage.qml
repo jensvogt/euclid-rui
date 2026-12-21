@@ -169,8 +169,8 @@ Item {
         anchors.centerIn: parent
         width: 460
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool creating: false
@@ -204,11 +204,11 @@ Item {
 
         contentItem: Column {
             width: createTableDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Create Table"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "The key schema is fixed once the table exists: every item is stored under it, so there "
@@ -223,7 +223,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: tableNameField
@@ -238,7 +238,7 @@ Item {
             Column {
                 id: partitionColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Partition key"; color: "#9aa1ac"; font.pixelSize: 12 }
 
                 Row {
@@ -275,7 +275,7 @@ Item {
             Column {
                 id: sortColumnGroup
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Sort key (optional)"; color: "#9aa1ac"; font.pixelSize: 12 }
 
                 Row {
@@ -410,7 +410,7 @@ Item {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Text { text: "Delete Table"; color: "white"; font.pixelSize: 18; font.bold: true }
 
@@ -462,7 +462,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

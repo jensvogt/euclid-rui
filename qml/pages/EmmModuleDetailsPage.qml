@@ -115,7 +115,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -171,7 +171,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Definition"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -179,7 +179,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (definitionCol.width - 48) / 3; label: "Min instances"; value: root.limitText(root.minInstances, root.desiredMinInstances, Number(root.detail("configuredMinInstances", root.minInstances))) }
                         DetailField { width: (definitionCol.width - 48) / 3; label: "Max instances"; value: root.limitText(root.maxInstances, root.desiredMaxInstances, Number(root.detail("configuredMaxInstances", root.maxInstances))) }
@@ -224,7 +224,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text {
                         text: "Instances (" + root.instances.length + ")"
@@ -269,7 +269,7 @@ Item {
                             required property var modelData
 
                             width: instancesCol.width
-                            height: 26
+                            height: Density.row(26)
                             spacing: 16
 
                             Text {

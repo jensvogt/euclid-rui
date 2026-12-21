@@ -312,8 +312,8 @@ Item {
         anchors.centerIn: parent
         width: 420
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property var module: null
@@ -359,11 +359,11 @@ Item {
 
         contentItem: Column {
             width: scaleDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Scale Module"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: scaleDialog.moduleName + "  ·  " + scaleDialog.runningInstances + " running, currently "
@@ -391,7 +391,7 @@ Item {
 
                 Column {
                     width: (scaleDialog.availableWidth - 12) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Min instances"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: minField
@@ -405,7 +405,7 @@ Item {
 
                 Column {
                     width: (scaleDialog.availableWidth - 12) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Max instances"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: maxField
@@ -481,8 +481,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property var module: null
@@ -512,11 +512,11 @@ Item {
 
         contentItem: Column {
             width: threadsDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Set Worker Threads"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: threadsDialog.moduleName
@@ -527,7 +527,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Threads per instance (1–256)"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: threadsField
@@ -587,7 +587,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

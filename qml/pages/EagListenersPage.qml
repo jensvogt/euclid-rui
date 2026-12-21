@@ -235,7 +235,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -383,7 +383,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 12
+                    spacing: Density.space(12)
 
                     Text { text: "Where these come from"; color: "white"; font.pixelSize: 15; font.bold: true }
 

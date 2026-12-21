@@ -30,7 +30,7 @@ Row {
 
     Column {
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 2
+        spacing: Density.space(2)
         width: root.width - 40 - 14 - 60
 
         Text {

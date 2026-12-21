@@ -131,7 +131,7 @@ Dialog {
         TextField {
             id: searchField
             anchors.top: heading.bottom
-            anchors.topMargin: 12
+            anchors.topMargin: Density.space(12)
             width: parent.width
             placeholderText: "Filter - matches anywhere in the name"
             selectByMouse: true
@@ -157,7 +157,7 @@ Dialog {
         Flow {
             id: prefixBar
             anchors.top: searchField.bottom
-            anchors.topMargin: 12
+            anchors.topMargin: Density.space(12)
             width: parent.width
             spacing: 6
 
@@ -185,9 +185,9 @@ Dialog {
         Rectangle {
             id: listFrame
             anchors.top: prefixBar.bottom
-            anchors.topMargin: 12
+            anchors.topMargin: Density.space(12)
             anchors.bottom: footer.top
-            anchors.bottomMargin: 12
+            anchors.bottomMargin: Density.space(12)
             width: parent.width
             color: "#12141a"
             radius: 8
@@ -211,7 +211,7 @@ Dialog {
                     required property int index
 
                     width: metricList.width
-                    height: 44
+                    height: Density.row(44)
                     color: metricList.currentIndex === row.index ? "#20242e"
                            : (rowArea.containsMouse ? "#232833" : "transparent")
 

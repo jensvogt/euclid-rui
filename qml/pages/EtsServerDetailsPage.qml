@@ -241,7 +241,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -369,7 +369,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Definition"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -377,7 +377,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Server ID"; value: root.serverId }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Protocol"; value: root.detail("protocol", "—") }
@@ -417,7 +417,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -491,7 +491,7 @@ Item {
 
                                 radius: 8
                                 color: "#2c3648"
-                                height: 26
+                                height: Density.row(26)
                                 width: userChipRow.implicitWidth + 20
                                 Row {
                                     id: userChipRow
@@ -534,7 +534,7 @@ Item {
 
                                 radius: 8
                                 color: "#31384a"
-                                height: 26
+                                height: Density.row(26)
                                 width: groupChipRow.implicitWidth + 20
 
                                 Row {
@@ -589,7 +589,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -654,7 +654,7 @@ Item {
                             required property string modelData
 
                             width: directoriesCol.width
-                            height: 34
+                            height: Density.row(34)
                             radius: 8
                             color: "#1b1e25"
                             border.color: "#2c313c"
@@ -727,8 +727,8 @@ Item {
         anchors.centerIn: parent
         width: 460
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string errorText: ""
@@ -753,11 +753,11 @@ Item {
 
         contentItem: Column {
             width: addDirectoryDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Add Default Directory"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Relative to each session's home. Existing sessions are unaffected - it is created at "
@@ -771,7 +771,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Directory"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: directoryField
@@ -862,8 +862,8 @@ Item {
         anchors.centerIn: parent
         width: 460
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string errorText: ""
@@ -896,11 +896,11 @@ Item {
 
         contentItem: Column {
             width: addGroupDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Add User Group"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Every member may log in, and stays able to as the group's membership changes - which is "
@@ -915,7 +915,7 @@ Item {
             Column {
                 id: groupColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Group"; color: "#9aa1ac"; font.pixelSize: 12 }
                 ComboBox {
                     id: groupCombo
@@ -1009,8 +1009,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string errorText: ""
@@ -1030,11 +1030,11 @@ Item {
 
         contentItem: Column {
             width: addUserDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Allow a user to log in"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "The EAM user ID, as it appears under EAM · users. The transfer server authenticates "
@@ -1048,7 +1048,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "User ID"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: userIdField
@@ -1115,8 +1115,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         background: Rectangle {
@@ -1128,11 +1128,11 @@ Item {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Delete Transfer Server"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Permanently deletes the definition of \"" + root.serverId + "\". The reconciler tears the "

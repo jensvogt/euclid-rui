@@ -133,8 +133,8 @@ Item {
         anchors.centerIn: parent
         width: 440
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool creating: false
@@ -158,11 +158,11 @@ Item {
 
         contentItem: Column {
             width: createZoneDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Create Zone"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "The name must be unique across the whole installation, and cannot be inside "
@@ -177,7 +177,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Zone name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: zoneNameField
@@ -191,7 +191,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Default TTL (seconds)"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: zoneTtlField
@@ -207,7 +207,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Description"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: zoneDescriptionField
@@ -280,8 +280,8 @@ Item {
         anchors.centerIn: parent
         width: 420
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property var zone: null
@@ -304,7 +304,7 @@ Item {
 
         contentItem: Column {
             width: deleteZoneDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Text { text: "Delete Zone"; color: "white"; font.pixelSize: 18; font.bold: true }
             Text {
@@ -376,7 +376,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

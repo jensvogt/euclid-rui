@@ -153,7 +153,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -220,7 +220,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -228,7 +228,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Name"; value: root.groupName }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Account ID"; value: root.detail("accountId", "—") }
@@ -278,7 +278,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -376,8 +376,8 @@ Item {
         anchors.centerIn: parent
         width: 460
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string filter: ""
@@ -407,11 +407,11 @@ Item {
 
         contentItem: Column {
             width: addMemberDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Add Member"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     width: parent.width
@@ -469,7 +469,7 @@ Item {
                     required property var modelData
 
                     width: candidateList.width - (candidateList.contentHeight > candidateList.height ? 12 : 0)
-                    height: 44
+                    height: Density.row(44)
                     radius: 8
                     color: candidateArea.containsMouse ? "#2c3648" : "transparent"
 
@@ -528,8 +528,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         background: Rectangle {
@@ -541,11 +541,11 @@ Item {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Delete User Group"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Permanently deletes \"" + root.groupName + "\". Its " + root.memberCount()

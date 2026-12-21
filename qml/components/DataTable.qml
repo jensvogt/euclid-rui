@@ -211,11 +211,11 @@ Item {
     Column {
         id: contentCol
         width: parent.width
-        spacing: 14
+        spacing: Density.space(14)
 
         Column {
             width: parent.width
-            spacing: 10
+            spacing: Density.space(10)
 
             // Anchored rather than laid out in a row: hiding the search box has to leave the
             // refresh button where it was, and an invisible item drops out of a Row entirely.
@@ -332,7 +332,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 12
-                    spacing: 6
+                    spacing: Density.space(6)
 
                     Row {
                         width: parent.width
@@ -392,7 +392,7 @@ Item {
                             id: rowItem
                             property var rowData: modelData
                             width: tableCol.width
-                            height: 44
+                            height: Density.row(44)
                             radius: 8
                             color: rowArea.containsMouse && root.rowsClickable ? "#262b35" : "transparent"
                             Behavior on color { ColorAnimation { duration: 120 } }

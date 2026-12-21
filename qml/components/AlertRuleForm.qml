@@ -11,7 +11,7 @@ import QtQuick.Controls.Material
 // the caller sends it.
 Column {
     id: root
-    spacing: 16
+    spacing: Density.space(16)
 
     // The rule as stored - the baseline `changes` is measured against. Ignored in create mode.
     property var rule: null
@@ -183,7 +183,7 @@ Column {
         visible: root.createMode
         Column {
             width: root.half
-            spacing: 6
+            spacing: Density.space(6)
             FieldLabel { text: "Rule id" }
             TextField {
                 id: ruleIdField
@@ -199,7 +199,7 @@ Column {
         }
         Column {
             width: root.half
-            spacing: 6
+            spacing: Density.space(6)
             FieldLabel { text: "Enabled" }
             CheckBox {
                 id: enabledSwitch
@@ -215,7 +215,7 @@ Column {
         spacing: 24
         Column {
             width: root.half
-            spacing: 6
+            spacing: Density.space(6)
             FieldLabel { text: "Metric" }
             // A text field and a picker rather than an editable ComboBox: that one rewrites its text
             // whenever its model changes, and the metric list arrives after the rule is loaded.
@@ -256,7 +256,7 @@ Column {
         }
         Column {
             width: root.half
-            spacing: 6
+            spacing: Density.space(6)
             FieldLabel { text: "Labels" }
             TextField {
                 id: labelsField
@@ -288,7 +288,7 @@ Column {
         spacing: 24
         Column {
             width: root.third
-            spacing: 6
+            spacing: Density.space(6)
             FieldLabel { text: "Statistic" }
             ComboBox {
                 id: statisticCombo
@@ -305,7 +305,7 @@ Column {
         }
         Column {
             width: root.third
-            spacing: 6
+            spacing: Density.space(6)
             FieldLabel { text: "Alert when" }
             ComboBox {
                 id: comparisonCombo
@@ -318,7 +318,7 @@ Column {
         }
         Column {
             width: root.third
-            spacing: 6
+            spacing: Density.space(6)
             FieldLabel { text: "Resolution" }
             Text {
                 height: 36
@@ -338,7 +338,7 @@ Column {
         spacing: 24
         Column {
             width: root.half
-            spacing: 6
+            spacing: Density.space(6)
             FieldLabel { text: "Warning" }
             TextField {
                 id: warningField
@@ -350,7 +350,7 @@ Column {
         }
         Column {
             width: root.half
-            spacing: 6
+            spacing: Density.space(6)
             FieldLabel { text: "Critical" }
             TextField {
                 id: criticalField
@@ -366,7 +366,7 @@ Column {
         spacing: 24
         Column {
             width: root.third
-            spacing: 6
+            spacing: Density.space(6)
             FieldLabel { text: "Periods to raise" }
             TextField {
                 id: forField
@@ -382,7 +382,7 @@ Column {
         }
         Column {
             width: root.third
-            spacing: 6
+            spacing: Density.space(6)
             FieldLabel { text: "Periods to clear" }
             TextField {
                 id: clearField
@@ -398,7 +398,7 @@ Column {
         }
         Column {
             width: root.third
-            spacing: 6
+            spacing: Density.space(6)
             FieldLabel { text: "No-data after periods" }
             TextField {
                 id: noDataField
@@ -416,7 +416,7 @@ Column {
 
     Column {
         width: root.width
-        spacing: 6
+        spacing: Density.space(6)
         FieldLabel { text: "Description" }
         TextField {
             id: descriptionField

@@ -74,7 +74,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 28
+            spacing: Density.space(28)
 
             Breadcrumb {
                 width: parent.width
@@ -97,7 +97,7 @@ Item {
                     id: content1
                     anchors.fill: parent
                     anchors.margins: 20
-                    spacing: 18
+                    spacing: Density.space(18)
 
                     Text { text: "Notifications"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -109,7 +109,7 @@ Item {
                         ]
                         delegate: Row {
                             width: content1.width
-                            height: 40
+                            height: Density.row(40)
 
                             Column {
                                 width: parent.width - 60
@@ -138,7 +138,7 @@ Item {
                     id: content2
                     anchors.fill: parent
                     anchors.margins: 20
-                    spacing: 18
+                    spacing: Density.space(18)
 
                     Text { text: "Profile"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -148,7 +148,7 @@ Item {
 
                         Column {
                             width: (content2.width - 20) / 2
-                            spacing: 6
+                            spacing: Density.space(6)
                             Text { text: "Display name"; color: "#9aa1ac"; font.pixelSize: 12 }
                             TextField {
                                 width: parent.width
@@ -159,7 +159,7 @@ Item {
                         }
                         Column {
                             width: (content2.width - 20) / 2
-                            spacing: 6
+                            spacing: Density.space(6)
                             Text { text: "Time zone"; color: "#9aa1ac"; font.pixelSize: 12 }
                             ComboBox {
                                 width: parent.width
@@ -173,27 +173,52 @@ Item {
 
                     Column {
                         width: content2.width
-                        spacing: 6
+                        spacing: Density.space(6)
 
                         Row {
                             width: parent.width
                             Text { text: "UI density"; color: "#9aa1ac"; font.pixelSize: 12; width: parent.width - 40 }
                             Text { text: Math.round(densitySlider.value * 100) + "%"; color: "#c4c9d1"; font.pixelSize: 12; width: 40; horizontalAlignment: Text.AlignRight }
                         }
+                        // Row heights and the gaps between stacked things, through Density: lower
+                        // fits more rows on a screen, higher gives them more air. Applied as it is
+                        // dragged, so the page itself shows what a value looks like.
                         Slider {
                             id: densitySlider
                             width: parent.width
-                            from: 0.5
-                            to: 1.5
-                            value: 1.0
+                            from: 0.75
+                            to: 1.25
+                            stepSize: 0.05
+                            snapMode: Slider.SnapAlways
+                            value: appSettings.uiDensity
+                            onMoved: appSettings.uiDensity = value
                             Material.theme: Material.Dark
                             Material.accent: "#4f8cff"
+                        }
+                        Item {
+                            width: parent.width
+                            height: compactLabel.height
+                            Text { id: compactLabel; anchors.left: parent.left; text: "Compact"; color: "#6b7280"; font.pixelSize: 11 }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: "Default"
+                                color: "#6b7280"
+                                font.pixelSize: 11
+                                font.underline: Math.abs(densitySlider.value - 1.0) > 0.001
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: appSettings.uiDensity = 1.0
+                                }
+                            }
+                            Text { anchors.right: parent.right; text: "Spacious"; color: "#6b7280"; font.pixelSize: 11 }
                         }
                     }
 
                     Column {
                         width: content2.width
-                        spacing: 6
+                        spacing: Density.space(6)
 
                         Text { text: "Date & time format"; color: "#9aa1ac"; font.pixelSize: 12 }
                         TextField {
@@ -218,7 +243,7 @@ Item {
 
                     Column {
                         width: content2.width
-                        spacing: 6
+                        spacing: Density.space(6)
 
                         Text { text: "Auto-refresh interval (seconds)"; color: "#9aa1ac"; font.pixelSize: 12 }
                         SpinBox {
@@ -245,7 +270,7 @@ Item {
 
                     Column {
                         width: content2.width
-                        spacing: 6
+                        spacing: Density.space(6)
 
                         Row {
                             spacing: 12
@@ -306,7 +331,7 @@ Item {
                     id: content4
                     anchors.fill: parent
                     anchors.margins: 20
-                    spacing: 18
+                    spacing: Density.space(18)
 
                     // How requests authenticate. The gateway accepts all three; the two signature
                     // modes replace the login token with an EAM access key on every request.
@@ -314,7 +339,7 @@ Item {
 
                     Column {
                         width: content4.width
-                        spacing: 6
+                        spacing: Density.space(6)
 
                         ComboBox {
                             id: authModeCombo
@@ -352,7 +377,7 @@ Item {
                     Column {
                         id: accessKeysColumn
                         width: content4.width
-                        spacing: 8
+                        spacing: Density.space(8)
                         visible: authModeCombo.currentIndex !== 0
 
                         Item {
@@ -430,7 +455,7 @@ Item {
                                 required property var modelData
 
                                 width: accessKeysColumn.width
-                                height: 30
+                                height: Density.row(30)
                                 spacing: 12
 
                                 Text {
@@ -506,7 +531,7 @@ Item {
                                 anchors.right: parent.right
                                 anchors.top: parent.top
                                 anchors.margins: 12
-                                spacing: 4
+                                spacing: Density.space(4)
 
                                 Text {
                                     text: "New key " + root.newAccessKeyId + " is now in use for signing."
@@ -541,7 +566,7 @@ Item {
 
                     Column {
                         width: content4.width
-                        spacing: 6
+                        spacing: Density.space(6)
                         visible: authModeCombo.currentIndex !== 0
 
                         Text { text: "Access key ID"; color: "#9aa1ac"; font.pixelSize: 12 }
@@ -579,7 +604,7 @@ Item {
                     // Worth stating outright: a config file nobody can find is barely a config file.
                     Column {
                         width: content4.width
-                        spacing: 6
+                        spacing: Density.space(6)
 
                         Text { text: "Configuration file"; color: "#9aa1ac"; font.pixelSize: 12 }
                         TextInput {
@@ -618,7 +643,7 @@ Item {
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.margins: 20
-                    spacing: 12
+                    spacing: Density.space(12)
 
                     Text { text: "Backup & Restore"; color: "white"; font.pixelSize: 15; font.bold: true }
 

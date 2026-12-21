@@ -191,7 +191,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -335,7 +335,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -343,7 +343,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Node"; value: root.nodeName; copyable: true }
                         DetailField {
@@ -404,7 +404,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text {
                         text: "Applications (" + root.applications.length + ")"
@@ -452,7 +452,7 @@ Item {
                                 anchors.right: placementCount.left
                                 anchors.rightMargin: 12
                                 anchors.verticalCenter: parent.verticalCenter
-                                spacing: 2
+                                spacing: Density.space(2)
 
                                 Text {
                                     width: parent.width
@@ -508,7 +508,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Labels"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -549,7 +549,7 @@ Item {
                                 color: reported ? "#33274a" : "#2c3648"
                                 border.color: reported ? "#c56bff" : "transparent"
                                 border.width: reported ? 1 : 0
-                                height: 26
+                                height: Density.row(26)
                                 width: labelChipText.implicitWidth + 20
 
                                 Text {
@@ -606,8 +606,8 @@ Item {
         anchors.centerIn: parent
         width: 440
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         background: Rectangle {
@@ -619,11 +619,11 @@ Item {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 8
+                spacing: Density.space(8)
 
                 Text { text: "Delete Registration"; color: "white"; font.pixelSize: 18; font.bold: true }
 

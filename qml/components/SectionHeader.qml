@@ -3,7 +3,7 @@ import QtQuick
 Column {
     property string title: ""
     property string subtitle: ""
-    spacing: 2
+    spacing: Density.space(2)
 
     Text {
         text: title

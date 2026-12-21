@@ -160,7 +160,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -227,7 +227,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -235,7 +235,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Queue"; value: root.queueName; copyable: true }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Region"; value: root.ernPart(2) }
@@ -265,7 +265,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Technical Details"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -273,7 +273,7 @@ Item {
                         width: parent.width
                         columns: 2
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField {
                             width: (techCol.width - 24) / 2
@@ -349,7 +349,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -472,11 +472,11 @@ Item {
 
         contentItem: Column {
             width: fullBodyDialog.availableWidth
-            spacing: 14
+            spacing: Density.space(14)
 
             Column {
                 width: parent.width
-                spacing: 2
+                spacing: Density.space(2)
                 Text { text: "Full Body"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: SizeFormat.format(root.fullBody.length) + " total"

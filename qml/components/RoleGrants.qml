@@ -124,7 +124,7 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: 20
-            spacing: 14
+            spacing: Density.space(14)
 
             Item {
                 width: parent.width
@@ -201,7 +201,7 @@ Item {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.margins: 10
-                        spacing: 4
+                        spacing: Density.space(4)
 
                         Item {
                             width: parent.width
@@ -277,8 +277,8 @@ Item {
         anchors.centerIn: parent
         width: 480
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -311,11 +311,11 @@ Item {
 
         contentItem: Column {
             width: grantDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Grant Role"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "To " + (root.principalLabel.length > 0 ? root.principalLabel : root.principalErn)
@@ -332,7 +332,7 @@ Item {
             Column {
                 id: roleColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Role"; color: "#9aa1ac"; font.pixelSize: 12 }
                 ComboBox {
                     id: roleCombo
@@ -356,7 +356,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Namespaces"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: namespacesField
@@ -377,7 +377,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Resources"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: resourcesField

@@ -347,13 +347,13 @@ Item {
         // top of whatever the content ends with once it is scrolled to the bottom.
         anchors.bottom: lastUpdatedLabel.top
         anchors.margins: 28
-        anchors.bottomMargin: 8
+        anchors.bottomMargin: Density.space(8)
         contentWidth: availableWidth
         clip: true
 
         Column {
             width: scrollView.availableWidth
-            spacing: 28
+            spacing: Density.space(28)
 
             // One segment, and it is this page: the trail every other page ends up pointing at has
             // to start somewhere, and that somewhere says so rather than being the one page with
@@ -477,7 +477,7 @@ Item {
 
                     Column {
                         anchors.centerIn: parent
-                        spacing: 18
+                        spacing: Density.space(18)
 
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -556,11 +556,11 @@ Item {
                     Column {
                         anchors.fill: parent
                         anchors.margins: 20
-                        spacing: 14
+                        spacing: Density.space(14)
 
                         Column {
                             width: parent.width
-                            spacing: 2
+                            spacing: Density.space(2)
 
                             Text {
                                 text: "Weekly Traffic"
@@ -595,7 +595,7 @@ Item {
                                     id: barColumn
                                     required property var modelData
 
-                                    spacing: 8
+                                    spacing: Density.space(8)
                                     width: (barRow.width - barRow.spacing * 6) / 7
 
                                     Item {
@@ -646,7 +646,7 @@ Item {
                     id: activityContent
                     anchors.fill: parent
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Row {
                         width: parent.width
@@ -673,7 +673,7 @@ Item {
 
                     Column {
                         width: parent.width
-                        spacing: 4
+                        spacing: Density.space(4)
 
                         Repeater {
                             model: root.activityEvents
@@ -685,7 +685,7 @@ Item {
                                 required property var modelData
 
                                 width: parent.width
-                                height: 56
+                                height: Density.row(56)
                                 radius: 8
                                 color: activityArea.containsMouse ? "#262b36" : "transparent"
 
@@ -758,7 +758,7 @@ Item {
         anchors.left: parent.left
         anchors.bottom: parent.bottom
         anchors.leftMargin: 28
-        anchors.bottomMargin: 12
+        anchors.bottomMargin: Density.space(12)
         text: root.refreshing ? "Refreshing…" : "Last update " + root.lastUpdatedText
         color: root.refreshing ? "#4f8cff" : "#6b7280"
         font.pixelSize: 11
@@ -773,8 +773,8 @@ Item {
         anchors.centerIn: parent
         width: 720
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property var event: ({})
@@ -810,7 +810,7 @@ Item {
 
         contentItem: Column {
             width: auditDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Row {
                 width: parent.width
@@ -834,7 +834,7 @@ Item {
 
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
+                    spacing: Density.space(2)
 
                     Text {
                         text: auditDialog.field("module") + " " + auditDialog.field("command")
@@ -857,7 +857,7 @@ Item {
                 width: parent.width
                 columns: 2
                 columnSpacing: 24
-                rowSpacing: 14
+                rowSpacing: Density.space(14)
 
                 // Copyable, both of them: a user id and a namespace are what somebody narrows the
                 // next search by, and retyping either from a dialog is how a typo gets made.
@@ -889,7 +889,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
 
                 Text {
                     text: "Parameters"

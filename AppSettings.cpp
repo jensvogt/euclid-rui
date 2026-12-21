@@ -9,12 +9,14 @@
 #include <QSettings>
 #include <QUrl>
 #include <algorithm>
+#include <cmath>
 
 namespace {
 constexpr int kDefaultAutoRefreshSeconds = 10;
 // Off: a table that reloads under the reader is worse than one that is a few seconds old. See
 // AppSettings::liveListUpdates().
 constexpr bool kDefaultLiveListUpdates = false;
+constexpr double kDefaultUiDensity = 1.0;
 constexpr auto kDefaultHost = "localhost";
 constexpr int kDefaultPort = 5566;
 constexpr bool kDefaultUseTls = true;
@@ -22,6 +24,7 @@ constexpr bool kDefaultUseTls = true;
 // JSON keys. The gateway settings are nested because they are only meaningful together.
 constexpr auto kAutoRefreshSecondsKey = "autoRefreshSeconds";
 constexpr auto kLiveListUpdatesKey = "liveListUpdates";
+constexpr auto kUiDensityKey = "uiDensity";
 constexpr auto kGatewayKey = "gateway";
 constexpr auto kHostKey = "host";
 constexpr auto kPortKey = "port";
@@ -57,6 +60,7 @@ AppSettings::AppSettings(QObject *parent)
       // - once rui.json exists it wins, and the old INI/registry entry is simply left behind.
       m_autoRefreshSeconds(QSettings().value(kAutoRefreshSecondsKey, kDefaultAutoRefreshSeconds).toInt()),
       m_liveListUpdates(kDefaultLiveListUpdates),
+      m_uiDensity(kDefaultUiDensity),
       m_host(kDefaultHost),
       m_port(kDefaultPort),
       m_useTls(kDefaultUseTls),
@@ -116,6 +120,10 @@ void AppSettings::load() {
         m_autoRefreshSeconds = value.toInt();
     if (const QJsonValue value = root.value(kLiveListUpdatesKey); value.isBool())
         m_liveListUpdates = value.toBool();
+    // Clamped on the way in as well as through the setter: a hand-edited 0.2 would otherwise
+    // leave rows shorter than their text, with no way to see the slider to put it back.
+    if (const QJsonValue value = root.value(kUiDensityKey); value.isDouble())
+        m_uiDensity = std::clamp(value.toDouble(), kMinimumUiDensity, kMaximumUiDensity);
 
     if (const QJsonValue value = root.value(kAuthModeKey); value.isString())
         m_authMode = value.toString();
@@ -153,6 +161,7 @@ void AppSettings::save() const {
     QJsonObject root;
     root[kAutoRefreshSecondsKey] = m_autoRefreshSeconds;
     root[kLiveListUpdatesKey] = m_liveListUpdates;
+    root[kUiDensityKey] = m_uiDensity;
     root[kAuthModeKey] = m_authMode;
     root[kAccessKeyIdKey] = m_accessKeyId;
     root[kSecretAccessKeyKey] = m_secretAccessKey;
@@ -215,6 +224,17 @@ void AppSettings::setLiveListUpdates(const bool enabled) {
     m_liveListUpdates = enabled;
     save();
     emit liveListUpdatesChanged();
+}
+
+void AppSettings::setUiDensity(const double factor) {
+    // Rounded to whole per cent, which is what the slider shows: a drag otherwise writes the file
+    // for every pixel of movement with values nobody can tell apart.
+    const double clamped = std::round(std::clamp(factor, kMinimumUiDensity, kMaximumUiDensity) * 100.0) / 100.0;
+    if (qFuzzyCompare(m_uiDensity, clamped))
+        return;
+    m_uiDensity = clamped;
+    save();
+    emit uiDensityChanged();
 }
 
 void AppSettings::setLastFileDialogFolder(const QString &folder) {

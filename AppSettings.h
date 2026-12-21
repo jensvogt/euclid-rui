@@ -16,6 +16,7 @@ class AppSettings : public QObject {
     Q_OBJECT
     Q_PROPERTY(int autoRefreshSeconds READ autoRefreshSeconds WRITE setAutoRefreshSeconds NOTIFY autoRefreshSecondsChanged)
     Q_PROPERTY(bool liveListUpdates READ liveListUpdates WRITE setLiveListUpdates NOTIFY liveListUpdatesChanged)
+    Q_PROPERTY(double uiDensity READ uiDensity WRITE setUiDensity NOTIFY uiDensityChanged)
     Q_PROPERTY(QString host READ host WRITE setHost NOTIFY baseUrlChanged)
     Q_PROPERTY(int port READ port WRITE setPort NOTIFY baseUrlChanged)
     Q_PROPERTY(bool useTls READ useTls WRITE setUseTls NOTIFY baseUrlChanged)
@@ -48,6 +49,19 @@ public:
     [[nodiscard]]
     bool liveListUpdates() const { return m_liveListUpdates; }
     Q_INVOKABLE void setLiveListUpdates(bool enabled);
+
+    // How much vertical room the interface takes: a factor on row heights and on the gaps between
+    // stacked things, applied through the Density singleton. 1.0 is the layout as designed; below
+    // packs more rows onto a screen, above gives them more air. Horizontal spacing is not scaled -
+    // layouts do width arithmetic against it - and nor is text.
+    //
+    // Clamped to [kMinimumUiDensity, kMaximumUiDensity]: much below, a row is shorter than the
+    // text in it.
+    [[nodiscard]]
+    double uiDensity() const { return m_uiDensity; }
+    Q_INVOKABLE void setUiDensity(double factor);
+    static constexpr double kMinimumUiDensity = 0.75;
+    static constexpr double kMaximumUiDensity = 1.25;
 
     // Host and port of the euclid-mgr gateway - "localhost:5566" for a local backend, anything
     // reachable for a remote one. Empty hosts and out-of-range ports are ignored rather than
@@ -117,6 +131,7 @@ signals:
     void lastFileDialogFolderChanged();
     void sideNavCollapsedChanged();
     void liveListUpdatesChanged();
+    void uiDensityChanged();
     // One signal for host/port/useTls: they only matter as the URL they compose into, and every
     // consumer cares about that rather than the individual parts.
     void baseUrlChanged();
@@ -133,6 +148,7 @@ private:
 
     int m_autoRefreshSeconds;
     bool m_liveListUpdates;
+    double m_uiDensity;
     QString m_host;
     int m_port;
     bool m_useTls;

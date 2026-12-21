@@ -167,7 +167,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -267,7 +267,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -275,7 +275,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Owner"; value: root.detail("owner", "—") }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Region"; value: root.ernPart(2) }
@@ -306,7 +306,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -345,7 +345,7 @@ Item {
                     // and pushed the third (Max Receive Count) past the card's edge.
                     Column {
                         width: parent.width
-                        spacing: 16
+                        spacing: Density.space(16)
 
                         Row {
                             spacing: 24
@@ -409,7 +409,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -448,7 +448,7 @@ Item {
                             delegate: Rectangle {
                                 radius: 8
                                 color: "#2c3648"
-                                height: 26
+                                height: Density.row(26)
                                 width: chipRow.implicitWidth + 20
 
                                 Row {
@@ -497,8 +497,8 @@ Item {
         anchors.centerIn: parent
         width: 460
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string errorText: ""
@@ -578,11 +578,11 @@ Item {
 
         contentItem: Column {
             width: settingsDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Queue Settings"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "All four apply from here on. Messages already in the queue keep what they were given "
@@ -596,7 +596,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Visibility timeout (seconds)"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: visibilityField
@@ -618,7 +618,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Delay (seconds)"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: delayField
@@ -640,7 +640,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Max retries"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: retriesField
@@ -666,7 +666,7 @@ Item {
             Column {
                 id: lengthColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Max message length"; color: "#9aa1ac"; font.pixelSize: 12 }
 
                 CheckBox {
@@ -800,8 +800,8 @@ Item {
         anchors.centerIn: parent
         width: 440
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -838,11 +838,11 @@ Item {
 
         contentItem: Column {
             width: dlqDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Create Dead Letter Queue"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "for " + root.queueName
@@ -877,7 +877,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Queue name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: dlqNameField
@@ -893,7 +893,7 @@ Item {
                 width: parent.width
                 columns: 3
                 columnSpacing: 12
-                rowSpacing: 6
+                rowSpacing: Density.space(6)
 
                 Text { text: "Visibility (s)"; color: "#9aa1ac"; font.pixelSize: 12; width: (dlqDialog.availableWidth - 24) / 3 }
                 Text { text: "Max receive count"; color: "#9aa1ac"; font.pixelSize: 12; width: (dlqDialog.availableWidth - 24) / 3 }
@@ -993,8 +993,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -1017,11 +1017,11 @@ Item {
 
         contentItem: Column {
             width: addTagDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Add Tag"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Set a key/value tag on this queue."
@@ -1034,7 +1034,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Key"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: tagKeyField
@@ -1048,7 +1048,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Value"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: tagValueField

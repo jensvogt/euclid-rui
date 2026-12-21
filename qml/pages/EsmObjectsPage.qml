@@ -368,8 +368,8 @@ Item {
         anchors.centerIn: parent
         width: 440
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         // What the server says the bucket holds, which is what decides whether waiting for the
@@ -390,11 +390,11 @@ Item {
 
         contentItem: Column {
             width: purgeDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Purge Bucket"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: root.bucketName + "  ·  " + purgeDialog.objectCount + " objects"
@@ -431,7 +431,7 @@ Item {
             // a purge does, and this is the box that stops it.
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
 
                 CheckBox {
                     id: notifyCheck
@@ -526,8 +526,8 @@ Item {
         anchors.centerIn: parent
         width: 480
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property url selectedFileUrl: ""
@@ -566,11 +566,11 @@ Item {
 
         contentItem: Column {
             width: addObjectDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Upload Object"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Upload the selected file to the \"" + root.bucketName + "\" bucket."
@@ -596,7 +596,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Object key"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: keyField
@@ -618,7 +618,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Notification priority"; color: "#9aa1ac"; font.pixelSize: 12 }
                 ComboBox {
                     id: priorityCombo
@@ -655,7 +655,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 visible: addObjectDialog.uploading && addObjectDialog.bytesTotal > 0
 
                 ProgressBar {
@@ -725,8 +725,8 @@ Item {
         anchors.centerIn: parent
         width: 480
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         // "rename", "copy" or "move".
@@ -787,11 +787,11 @@ Item {
 
         contentItem: Column {
             width: transferDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text {
                     text: transferDialog.renaming ? "Rename Object"
                           : transferDialog.moving ? "Move Object" : "Copy Object"
@@ -828,7 +828,7 @@ Item {
             Column {
                 id: targetBucketColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 // Renaming stays inside the bucket by definition - "rename-object" has no target
                 // bucket - so this is a copy-only choice.
                 visible: transferDialog.crossesBuckets
@@ -856,7 +856,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text {
                     text: transferDialog.renaming ? "New key" : "Target key"
                     color: "#9aa1ac"
@@ -966,7 +966,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -1038,7 +1038,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 16
-                    spacing: 12
+                    spacing: Density.space(12)
 
                     // Where in the bucket this level is, and the way back up. Its own strip rather
                     // than the page's breadcrumb: that one says where the page is in the

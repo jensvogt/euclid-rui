@@ -109,7 +109,7 @@ Item {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: 16
-                spacing: 10
+                spacing: Density.space(10)
             }
         }
     }

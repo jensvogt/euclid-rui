@@ -163,8 +163,8 @@ Item {
         anchors.centerIn: parent
         width: 400
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool creating: false
@@ -193,11 +193,11 @@ Item {
 
         contentItem: Column {
             width: createServerDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Add Transfer Server"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Admin only. Created stopped - start it afterwards. The bucket must already exist, and "
@@ -211,7 +211,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Server ID"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: serverIdField
@@ -230,7 +230,7 @@ Item {
                 Column {
                     id: protocolColumn
                     width: (parent.width - 12) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Protocol"; color: "#9aa1ac"; font.pixelSize: 12 }
                     ComboBox {
                         id: protocolCombo
@@ -243,7 +243,7 @@ Item {
 
                 Column {
                     width: (parent.width - 12) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Port"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: portField
@@ -260,7 +260,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Bucket"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: bucketField
@@ -274,7 +274,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Bind address"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: addressField
@@ -287,7 +287,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Allowed users"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: usersField
@@ -361,7 +361,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

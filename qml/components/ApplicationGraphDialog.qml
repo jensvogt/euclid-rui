@@ -266,7 +266,7 @@ Dialog {
 
     contentItem: Column {
         width: root.availableWidth
-        spacing: 14
+        spacing: Density.space(14)
 
         Item {
             width: parent.width
@@ -275,7 +275,7 @@ Dialog {
             Column {
                 id: titleColumn
                 width: parent.width - toolRow.width - 20
-                spacing: 2
+                spacing: Density.space(2)
 
                 Text { text: "Application graph"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
@@ -438,7 +438,7 @@ Dialog {
 
             Column {
                 anchors.centerIn: parent
-                spacing: 10
+                spacing: Density.space(10)
                 visible: root.loading
 
                 BusyIndicator {
@@ -458,7 +458,7 @@ Dialog {
             Column {
                 anchors.centerIn: parent
                 width: parent.width - 80
-                spacing: 8
+                spacing: Density.space(8)
                 visible: !root.loading && root.shownRecords.length === 0
 
                 Text {

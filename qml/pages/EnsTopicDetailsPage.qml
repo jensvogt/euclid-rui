@@ -224,8 +224,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool subscribing: false
@@ -261,11 +261,11 @@ Item {
 
         contentItem: Column {
             width: addSubscriptionDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Add Subscription"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Subscribe an EQS queue to receive messages published to this topic."
@@ -278,7 +278,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Queue"; color: "#9aa1ac"; font.pixelSize: 12 }
                 ComboBox {
                     id: queueCombo
@@ -355,8 +355,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -379,11 +379,11 @@ Item {
 
         contentItem: Column {
             width: addTagDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Add Tag"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Set a key/value tag on this topic."
@@ -396,7 +396,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Key"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: tagKeyField
@@ -410,7 +410,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Value"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: tagValueField
@@ -481,8 +481,8 @@ Item {
         anchors.centerIn: parent
         width: 460
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string errorText: ""
@@ -580,11 +580,11 @@ Item {
 
         contentItem: Column {
             width: configurationDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Topic Configuration"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "What this topic accepts, and how long it keeps it. All three apply to messages published "
@@ -599,7 +599,7 @@ Item {
             Column {
                 id: lengthColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Max message length"; color: "#9aa1ac"; font.pixelSize: 12 }
 
                 Row {
@@ -637,7 +637,7 @@ Item {
             Column {
                 id: retentionColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Retention"; color: "#9aa1ac"; font.pixelSize: 12 }
 
                 ComboBox {
@@ -685,7 +685,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 2
+                spacing: Density.space(2)
 
                 CheckBox {
                     id: deleteAfterDeliveryBox
@@ -787,7 +787,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -882,7 +882,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -890,7 +890,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Owner"; value: root.detail("owner", "—") }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Region"; value: root.ernPart(2) }
@@ -921,7 +921,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -950,7 +950,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField {
                             width: (configCol.width - 48) / 3
@@ -1001,7 +1001,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -1063,7 +1063,7 @@ Item {
                             model: root.subscriptions
                             delegate: Row {
                                 width: subscriptionsCol.width
-                                height: 32
+                                height: Density.row(32)
                                 Text {
                                     width: parent.width * 0.15
                                     text: modelData.type
@@ -1106,7 +1106,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -1145,7 +1145,7 @@ Item {
                             delegate: Rectangle {
                                 radius: 8
                                 color: "#2c3648"
-                                height: 26
+                                height: Density.row(26)
                                 width: chipRow.implicitWidth + 20
 
                                 Row {
