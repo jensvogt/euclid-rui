@@ -197,8 +197,8 @@ Item {
         anchors.centerIn: parent
         width: 500
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool editing: false
@@ -237,11 +237,11 @@ Item {
 
         contentItem: Column {
             width: recordDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text {
                     text: recordDialog.editing ? "Edit Record Set" : "Add Record Set"
                     color: "white"
@@ -264,7 +264,7 @@ Item {
 
                 Column {
                     width: parent.width - 12 - typeColumn.width
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Name"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: recordNameField
@@ -281,7 +281,7 @@ Item {
                 Column {
                     id: typeColumn
                     width: 120
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Type"; color: "#9aa1ac"; font.pixelSize: 12 }
                     ComboBox {
                         id: recordTypeCombo
@@ -296,7 +296,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Values - one per line"; color: "#9aa1ac"; font.pixelSize: 12 }
                 Rectangle {
                     width: parent.width
@@ -325,7 +325,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "TTL (seconds)"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: recordTtlField
@@ -398,8 +398,8 @@ Item {
         anchors.centerIn: parent
         width: 420
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property var record: null
@@ -422,7 +422,7 @@ Item {
 
         contentItem: Column {
             width: deleteRecordDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Text { text: "Delete Record Set"; color: "white"; font.pixelSize: 18; font.bold: true }
             Text {
@@ -496,7 +496,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -580,7 +580,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Zone"; color: "white"; font.pixelSize: 15; font.bold: true }
                     DetailField { width: identityCol.width; label: "Zone name"; value: root.zoneName; copyable: true }
@@ -717,7 +717,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Lookup"; color: "white"; font.pixelSize: 15; font.bold: true }
                     Text {
@@ -770,7 +770,7 @@ Item {
 
                     Column {
                         width: parent.width
-                        spacing: 8
+                        spacing: Density.space(8)
                         visible: root.answer !== null
 
                         Row {

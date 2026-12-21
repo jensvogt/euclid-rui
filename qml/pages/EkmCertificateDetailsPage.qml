@@ -119,7 +119,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -212,7 +212,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -223,7 +223,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Serial number"; value: root.detail("serialNumber", "—"); copyable: true }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Valid from"; value: DateFormat.format(root.detail("notBefore", "")) }
@@ -266,7 +266,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 10
+                    spacing: Density.space(10)
 
                     Text { text: "Worth knowing"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -312,7 +312,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 12
+                    spacing: Density.space(12)
 
                     Text { text: "Certificate (PEM)"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -406,7 +406,7 @@ Item {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Text { text: "Delete Certificate"; color: "white"; font.pixelSize: 18; font.bold: true }
 

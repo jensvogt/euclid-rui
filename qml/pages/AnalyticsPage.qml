@@ -592,7 +592,7 @@ Item {
         Column {
             id: contentColumn
             width: parent.width
-            spacing: 28
+            spacing: Density.space(28)
 
             Breadcrumb {
                 width: parent.width
@@ -660,11 +660,11 @@ Item {
                 contentData: [
                     Column {
                         width: gatewayTile.width - 32
-                        spacing: 20
+                        spacing: Density.space(20)
 
                         Column {
                             width: parent.width
-                            spacing: 8
+                            spacing: Density.space(8)
                             visible: root.chartVisible("gateway", "count")
                             Text { text: "Request Count"; color: "#c4c9d1"; font.pixelSize: 12; font.bold: true }
                             LineChart {
@@ -677,7 +677,7 @@ Item {
 
                         Column {
                             width: parent.width
-                            spacing: 8
+                            spacing: Density.space(8)
                             visible: root.chartVisible("gateway", "time")
                             Text { text: "Request Time"; color: "#c4c9d1"; font.pixelSize: 12; font.bold: true }
                             LineChart {
@@ -734,11 +734,11 @@ Item {
                 contentData: [
                     Column {
                         width: proxyTile.width - 32
-                        spacing: 20
+                        spacing: Density.space(20)
 
                         Column {
                             width: parent.width
-                            spacing: 8
+                            spacing: Density.space(8)
                             visible: root.chartVisible("eag-proxy", "count")
                             Text { text: "Request Count"; color: "#c4c9d1"; font.pixelSize: 12; font.bold: true }
                             LineChart {
@@ -751,7 +751,7 @@ Item {
 
                         Column {
                             width: parent.width
-                            spacing: 8
+                            spacing: Density.space(8)
                             visible: root.chartVisible("eag-proxy", "time")
                             Text { text: "Request Time"; color: "#c4c9d1"; font.pixelSize: 12; font.bold: true }
                             LineChart {
@@ -809,7 +809,7 @@ Item {
                 contentData: [
                     Column {
                         width: repositoryTile.width - 32
-                        spacing: 20
+                        spacing: Density.space(20)
 
                         Text {
                             width: parent.width
@@ -823,7 +823,7 @@ Item {
 
                         Column {
                             width: parent.width
-                            spacing: 8
+                            spacing: Density.space(8)
                             visible: root.chartVisible("eqs-repository", "count")
                             Text { text: "Operations"; color: "#c4c9d1"; font.pixelSize: 12; font.bold: true }
                             LineChart {
@@ -836,7 +836,7 @@ Item {
 
                         Column {
                             width: parent.width
-                            spacing: 8
+                            spacing: Density.space(8)
                             visible: root.chartVisible("eqs-repository", "time")
                             Text { text: "Time per operation"; color: "#c4c9d1"; font.pixelSize: 12; font.bold: true }
                             LineChart {
@@ -897,7 +897,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -966,7 +966,7 @@ Item {
                             required property var modelData
 
                             width: poolsColumn.width
-                            height: 44
+                            height: Density.row(44)
 
                             // Name, and underneath it the name the pool actually runs as when the
                             // two differ - which is what the module list and the host show.
@@ -974,7 +974,7 @@ Item {
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width * 0.3
-                                spacing: 2
+                                spacing: Density.space(2)
 
                                 Text {
                                     text: poolRow.modelData.applicationId
@@ -1115,8 +1115,8 @@ Item {
         anchors.centerIn: parent
         width: 360
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string tileId: "gateway"
@@ -1146,11 +1146,11 @@ Item {
 
         contentItem: Column {
             width: chartSettingsDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text {
                     text: chartSettingsDialog.tileTitle + " Settings"
                     color: "white"
@@ -1170,7 +1170,7 @@ Item {
             Column {
                 id: historyColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Period"; color: "#9aa1ac"; font.pixelSize: 12 }
                 ComboBox {
                     id: historyCombo
@@ -1197,7 +1197,7 @@ Item {
             Column {
                 id: methodsColumn
                 width: parent.width
-                spacing: 10
+                spacing: Density.space(10)
                 visible: chartSettingsDialog.byMethod
 
                 Text { text: "HTTP Methods"; color: "#9aa1ac"; font.pixelSize: 12 }
@@ -1209,7 +1209,7 @@ Item {
                         required property var modelData
 
                         width: methodsColumn.width
-                        height: 28
+                        height: Density.row(28)
                         spacing: 10
 
                         Rectangle {
@@ -1244,7 +1244,7 @@ Item {
             Column {
                 id: chartsColumn
                 width: parent.width
-                spacing: 10
+                spacing: Density.space(10)
                 visible: !chartSettingsDialog.byMethod
 
                 Text { text: "Charts"; color: "#9aa1ac"; font.pixelSize: 12 }
@@ -1259,7 +1259,7 @@ Item {
                         required property var modelData
 
                         width: chartsColumn.width
-                        height: 28
+                        height: Density.row(28)
                         spacing: 10
 
                         Text {

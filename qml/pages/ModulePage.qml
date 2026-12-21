@@ -120,7 +120,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 28
+            spacing: Density.space(28)
 
             // Named by the route rather than by moduleName: one of these serves every module, and
             // the route is what says which one is on screen.
@@ -326,7 +326,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text {
                         text: "Recent Events"
@@ -337,7 +337,7 @@ Item {
 
                     Column {
                         width: parent.width
-                        spacing: 10
+                        spacing: Density.space(10)
 
                         Repeater {
                             model: activity

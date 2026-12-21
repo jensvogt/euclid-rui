@@ -55,7 +55,7 @@ Item {
 
     Column {
         anchors.centerIn: parent
-        spacing: 2
+        spacing: Density.space(2)
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.valueText

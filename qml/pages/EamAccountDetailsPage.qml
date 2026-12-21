@@ -153,7 +153,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -226,7 +226,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -234,7 +234,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Account ID"; value: root.accountId }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Name"; value: root.accountName.length > 0 ? root.accountName : "—" }
@@ -273,7 +273,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -318,7 +318,7 @@ Item {
                             required property var modelData
 
                             width: root.width - 96
-                            height: 34
+                            height: Density.row(34)
                             spacing: 12
 
                             Column {
@@ -383,7 +383,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -442,7 +442,7 @@ Item {
                             required property var modelData
 
                             width: root.width - 96
-                            height: 34
+                            height: Density.row(34)
                             spacing: 10
 
                             Column {
@@ -510,8 +510,8 @@ Item {
         anchors.centerIn: parent
         width: 480
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -555,11 +555,11 @@ Item {
 
         contentItem: Column {
             width: addUserDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Add User to Account"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     width: parent.width
@@ -575,7 +575,7 @@ Item {
             Column {
                 id: userColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "User"; color: "#9aa1ac"; font.pixelSize: 12 }
                 ComboBox {
                     id: userCombo
@@ -599,7 +599,7 @@ Item {
             Column {
                 id: addRoleColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Role"; color: "#9aa1ac"; font.pixelSize: 12 }
                 ComboBox {
                     id: roleCombo
@@ -623,7 +623,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Namespaces"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: addNamespacesField
@@ -644,7 +644,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Resources"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: addResourcesField
@@ -714,8 +714,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool creating: false
@@ -738,11 +738,11 @@ Item {
 
         contentItem: Column {
             width: createNamespaceDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Add Namespace"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Creates a namespace in account " + root.accountId + ". Requires administrator rights on it."
@@ -755,7 +755,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: namespaceNameField
@@ -769,7 +769,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Description"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: namespaceDescriptionField
@@ -836,8 +836,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         background: Rectangle {
@@ -849,11 +849,11 @@ Item {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Delete Account"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Permanently deletes account " + root.accountId + ". The server refuses while it still has "

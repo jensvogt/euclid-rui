@@ -547,8 +547,8 @@ Item {
         anchors.centerIn: parent
         width: 460
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         // The row the menu was opened on; it already carries everything needed, so no definition
@@ -629,11 +629,11 @@ Item {
 
         contentItem: Column {
             width: redeployDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Redeploy Application"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: redeployDialog.applicationId
@@ -658,7 +658,7 @@ Item {
             Column {
                 id: buildColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "New build"; color: "#9aa1ac"; font.pixelSize: 12 }
 
                 Row {
@@ -686,7 +686,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Artifact key"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: redeployArtifactField
@@ -708,7 +708,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Version"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: redeployVersionField
@@ -870,8 +870,8 @@ Item {
         anchors.centerIn: parent
         width: 520
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         // The row the menu was opened on. It carries the bucket the declaration goes into, so
@@ -961,11 +961,11 @@ Item {
 
         contentItem: Column {
             width: deployInfrastructureDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Deploy infrastructure"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Admin only. Stores the declaration beside the artifact and applies it. Nothing about "
@@ -980,7 +980,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Application"; color: "#9aa1ac"; font.pixelSize: 12 }
                 Text {
                     width: parent.width
@@ -1002,7 +1002,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Declaration"; color: "#9aa1ac"; font.pixelSize: 12 }
 
                 Row {
@@ -1043,7 +1043,7 @@ Item {
                 // before it is uploaded.
                 Column {
                     width: parent.width
-                    spacing: 2
+                    spacing: Density.space(2)
                     visible: deployInfrastructureDialog.fileNames.length > 0
 
                     Repeater {
@@ -1144,8 +1144,8 @@ Item {
         anchors.centerIn: parent
         width: 420
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         // The row the menu was opened on, which carries the bounds already - nothing is re-read.
@@ -1200,11 +1200,11 @@ Item {
 
         contentItem: Column {
             width: scaleDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Scale Application"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: scaleDialog.applicationId + "  ·  " + scaleDialog.runningInstances + " running, currently "
@@ -1233,7 +1233,7 @@ Item {
 
                 Column {
                     width: (scaleDialog.availableWidth - 12) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Min instances"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: scaleMinField
@@ -1251,7 +1251,7 @@ Item {
 
                 Column {
                     width: (scaleDialog.availableWidth - 12) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Max instances"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: scaleMaxField
@@ -1328,8 +1328,8 @@ Item {
         // somebody has not thought about yet.
         width: 880
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool creating: false
@@ -1531,11 +1531,11 @@ Item {
 
         contentItem: Column {
             width: createApplicationDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Add Application"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Admin only. Created stopped - start it afterwards. The artifact is either one "
@@ -1561,11 +1561,11 @@ Item {
                 Column {
                     id: leftColumn
                     width: formRow.columnWidth
-                    spacing: 16
+                    spacing: Density.space(16)
 
                     Column {
                         width: parent.width
-                        spacing: 6
+                        spacing: Density.space(6)
                         Text { text: "Application ID"; color: "#9aa1ac"; font.pixelSize: 12 }
                         TextField {
                             id: applicationIdField
@@ -1580,7 +1580,7 @@ Item {
                     Column {
                         id: runtimeColumn
                         width: parent.width
-                        spacing: 6
+                        spacing: Density.space(6)
                         Text { text: "Runtime"; color: "#9aa1ac"; font.pixelSize: 12 }
                         ComboBox {
                             id: runtimeCombo
@@ -1599,7 +1599,7 @@ Item {
                     Column {
                         id: typeColumn
                         width: parent.width
-                        spacing: 6
+                        spacing: Density.space(6)
                         Text { text: "Type"; color: "#9aa1ac"; font.pixelSize: 12 }
                         ComboBox {
                             id: typeCombo
@@ -1632,7 +1632,7 @@ Item {
 
                     Column {
                         width: parent.width
-                        spacing: 6
+                        spacing: Density.space(6)
                         Text {
                             text: "Schedule (optional)"
                             // Dimmed with the field it labels, so the pair reads as one thing that
@@ -1669,7 +1669,7 @@ Item {
 
                     Column {
                         width: parent.width
-                        spacing: 6
+                        spacing: Density.space(6)
                         Text { text: "Runs as (optional)"; color: "#9aa1ac"; font.pixelSize: 12 }
                         TextField {
                             id: userField
@@ -1698,7 +1698,7 @@ Item {
 
                     Column {
                         width: parent.width
-                        spacing: 6
+                        spacing: Density.space(6)
                         Text { text: "Limits per instance (optional)"; color: "#9aa1ac"; font.pixelSize: 12 }
                         Row {
                             width: parent.width
@@ -1738,12 +1738,12 @@ Item {
                 Column {
                     id: rightColumn
                     width: formRow.columnWidth
-                    spacing: 16
+                    spacing: Density.space(16)
 
                     Column {
                         id: artifactColumn
                         width: parent.width
-                        spacing: 6
+                        spacing: Density.space(6)
                         Text { text: "Artifact"; color: "#9aa1ac"; font.pixelSize: 12 }
 
                         Row {
@@ -1807,7 +1807,7 @@ Item {
                                     required property var modelData
                                     width: existingArtifactMenu.width
                                     contentItem: Column {
-                                        spacing: 2
+                                        spacing: Density.space(2)
                                         Text {
                                             text: modelData.applicationId + (modelData.type === "JOB" ? "  ·  job" : "")
                                             color: "white"
@@ -1856,7 +1856,7 @@ Item {
                     // is what a redeploy later is measured against.
                     Column {
                         width: parent.width
-                        spacing: 6
+                        spacing: Density.space(6)
                         Text { text: "Version"; color: "#9aa1ac"; font.pixelSize: 12 }
                         TextField {
                             id: versionField
@@ -1888,7 +1888,7 @@ Item {
 
                     Column {
                         width: parent.width
-                        spacing: 6
+                        spacing: Density.space(6)
                         Text { text: "Declaration (optional)"; color: "#9aa1ac"; font.pixelSize: 12 }
 
                         Row {
@@ -1929,7 +1929,7 @@ Item {
                         // brought in before it is uploaded.
                         Column {
                             width: parent.width
-                            spacing: 2
+                            spacing: Density.space(2)
                             visible: createApplicationDialog.declarationFileNames.length > 0
 
                             Repeater {
@@ -2105,7 +2105,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

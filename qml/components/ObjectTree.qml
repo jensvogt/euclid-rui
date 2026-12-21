@@ -287,7 +287,7 @@ Item {
                     required property var modelData
 
                     width: rows.width
-                    height: 30
+                    height: Density.row(30)
                     color: rowMouse.containsMouse ? "#262b35" : "transparent"
 
                     readonly property bool isDirectory: rowItem.modelData.isDirectory

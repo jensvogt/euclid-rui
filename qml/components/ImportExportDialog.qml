@@ -15,8 +15,8 @@ Dialog {
     anchors.centerIn: parent
     width: 620
     padding: 28
-    topPadding: 24
-    bottomPadding: 24
+    topPadding: Density.space(24)
+    bottomPadding: Density.space(24)
     standardButtons: Dialog.NoButton
     closePolicy: Popup.CloseOnEscape
 
@@ -188,11 +188,11 @@ Dialog {
 
     contentItem: Column {
         width: root.availableWidth
-        spacing: 18
+        spacing: Density.space(18)
 
         Column {
             width: parent.width
-            spacing: 4
+            spacing: Density.space(4)
             Text { text: "Backup & Restore"; color: "white"; font.pixelSize: 18; font.bold: true }
             Text {
                 width: parent.width
@@ -216,12 +216,12 @@ Dialog {
         // ── Export ───────────────────────────────────────────────────────────
         Column {
             width: parent.width
-            spacing: 16
+            spacing: Density.space(16)
             visible: tabs.currentIndex === 0
 
             Column {
                 width: parent.width
-                spacing: 8
+                spacing: Density.space(8)
                 Text { text: "Modules"; color: "#9aa1ac"; font.pixelSize: 12 }
 
                 Flow {
@@ -270,7 +270,7 @@ Dialog {
             // module's data, and sends back something this client could not read if it tried.
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
 
                 Text { text: "Passphrase"; color: "#9aa1ac"; font.pixelSize: 12 }
 
@@ -344,7 +344,7 @@ Dialog {
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.margins: 12
-                    spacing: 4
+                    spacing: Density.space(4)
 
                     Text {
                         width: parent.width
@@ -372,7 +372,7 @@ Dialog {
         // ── Import ───────────────────────────────────────────────────────────
         Column {
             width: parent.width
-            spacing: 16
+            spacing: Density.space(16)
             visible: tabs.currentIndex === 1
 
             Row {
@@ -401,7 +401,7 @@ Dialog {
             Column {
                 visible: root.importSummary !== null
                 width: parent.width
-                spacing: 8
+                spacing: Density.space(8)
 
                 Text {
                     width: parent.width
@@ -421,7 +421,7 @@ Dialog {
                 Column {
                     visible: root.importSummary !== null && root.importSummary.encrypted
                     width: parent.width
-                    spacing: 6
+                    spacing: Density.space(6)
 
                     Text { text: "Passphrase"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
@@ -517,7 +517,7 @@ Dialog {
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.margins: 12
-                    spacing: 4
+                    spacing: Density.space(4)
 
                     Text { text: "Imported"; color: "#4cd97b"; font.pixelSize: 12 }
                     Repeater {

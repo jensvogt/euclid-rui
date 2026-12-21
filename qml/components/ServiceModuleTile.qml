@@ -51,11 +51,11 @@ FoldableTile {
     contentData: [
         Column {
             width: root.width - 32
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 8
+                spacing: Density.space(8)
                 visible: root.showCount
                 Text { text: "Request Count"; color: "#c4c9d1"; font.pixelSize: 12; font.bold: true }
                 LineChart {
@@ -68,7 +68,7 @@ FoldableTile {
 
             Column {
                 width: parent.width
-                spacing: 8
+                spacing: Density.space(8)
                 visible: root.showTime
                 Text { text: "Request Time"; color: "#c4c9d1"; font.pixelSize: 12; font.bold: true }
                 LineChart {

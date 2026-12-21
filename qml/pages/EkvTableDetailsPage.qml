@@ -442,8 +442,8 @@ Item {
         anchors.centerIn: parent
         width: 620
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -482,11 +482,11 @@ Item {
 
         contentItem: Column {
             width: itemDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text {
                     text: itemDialog.isNew ? "Add Item" : "Item"
                     color: "white"
@@ -617,7 +617,7 @@ Item {
 
         contentItem: Column {
             width: deleteTableDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Text { text: "Delete Table"; color: "white"; font.pixelSize: 18; font.bold: true }
 
@@ -667,7 +667,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -759,7 +759,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -767,7 +767,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Table"; value: root.tableName; copyable: true }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Created"; value: DateFormat.format(root.detail("created", "")) }
@@ -781,7 +781,7 @@ Item {
             // ── Items ────────────────────────────────────────────────────────
             Column {
                 width: parent.width
-                spacing: 14
+                spacing: Density.space(14)
 
                 Row {
                     spacing: 10
@@ -826,7 +826,7 @@ Item {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.margins: 16
-                        spacing: 12
+                        spacing: Density.space(12)
 
                         Row {
                             spacing: 10
@@ -872,7 +872,7 @@ Item {
                             visible: root.readMode === "scan"
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 Text { text: "Modified from"; color: "#9aa1ac"; font.pixelSize: 11 }
                                 TextField {
                                     width: 150
@@ -886,7 +886,7 @@ Item {
                             }
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 Text { text: "to"; color: "#9aa1ac"; font.pixelSize: 11 }
                                 TextField {
                                     width: 150
@@ -900,7 +900,7 @@ Item {
                             }
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 Text { text: "Attribute"; color: "#9aa1ac"; font.pixelSize: 11 }
                                 TextField {
                                     width: 150
@@ -916,7 +916,7 @@ Item {
                             }
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 Text { text: "is"; color: "#9aa1ac"; font.pixelSize: 11 }
                                 ComboBox {
                                     width: 130
@@ -929,7 +929,7 @@ Item {
                             }
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 Text { text: "value"; color: "#9aa1ac"; font.pixelSize: 11 }
                                 TextField {
                                     width: 150
@@ -944,7 +944,7 @@ Item {
                             }
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 visible: root.scanAttributeOperator === "between"
                                 Text { text: "and"; color: "#9aa1ac"; font.pixelSize: 11 }
                                 TextField {
@@ -959,7 +959,7 @@ Item {
                             }
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 // Typed, because the store compares a number as a number - the
                                 // same reason a sort key declares a type. An attribute carries no
                                 // declared type, so this is the only place it can be said.
@@ -975,7 +975,7 @@ Item {
                             }
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 Text { text: " "; color: "#9aa1ac"; font.pixelSize: 11 }
                                 Row {
                                     spacing: 8
@@ -1014,7 +1014,7 @@ Item {
                             visible: root.readMode === "query"
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 Text {
                                     text: root.partitionKey.length > 0 ? root.partitionKey : "Partition key"
                                     color: "#9aa1ac"
@@ -1031,7 +1031,7 @@ Item {
                             }
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 visible: root.hasSortKey
                                 Text { text: "Sort condition"; color: "#9aa1ac"; font.pixelSize: 11 }
                                 ComboBox {
@@ -1044,7 +1044,7 @@ Item {
                             }
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 visible: root.hasSortKey && sortOperatorCombo.currentIndex > 0
                                 Text { text: root.sortKey; color: "#9aa1ac"; font.pixelSize: 11 }
                                 TextField {
@@ -1058,7 +1058,7 @@ Item {
                             }
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 visible: root.hasSortKey && sortOperatorCombo.currentText === "between"
                                 Text { text: "and"; color: "#9aa1ac"; font.pixelSize: 11 }
                                 TextField {
@@ -1072,7 +1072,7 @@ Item {
                             }
 
                             Column {
-                                spacing: 4
+                                spacing: Density.space(4)
                                 visible: root.hasSortKey
                                 Text { text: "Order"; color: "#9aa1ac"; font.pixelSize: 11 }
                                 ComboBox {
@@ -1200,7 +1200,7 @@ Item {
 
                         Column {
                             anchors.centerIn: parent
-                            spacing: 10
+                            spacing: Density.space(10)
                             BusyIndicator {
                                 running: root.itemsBusy
                                 width: 48

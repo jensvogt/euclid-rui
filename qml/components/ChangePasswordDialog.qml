@@ -44,8 +44,8 @@ Dialog {
     anchors.centerIn: parent
     width: 380
     padding: 28
-    topPadding: 24
-    bottomPadding: 24
+    topPadding: Density.space(24)
+    bottomPadding: Density.space(24)
     standardButtons: Dialog.NoButton
 
     background: Rectangle {
@@ -103,11 +103,11 @@ Dialog {
 
     contentItem: Column {
         width: root.availableWidth
-        spacing: 16
+        spacing: Density.space(16)
 
         Column {
             width: parent.width
-            spacing: 4
+            spacing: Density.space(4)
             Text { text: "Change Password"; color: "white"; font.pixelSize: 18; font.bold: true }
             Text {
                 width: parent.width
@@ -122,7 +122,7 @@ Dialog {
 
         Column {
             width: parent.width
-            spacing: 6
+            spacing: Density.space(6)
             visible: root.ownPassword
             Text { text: "Current password"; color: "#9aa1ac"; font.pixelSize: 12 }
             TextField {
@@ -137,7 +137,7 @@ Dialog {
 
         Column {
             width: parent.width
-            spacing: 6
+            spacing: Density.space(6)
             Text { text: "New password"; color: "#9aa1ac"; font.pixelSize: 12 }
             TextField {
                 id: newField
@@ -151,7 +151,7 @@ Dialog {
 
         Column {
             width: parent.width
-            spacing: 6
+            spacing: Density.space(6)
             Text { text: "Confirm new password"; color: "#9aa1ac"; font.pixelSize: 12 }
             TextField {
                 id: confirmField

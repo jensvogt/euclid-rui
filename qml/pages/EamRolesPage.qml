@@ -173,8 +173,8 @@ Item {
         anchors.centerIn: parent
         width: 560
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -219,11 +219,11 @@ Item {
 
         contentItem: Column {
             width: createDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Create Role"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "A named set of permissions, which granting then hands to a user or a group. It needs at "
@@ -237,7 +237,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: roleNameField
@@ -251,7 +251,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Description"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: roleDescriptionField
@@ -264,7 +264,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
 
                 Item {
                     width: parent.width
@@ -317,7 +317,7 @@ Item {
                         anchors.margins: 8
                         model: createDialog.shown
                         clip: true
-                        spacing: 2
+                        spacing: Density.space(2)
 
                         delegate: CheckBox {
                             required property string modelData
@@ -426,7 +426,7 @@ Item {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Text { text: "Delete Role"; color: "white"; font.pixelSize: 18; font.bold: true }
 
@@ -477,7 +477,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

@@ -144,8 +144,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool creating: false
@@ -172,11 +172,11 @@ Item {
 
         contentItem: Column {
             width: createUserDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Create User"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Admin only. The very first user ever registered always becomes an administrator."
@@ -189,7 +189,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "User ID"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: userIdField
@@ -203,7 +203,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Password"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: passwordField
@@ -217,7 +217,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Email"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: emailField
@@ -235,7 +235,7 @@ Item {
 
                 Column {
                     width: (parent.width - 12) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Account ID"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: accountIdField
@@ -247,7 +247,7 @@ Item {
 
                 Column {
                     width: (parent.width - 12) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Region"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: regionField
@@ -327,7 +327,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

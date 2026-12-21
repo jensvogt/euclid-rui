@@ -223,8 +223,8 @@ Item {
         anchors.centerIn: parent
         width: 520
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -261,11 +261,11 @@ Item {
 
         contentItem: Column {
             width: createDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Generate Certificate"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     width: parent.width
@@ -280,7 +280,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: createNameField
@@ -301,7 +301,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Common name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: commonNameField
@@ -314,7 +314,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Also valid for"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: altNamesField
@@ -340,7 +340,7 @@ Item {
 
                 Column {
                     width: (parent.width - 24) / 2
-                    spacing: 4
+                    spacing: Density.space(4)
                     Text { text: "Valid for (days)"; color: "#9aa1ac"; font.pixelSize: 12 }
                     SpinBox {
                         id: validDaysField
@@ -357,7 +357,7 @@ Item {
 
                 Column {
                     width: (parent.width - 24) / 2
-                    spacing: 4
+                    spacing: Density.space(4)
                     Text { text: "Key size"; color: "#9aa1ac"; font.pixelSize: 12 }
                     ComboBox {
                         id: keyBitsCombo
@@ -371,7 +371,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Description"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: createDescriptionField
@@ -484,7 +484,7 @@ Item {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Text { text: "Delete Certificate"; color: "white"; font.pixelSize: 18; font.bold: true }
 
@@ -547,7 +547,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

@@ -252,8 +252,8 @@ Item {
         anchors.centerIn: parent
         width: 460
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string topicErn: ""
@@ -277,7 +277,7 @@ Item {
 
         contentItem: Column {
             width: resendDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Text { text: "Resend Messages"; color: "white"; font.pixelSize: 18; font.bold: true }
 
@@ -342,8 +342,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool creating: false
@@ -365,11 +365,11 @@ Item {
 
         contentItem: Column {
             width: createTopicDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Create Topic"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Enter a name for the new topic."
@@ -382,7 +382,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Topic name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: nameField
@@ -452,7 +452,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

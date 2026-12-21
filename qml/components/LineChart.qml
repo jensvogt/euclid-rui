@@ -503,7 +503,7 @@ Item {
         }
 
         contentItem: Column {
-            spacing: 6
+            spacing: Density.space(6)
 
             Item {
                 width: parent.width
@@ -557,7 +557,7 @@ Item {
                             required property var modelData
 
                             width: popupEntries.width
-                            height: 22
+                            height: Density.row(22)
                             color: popupEntryArea.containsMouse ? "#262b35" : "transparent"
                             radius: 4
 
@@ -857,7 +857,7 @@ Item {
                 required property var modelData
 
                 width: 7
-                height: 7
+                height: Density.row(7)
                 radius: 3.5
                 color: marker.modelData.color
                 border.color: "#14161b"
@@ -883,7 +883,7 @@ Item {
             Column {
                 id: readoutColumn
                 anchors.centerIn: parent
-                spacing: 3
+                spacing: Density.space(3)
 
                 Text {
                     text: root.hover ? root.formatTime(root.hover.timestamp) : ""

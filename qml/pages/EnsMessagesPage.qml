@@ -286,8 +286,8 @@ Item {
         anchors.centerIn: parent
         width: 460
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string topicErn: ""
@@ -323,7 +323,7 @@ Item {
         contentItem: Column {
             id: republishContent
             width: republishDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
             focus: true
             Keys.onReturnPressed: republishDialog.confirm()
             Keys.onEnterPressed: republishDialog.confirm()
@@ -381,8 +381,8 @@ Item {
         anchors.centerIn: parent
         width: 800
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool sending: false
@@ -436,11 +436,11 @@ Item {
         contentItem: Column {
             id: dialogContent
             width: addMessageDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Publish Message"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Publish a new message to this topic."
@@ -494,7 +494,7 @@ Item {
                     id: bodyTab
                     width: parent.width
                     visible: tabBar.currentIndex === 0
-                    spacing: 6
+                    spacing: Density.space(6)
 
                     Text { text: "Message body"; color: "#9aa1ac"; font.pixelSize: 12 }
                     ScrollView {
@@ -522,7 +522,7 @@ Item {
                     id: attributesTab
                     width: parent.width
                     visible: tabBar.currentIndex === 1
-                    spacing: 10
+                    spacing: Density.space(10)
 
                     ScrollView {
                         width: parent.width
@@ -531,7 +531,7 @@ Item {
 
                         Column {
                             width: attributesTab.width
-                            spacing: 8
+                            spacing: Density.space(8)
 
                             Repeater {
                                 model: addMessageDialog.attributeRows.length
@@ -635,7 +635,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

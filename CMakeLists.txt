@@ -89,6 +89,9 @@ set_source_files_properties(qml/components/Nav.qml PROPERTIES
 set_source_files_properties(qml/components/ResourceLimits.qml PROPERTIES
         QT_QML_SINGLETON_TYPE TRUE
 )
+set_source_files_properties(qml/components/Density.qml PROPERTIES
+        QT_QML_SINGLETON_TYPE TRUE
+)
 
 qt_add_qml_module(euclid-rui
         URI EuclidRui
@@ -182,6 +185,7 @@ qt_add_qml_module(euclid-rui
         qml/components/Breadcrumb.qml
         qml/components/AlertRuleForm.qml
         qml/components/ResourceLimits.qml
+        qml/components/Density.qml
         qml/components/MetricPicker.qml
         qml/components/RoleGrants.qml
         qml/components/ToggleSwitch.qml

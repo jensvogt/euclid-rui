@@ -10,8 +10,8 @@ Dialog {
     anchors.centerIn: parent
     width: 380
     padding: 28
-    topPadding: 24
-    bottomPadding: 24
+    topPadding: Density.space(24)
+    bottomPadding: Density.space(24)
     standardButtons: Dialog.NoButton
 
     property int step: 0 // 0 = credentials, 1 = account and namespace picker
@@ -143,11 +143,11 @@ Dialog {
 
     contentItem: Column {
         width: root.availableWidth
-        spacing: 20
+        spacing: Density.space(20)
 
         Column {
             width: parent.width
-            spacing: 4
+            spacing: Density.space(4)
 
             Row {
                 spacing: 10
@@ -185,7 +185,7 @@ Dialog {
             Column {
                 id: credentialsStep
                 width: parent.width
-                spacing: 16
+                spacing: Density.space(16)
                 opacity: root.step === 0 ? 1 : 0
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 150 } }
@@ -195,7 +195,7 @@ Dialog {
                 // is where you are when that happens.
                 Column {
                     width: parent.width
-                    spacing: 6
+                    spacing: Density.space(6)
 
                     Text { text: "Gateway"; color: "#9aa1ac"; font.pixelSize: 12 }
 
@@ -255,7 +255,7 @@ Dialog {
 
                 Column {
                     width: parent.width
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Username or email"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: usernameField
@@ -268,7 +268,7 @@ Dialog {
                 }
                 Column {
                     width: parent.width
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Password"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: passwordField
@@ -296,7 +296,7 @@ Dialog {
             Column {
                 id: selectionStep
                 width: parent.width
-                spacing: 16
+                spacing: Density.space(16)
                 opacity: root.step === 1 ? 1 : 0
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 150 } }
@@ -349,7 +349,7 @@ Dialog {
                 // shown when there is something to decide. The account is set either way.
                 Column {
                     width: parent.width
-                    spacing: 6
+                    spacing: Density.space(6)
                     visible: root.accountChoice
 
                     Text { text: "Account"; color: "#9aa1ac"; font.pixelSize: 12 }
@@ -394,7 +394,7 @@ Dialog {
 
                 Column {
                     width: parent.width
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Namespace"; color: "#9aa1ac"; font.pixelSize: 12 }
                     ComboBox {
                         id: namespaceCombo

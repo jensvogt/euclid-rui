@@ -216,8 +216,8 @@ Item {
         anchors.centerIn: parent
         width: 560
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -288,11 +288,11 @@ Item {
 
         contentItem: Column {
             width: editDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text {
                     text: editDialog.copying ? "Copy " + root.roleName : "Edit " + root.roleName
                     color: "white"
@@ -318,7 +318,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 visible: editDialog.copying
                 Text { text: "Name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
@@ -332,7 +332,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Description"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: editDescriptionField
@@ -344,7 +344,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
 
                 Item {
                     width: parent.width
@@ -415,7 +415,7 @@ Item {
                         anchors.margins: 8
                         model: editDialog.shown
                         clip: true
-                        spacing: 2
+                        spacing: Density.space(2)
 
                         delegate: CheckBox {
                             required property string modelData
@@ -511,8 +511,8 @@ Item {
         anchors.centerIn: parent
         width: 480
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -546,11 +546,11 @@ Item {
 
         contentItem: Column {
             width: grantDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Grant " + root.roleName; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "To a user group or a user. A group is usually the better unit: every member holds what "
@@ -565,7 +565,7 @@ Item {
             Column {
                 id: principalColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Principal"; color: "#9aa1ac"; font.pixelSize: 12 }
                 ComboBox {
                     id: principalCombo
@@ -587,7 +587,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Namespaces"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: grantNamespacesField
@@ -600,7 +600,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Resources"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: grantResourcesField
@@ -690,7 +690,7 @@ Item {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Text { text: "Delete Role"; color: "white"; font.pixelSize: 18; font.bold: true }
 
@@ -743,7 +743,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -868,7 +868,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -876,7 +876,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Name"; value: root.roleName }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Account ID"; value: root.detail("accountId", "—") }
@@ -912,7 +912,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Permissions"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -950,7 +950,7 @@ Item {
                             required property string modelData
 
                             width: permissionsCol.width
-                            spacing: 6
+                            spacing: Density.space(6)
 
                             Text {
                                 text: moduleGroup.modelData.toUpperCase()
@@ -972,7 +972,7 @@ Item {
                                         required property string modelData
                                         radius: 6
                                         color: "#2c3648"
-                                        height: 24
+                                        height: Density.row(24)
                                         width: chipRow.implicitWidth + 16
 
                                         // The × is the whole of "remove a permission": there is no
@@ -1040,7 +1040,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Row {
                         spacing: 10
@@ -1100,7 +1100,7 @@ Item {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.margins: 10
-                                spacing: 4
+                                spacing: Density.space(4)
 
                                 Item {
                                     width: parent.width

@@ -792,7 +792,7 @@ Item {
 
         contentItem: Column {
             width: deleteRunDialog.availableWidth
-            spacing: 14
+            spacing: Density.space(14)
 
             Text { text: "Delete Run"; color: "white"; font.pixelSize: 16; font.bold: true }
             Text {
@@ -870,7 +870,7 @@ Item {
 
         contentItem: Column {
             width: clearHistoryDialog.availableWidth
-            spacing: 14
+            spacing: Density.space(14)
 
             Text { text: "Clear Run History"; color: "white"; font.pixelSize: 16; font.bold: true }
             Text {
@@ -1195,7 +1195,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -1435,7 +1435,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Definition"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -1443,7 +1443,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Application ID"; value: root.applicationId; copyable: true }
                         DetailField {
@@ -1553,7 +1553,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -1591,7 +1591,7 @@ Item {
                     // One per line, so an argument that contains a space is still one argument.
                     Column {
                         width: parent.width
-                        spacing: 4
+                        spacing: Density.space(4)
                         visible: root.arguments.length > 0
 
                         Repeater {
@@ -1641,7 +1641,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Row {
                         spacing: 10
@@ -1775,7 +1775,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -1870,7 +1870,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -1925,7 +1925,7 @@ Item {
                             required property string modelData
 
                             width: environmentCol.width
-                            height: 26
+                            height: Density.row(26)
                             spacing: 12
 
                             Text {
@@ -2003,7 +2003,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -2149,7 +2149,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -2208,7 +2208,7 @@ Item {
                             required property string modelData
 
                             width: nodeLabelsCol.width
-                            height: 26
+                            height: Density.row(26)
                             spacing: 12
 
                             Text {
@@ -2274,7 +2274,7 @@ Item {
             // a few pixels inside itself.
             Column {
                 width: parent.width
-                spacing: 14
+                spacing: Density.space(14)
 
                 Row {
                     spacing: 10
@@ -2363,7 +2363,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -2421,7 +2421,7 @@ Item {
 
                                 radius: 8
                                 color: "#2c3648"
-                                height: 26
+                                height: Density.row(26)
                                 width: resourceChipText.implicitWidth + 20
                                 Text {
                                     id: resourceChipText
@@ -2455,8 +2455,8 @@ Item {
         anchors.centerIn: parent
         width: 460
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string site: ""
@@ -2513,11 +2513,11 @@ Item {
 
         contentItem: Column {
             width: egressDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text {
                     text: egressDialog.allSitesRow ? "Default Egress Limits" : "Egress Limits"
                     color: "white"
@@ -2539,7 +2539,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 visible: !egressDialog.allSitesRow
                 Text { text: "Site"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
@@ -2560,7 +2560,7 @@ Item {
 
                 Column {
                     width: (parent.width - 24) / 3
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Requests/s"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: rateField
@@ -2572,7 +2572,7 @@ Item {
                 }
                 Column {
                     width: (parent.width - 24) / 3
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Burst"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: burstField
@@ -2584,7 +2584,7 @@ Item {
                 }
                 Column {
                     width: (parent.width - 24) / 3
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Concurrent"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: concurrentField
@@ -2662,8 +2662,8 @@ Item {
         anchors.centerIn: parent
         width: 560
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string errorText: ""
@@ -2698,11 +2698,11 @@ Item {
 
         contentItem: Column {
             width: argumentsDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Command Line Arguments"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     width: parent.width
@@ -2744,7 +2744,7 @@ Item {
             // list is hard to read against an executable nobody restated.
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Started as"; color: "#9aa1ac"; font.pixelSize: 12 }
                 Text {
                     width: parent.width
@@ -2814,8 +2814,8 @@ Item {
         anchors.centerIn: parent
         width: 420
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string errorText: ""
@@ -2840,11 +2840,11 @@ Item {
 
         contentItem: Column {
             width: runtimeDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Runtime"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: root.applicationId + "  ·  currently "
@@ -2935,8 +2935,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string errorText: ""
@@ -2965,11 +2965,11 @@ Item {
 
         contentItem: Column {
             width: nodeLabelDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text {
                     text: nodeLabelDialog.editingName.length > 0 ? "Edit Node Label" : "Add Node Label"
                     color: "white"
@@ -2989,7 +2989,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: labelNameField
@@ -3004,7 +3004,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Value"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: labelValueField
@@ -3091,8 +3091,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property string errorText: ""
@@ -3122,11 +3122,11 @@ Item {
 
         contentItem: Column {
             width: environmentDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text {
                     text: environmentDialog.editingName.length > 0 ? "Edit Environment Variable"
                                                                    : "Add Environment Variable"
@@ -3146,7 +3146,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: variableNameField
@@ -3161,7 +3161,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Value"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: variableValueField
@@ -3245,8 +3245,8 @@ Item {
         anchors.centerIn: parent
         width: 420
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         // Held open until the server answers, so a refusal lands beside the fields it is about.
@@ -3288,11 +3288,11 @@ Item {
 
         contentItem: Column {
             width: scaleDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Scale Application"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: root.applicationId + "  ·  " + root.detail("instances", 0) + " running, currently "
@@ -3319,7 +3319,7 @@ Item {
 
                 Column {
                     width: (scaleDialog.availableWidth - 12) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Min instances"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: minField
@@ -3338,7 +3338,7 @@ Item {
 
                 Column {
                     width: (scaleDialog.availableWidth - 12) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Max instances"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: maxField
@@ -3409,8 +3409,8 @@ Item {
         anchors.centerIn: parent
         width: 480
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -3449,11 +3449,11 @@ Item {
 
         contentItem: Column {
             width: limitsDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Resource Limits"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: root.applicationId + "  ·  currently " + ResourceLimits.summary(root.memoryLimitMb, root.cpuLimit)
@@ -3482,7 +3482,7 @@ Item {
 
                 Column {
                     width: (limitsDialog.availableWidth - 12) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Memory"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: limitMemoryField
@@ -3501,7 +3501,7 @@ Item {
 
                 Column {
                     width: (limitsDialog.availableWidth - 12) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "CPU (cores)"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: limitCpuField
@@ -3600,8 +3600,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         background: Rectangle {
@@ -3613,11 +3613,11 @@ Item {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Delete Application"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Permanently deletes the definition of \"" + root.applicationId + "\". The reconciler stops its "

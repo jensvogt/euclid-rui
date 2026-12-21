@@ -349,7 +349,7 @@ Item {
 
     Column {
         anchors.fill: parent
-        spacing: 8
+        spacing: Density.space(8)
 
         Item {
             width: parent.width
@@ -657,7 +657,7 @@ Item {
                 visible: !root.showable && root.content.length > 0
                 anchors.centerIn: parent
                 width: parent.width - 48
-                spacing: 8
+                spacing: Density.space(8)
 
                 Text {
                     width: parent.width

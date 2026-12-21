@@ -443,8 +443,8 @@ Item {
         width: Math.min(760, root.width - 48)
         height: Math.min(implicitHeight, root.height - 48)
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool creating: false
@@ -475,11 +475,11 @@ Item {
 
             Column {
                 width: createScroll.availableWidth
-                spacing: 20
+                spacing: Density.space(20)
 
                 Column {
                     width: parent.width
-                    spacing: 4
+                    spacing: Density.space(4)
                     Text { text: "Add Alert"; color: "white"; font.pixelSize: 18; font.bold: true }
                     Text {
                         text: "A threshold rule on one metric. Each series it matches gets a state of its own, "
@@ -582,7 +582,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

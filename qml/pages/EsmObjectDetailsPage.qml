@@ -318,7 +318,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -387,7 +387,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -395,7 +395,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Bucket"; value: root.bucketName; copyable: true }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Region"; value: root.ernPart(2) }
@@ -428,7 +428,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Technical Details"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -436,7 +436,7 @@ Item {
                         width: parent.width
                         columns: 2
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (techCol.width - 24) / 2; label: "MD5 Sum"; value: root.detail("md5Sum", "—"); copyable: true }
                     }
@@ -498,7 +498,7 @@ Item {
                 contentData: [
                     Column {
                         width: contentTile.width - 32
-                        spacing: 12
+                        spacing: Density.space(12)
 
                         // Both viewers are declared, and each decides for itself whether the content
                         // type is one it can show - which is what previewIsImage/previewIsText read
@@ -612,7 +612,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -666,7 +666,7 @@ Item {
                             required property string modelData
 
                             width: attributesCol.width
-                            height: 30
+                            height: Density.row(30)
                             spacing: 12
 
                             Text {
@@ -744,8 +744,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -777,11 +777,11 @@ Item {
 
         contentItem: Column {
             width: attributeDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text {
                     text: attributeDialog.editingName.length > 0 ? "Edit Attribute" : "Add Attribute"
                     color: "white"
@@ -799,7 +799,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: nameField
@@ -815,7 +815,7 @@ Item {
             Column {
                 id: typeColumn
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Type"; color: "#9aa1ac"; font.pixelSize: 12 }
                 ComboBox {
                     id: typeCombo
@@ -830,7 +830,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Value"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: valueField

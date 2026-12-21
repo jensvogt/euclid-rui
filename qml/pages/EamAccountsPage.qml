@@ -124,8 +124,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool creating: false
@@ -149,11 +149,11 @@ Item {
 
         contentItem: Column {
             width: createAccountDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Create Account"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Global-admin only. Account IDs are unique across the deployment."
@@ -166,7 +166,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Account ID"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: accountIdField
@@ -180,7 +180,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Name"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: nameField
@@ -194,7 +194,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Description (optional)"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: descriptionField
@@ -264,7 +264,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

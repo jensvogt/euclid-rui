@@ -60,9 +60,9 @@ Item {
                         anchors.left: parent.left
                         anchors.leftMargin: 10
                         anchors.top: parent.top
-                        anchors.topMargin: 8
+                        anchors.topMargin: Density.space(8)
                         width: Math.max(120, attributeRow.width * 0.3)
-                        spacing: 2
+                        spacing: Density.space(2)
 
                         Text {
                             width: parent.width
@@ -90,7 +90,7 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: 10
                         anchors.top: parent.top
-                        anchors.topMargin: 8
+                        anchors.topMargin: Density.space(8)
                         readOnly: true
                         selectByMouse: true
                         text: String(attributeRow.modelData.value)

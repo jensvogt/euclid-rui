@@ -376,7 +376,7 @@ Item {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Text { text: "Delete Route"; color: "white"; font.pixelSize: 18; font.bold: true }
 
@@ -438,7 +438,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

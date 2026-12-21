@@ -45,8 +45,8 @@ Dialog {
     anchors.centerIn: parent
     width: 420
     padding: 28
-    topPadding: 24
-    bottomPadding: 24
+    topPadding: Density.space(24)
+    bottomPadding: Density.space(24)
     standardButtons: Dialog.NoButton
 
     background: Rectangle {
@@ -58,7 +58,7 @@ Dialog {
 
     contentItem: Column {
         width: root.availableWidth
-        spacing: 20
+        spacing: Density.space(20)
 
         Row {
             spacing: 14
@@ -75,7 +75,7 @@ Dialog {
 
             Column {
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 2
+                spacing: Density.space(2)
                 Text { text: "Euclid RUI"; color: "white"; font.pixelSize: 20; font.bold: true }
                 Text {
                     text: "Version " + appVersion + " · built " + buildDate
@@ -109,7 +109,7 @@ Dialog {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: 12
-                spacing: 6
+                spacing: Density.space(6)
 
                 Text { text: "This session"; color: "#9aa1ac"; font.pixelSize: 11 }
 
@@ -117,7 +117,7 @@ Dialog {
                     width: parent.width
                     columns: 2
                     columnSpacing: 12
-                    rowSpacing: 4
+                    rowSpacing: Density.space(4)
 
                     Text { text: "Server"; color: "#6b7280"; font.pixelSize: 11; width: 90 }
                     Text {

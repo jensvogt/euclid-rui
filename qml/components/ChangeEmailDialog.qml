@@ -56,8 +56,8 @@ Dialog {
     anchors.centerIn: parent
     width: 420
     padding: 28
-    topPadding: 24
-    bottomPadding: 24
+    topPadding: Density.space(24)
+    bottomPadding: Density.space(24)
     standardButtons: Dialog.NoButton
 
     background: Rectangle {
@@ -106,11 +106,11 @@ Dialog {
 
     contentItem: Column {
         width: root.availableWidth
-        spacing: 16
+        spacing: Density.space(16)
 
         Column {
             width: parent.width
-            spacing: 4
+            spacing: Density.space(4)
             Text { text: "Change Email"; color: "white"; font.pixelSize: 18; font.bold: true }
             Text {
                 width: parent.width
@@ -125,7 +125,7 @@ Dialog {
 
         Column {
             width: parent.width
-            spacing: 6
+            spacing: Density.space(6)
             Text { text: "Email address"; color: "#9aa1ac"; font.pixelSize: 12 }
             TextField {
                 id: emailField
@@ -149,7 +149,7 @@ Dialog {
         // is why it matters at all, the second is the reassuring half.
         Column {
             width: parent.width
-            spacing: 4
+            spacing: Density.space(4)
 
             Text {
                 width: parent.width

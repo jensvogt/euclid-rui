@@ -97,7 +97,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -177,7 +177,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -185,7 +185,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Region"; value: root.ernPart(2) }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Account ID"; value: root.ernPart(3) }
@@ -211,7 +211,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -310,7 +310,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -349,7 +349,7 @@ Item {
                             delegate: Rectangle {
                                 radius: 8
                                 color: "#2c3648"
-                                height: 26
+                                height: Density.row(26)
                                 width: chipRow.implicitWidth + 20
 
                                 Row {
@@ -395,8 +395,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -419,11 +419,11 @@ Item {
 
         contentItem: Column {
             width: addTagDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Add Tag"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Set a key/value tag on this key."
@@ -436,7 +436,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Key"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: tagKeyField
@@ -450,7 +450,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Value"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: tagValueField

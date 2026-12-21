@@ -142,8 +142,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool creating: false
@@ -165,11 +165,11 @@ Item {
 
         contentItem: Column {
             width: createKeyDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Create Key"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Generates a new encryption key. Keys are identified by a generated ID, not a chosen name."
@@ -182,7 +182,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Algorithm"; color: "#9aa1ac"; font.pixelSize: 12 }
                 ComboBox {
                     id: algorithmCombo
@@ -196,7 +196,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Length (bits)"; color: "#9aa1ac"; font.pixelSize: 12 }
                 SpinBox {
                     id: lengthSpinBox
@@ -269,7 +269,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width

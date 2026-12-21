@@ -165,8 +165,8 @@ Dialog {
     anchors.centerIn: parent
     width: Math.min(1100, parent ? parent.width - 80 : 1100)
     padding: 28
-    topPadding: 24
-    bottomPadding: 24
+    topPadding: Density.space(24)
+    bottomPadding: Density.space(24)
     standardButtons: Dialog.NoButton
 
     background: Rectangle {
@@ -201,11 +201,11 @@ Dialog {
 
     contentItem: Column {
         width: root.availableWidth
-        spacing: 16
+        spacing: Density.space(16)
 
         Column {
             width: parent.width
-            spacing: 4
+            spacing: Density.space(4)
             Text { text: "Alert History"; color: "white"; font.pixelSize: 18; font.bold: true }
             Text {
                 width: parent.width

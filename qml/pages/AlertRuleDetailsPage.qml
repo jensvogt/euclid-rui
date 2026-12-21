@@ -165,7 +165,7 @@ Item {
         Column {
             id: page
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -270,7 +270,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 16
+                    spacing: Density.space(16)
 
                     AlertRuleForm {
                         id: form
@@ -357,7 +357,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 12
+                    spacing: Density.space(12)
 
                     Text {
                         text: "Series (" + root.series.length + ")"
@@ -394,7 +394,7 @@ Item {
                             id: seriesRow
                             required property var modelData
                             width: seriesCol.width
-                            height: 24
+                            height: Density.row(24)
                             spacing: 16
 
                             Text {

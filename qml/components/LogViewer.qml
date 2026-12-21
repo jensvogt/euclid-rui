@@ -229,7 +229,7 @@ Item {
     Column {
         id: col
         anchors.fill: parent
-        spacing: 12
+        spacing: Density.space(12)
 
         // Tall enough for the controls on the right, the title centred against them.
         Item {

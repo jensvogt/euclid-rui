@@ -287,7 +287,7 @@ Item {
 
         Column {
             width: parent.width
-            spacing: 20
+            spacing: Density.space(20)
 
             Breadcrumb {
                 width: parent.width
@@ -366,7 +366,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -374,7 +374,7 @@ Item {
                         width: parent.width
                         columns: 3
                         columnSpacing: 24
-                        rowSpacing: 16
+                        rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Owner"; value: root.detail("owner", "—") }
                         DetailField { width: (identityCol.width - 48) / 3; label: "Region"; value: root.ernPart(2) }
@@ -405,7 +405,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Encryption at Rest"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -466,7 +466,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Row {
                         spacing: 10
@@ -632,7 +632,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Text { text: "Notification Priority"; color: "white"; font.pixelSize: 15; font.bold: true }
 
@@ -712,7 +712,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -751,7 +751,7 @@ Item {
                             delegate: Rectangle {
                                 radius: 8
                                 color: "#2c3648"
-                                height: 26
+                                height: Density.row(26)
                                 width: chipRow.implicitWidth + 20
 
                                 Row {
@@ -806,7 +806,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 20
-                    spacing: 14
+                    spacing: Density.space(14)
 
                     Item {
                         width: parent.width
@@ -911,7 +911,7 @@ Item {
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.margins: 12
-                                spacing: 3
+                                spacing: Density.space(3)
 
                                 Row {
                                     spacing: 8
@@ -997,8 +997,8 @@ Item {
         anchors.centerIn: parent
         width: 460
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool editing: false
@@ -1073,11 +1073,11 @@ Item {
 
         contentItem: Column {
             width: lifecycleRuleDialog.availableWidth
-            spacing: 16
+            spacing: Density.space(16)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text {
                     text: lifecycleRuleDialog.editing ? "Edit Lifecycle Rule" : "New Lifecycle Rule"
                     color: "white"
@@ -1096,7 +1096,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Rule id"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: idField
@@ -1112,7 +1112,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Key prefix"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: prefixField
@@ -1136,7 +1136,7 @@ Item {
 
                 Column {
                     width: (parent.width - 16) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Archive after (days unused)"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: archiveField
@@ -1151,7 +1151,7 @@ Item {
 
                 Column {
                     width: (parent.width - 16) / 2
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Restored stays online (days)"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: restoreField
@@ -1243,8 +1243,8 @@ Item {
         anchors.centerIn: parent
         width: 440
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         // Announcing is what a purge has always done, so silence is asked for each time rather
@@ -1260,11 +1260,11 @@ Item {
 
         contentItem: Column {
             width: purgeDialog.availableWidth
-            spacing: 18
+            spacing: Density.space(18)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Purge Bucket"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: root.bucketName + "  ·  " + root.objects + " objects"
@@ -1299,7 +1299,7 @@ Item {
             // a purge does, and this is the box that stops it.
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
 
                 CheckBox {
                     id: notifyCheck
@@ -1375,8 +1375,8 @@ Item {
         anchors.centerIn: parent
         width: 440
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         // Which way the checkbox was asking to go, captured when it was clicked rather than read
@@ -1405,11 +1405,11 @@ Item {
 
         contentItem: Column {
             width: encryptionDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text {
                     text: encryptionDialog.enabling ? "Enable Encryption at Rest" : "Disable Encryption at Rest"
                     color: "white"
@@ -1430,7 +1430,7 @@ Item {
             // outlives the setting.
             Column {
                 width: parent.width
-                spacing: 10
+                spacing: Density.space(10)
 
                 Text {
                     width: parent.width
@@ -1467,7 +1467,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 visible: encryptionDialog.enabling
 
                 Text { text: "EKM key (optional)"; color: "#9aa1ac"; font.pixelSize: 12 }
@@ -1548,8 +1548,8 @@ Item {
         anchors.centerIn: parent
         width: 380
         padding: 28
-        topPadding: 24
-        bottomPadding: 24
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
         standardButtons: Dialog.NoButton
 
         property bool saving: false
@@ -1572,11 +1572,11 @@ Item {
 
         contentItem: Column {
             width: addTagDialog.availableWidth
-            spacing: 20
+            spacing: Density.space(20)
 
             Column {
                 width: parent.width
-                spacing: 4
+                spacing: Density.space(4)
                 Text { text: "Add Tag"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
                     text: "Set a key/value tag on this bucket."
@@ -1589,7 +1589,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Key"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: tagKeyField
@@ -1603,7 +1603,7 @@ Item {
 
             Column {
                 width: parent.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Value"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: tagValueField

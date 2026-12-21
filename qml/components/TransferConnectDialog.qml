@@ -15,8 +15,8 @@ Dialog {
     anchors.centerIn: parent
     width: Math.min(720, parent ? parent.width - 80 : 720)
     padding: 28
-    topPadding: 24
-    bottomPadding: 24
+    topPadding: Density.space(24)
+    bottomPadding: Density.space(24)
     standardButtons: Dialog.NoButton
 
     // The server's row from the transfer server list.
@@ -272,7 +272,7 @@ Dialog {
 
         contentItem: Column {
             width: deleteDialog.availableWidth
-            spacing: 14
+            spacing: Density.space(14)
 
             Text {
                 text: deleteDialog.entry && deleteDialog.entry.isDirectory ? "Delete Folder" : "Delete File"
@@ -349,11 +349,11 @@ Dialog {
 
     contentItem: Column {
         width: root.availableWidth
-        spacing: 16
+        spacing: Density.space(16)
 
         Column {
             width: parent.width
-            spacing: 4
+            spacing: Density.space(4)
             Text {
                 text: "Connect - " + (root.server ? root.server.serverId : "")
                 color: "white"
@@ -382,7 +382,7 @@ Dialog {
 
             Column {
                 width: parent.width - 12 * 3 - portColumn.width - userColumn.width - passwordColumn.width
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Host"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: hostField
@@ -394,7 +394,7 @@ Dialog {
             Column {
                 id: portColumn
                 width: 90
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Port"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: portField
@@ -408,7 +408,7 @@ Dialog {
             Column {
                 id: userColumn
                 width: 150
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "User"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: userField
@@ -420,7 +420,7 @@ Dialog {
             Column {
                 id: passwordColumn
                 width: 150
-                spacing: 6
+                spacing: Density.space(6)
                 Text { text: "Password"; color: "#9aa1ac"; font.pixelSize: 12 }
                 TextField {
                     id: passwordField
@@ -449,7 +449,7 @@ Dialog {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: 14
-                spacing: 10
+                spacing: Density.space(10)
 
                 Text {
                     width: parent.width
@@ -496,7 +496,7 @@ Dialog {
         // The remote side, once connected.
         Column {
             width: parent.width
-            spacing: 8
+            spacing: Density.space(8)
             visible: transferClient.connected
 
             Row {
@@ -575,7 +575,7 @@ Dialog {
                 Text {
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottomMargin: 8
+                    anchors.bottomMargin: Density.space(8)
                     z: 2
                     visible: root.dropHover
                     text: "Drop to upload into " + root.currentPath
@@ -595,7 +595,7 @@ Dialog {
                     delegate: Rectangle {
                         required property var modelData
                         width: entryList.width
-                        height: 30
+                        height: Density.row(30)
                         radius: 6
                         color: entryMouse.containsMouse ? "#22262f" : "transparent"
 
@@ -718,7 +718,7 @@ Dialog {
         // The conversation, for when something goes wrong and the error alone does not say why.
         Column {
             width: parent.width
-            spacing: 6
+            spacing: Density.space(6)
             visible: root.logText.length > 0
 
             Text {

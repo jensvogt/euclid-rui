@@ -177,8 +177,8 @@ Dialog {
     anchors.centerIn: parent
     width: 520
     padding: 28
-    topPadding: 24
-    bottomPadding: 24
+    topPadding: Density.space(24)
+    bottomPadding: Density.space(24)
     standardButtons: Dialog.NoButton
 
     background: Rectangle {
@@ -191,12 +191,12 @@ Dialog {
     contentItem: Column {
         id: contentColumn
         width: control.availableWidth
-        spacing: 16
+        spacing: Density.space(16)
 
         Column {
             id: header
             width: parent.width
-            spacing: 4
+            spacing: Density.space(4)
             Text {
                 text: control.isEdit ? "Edit Route" : "New Route"
                 color: "white"
@@ -227,11 +227,11 @@ Dialog {
             Column {
                 id: form
                 width: control.availableWidth
-                spacing: 16
+                spacing: Density.space(16)
 
                 Column {
                     width: parent.width
-                    spacing: 4
+                    spacing: Density.space(4)
                     Text { text: "Route name"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: routeIdField
@@ -246,7 +246,7 @@ Dialog {
 
                 Column {
                     width: parent.width
-                    spacing: 4
+                    spacing: Density.space(4)
                     Text { text: "Path"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: pathField
@@ -272,7 +272,7 @@ Dialog {
 
                 Column {
                     width: parent.width
-                    spacing: 6
+                    spacing: Density.space(6)
 
                     Text { text: "Answered by"; color: "#9aa1ac"; font.pixelSize: 12 }
 
@@ -349,7 +349,7 @@ Dialog {
 
                 Column {
                     width: parent.width
-                    spacing: 6
+                    spacing: Density.space(6)
                     Text { text: "Methods"; color: "#9aa1ac"; font.pixelSize: 12 }
                     Text {
                         width: parent.width
@@ -401,7 +401,7 @@ Dialog {
 
                     Column {
                         width: (parent.width - 24) / 2
-                        spacing: 4
+                        spacing: Density.space(4)
                         Text { text: "Authentication"; color: "#9aa1ac"; font.pixelSize: 12 }
                         ComboBox {
                             id: authenticationField
@@ -414,7 +414,7 @@ Dialog {
 
                     Column {
                         width: (parent.width - 24) / 2
-                        spacing: 8
+                        spacing: Density.space(8)
                         Text { text: "Served"; color: "#9aa1ac"; font.pixelSize: 12 }
                         Row {
                             spacing: 8
@@ -438,7 +438,7 @@ Dialog {
                 // of the first holding its caller for as long as the second may need.
                 Column {
                     width: parent.width
-                    spacing: 4
+                    spacing: Density.space(4)
                     Text { text: "Backend timeout"; color: "#9aa1ac"; font.pixelSize: 12 }
                     Row {
                         width: parent.width
@@ -472,7 +472,7 @@ Dialog {
                 // request: a caller outside the list gets 403 whatever its credentials are.
                 Column {
                     width: parent.width
-                    spacing: 4
+                    spacing: Density.space(4)
                     Text { text: "Allowed sources"; color: "#9aa1ac"; font.pixelSize: 12 }
                     TextField {
                         id: sourcesField

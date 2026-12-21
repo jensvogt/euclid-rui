@@ -54,8 +54,8 @@ Rectangle {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.topMargin: 10
-        spacing: 16
+        anchors.topMargin: Density.space(10)
+        spacing: Density.space(16)
 
         // The fold, at the very top: one click in the same place whichever way the panel is - at
         // the right edge when open, centred over the icons when folded.
@@ -151,7 +151,7 @@ Rectangle {
             anchors.right: parent.right
             anchors.leftMargin: root.collapsed ? 8 : 12
             anchors.rightMargin: root.collapsed ? 8 : 12
-            spacing: 4
+            spacing: Density.space(4)
 
             NavButton {
                 collapsed: root.collapsed
@@ -272,7 +272,7 @@ Rectangle {
                 Column {
                     id: modulesColumn
                     width: parent.width
-                    spacing: 2
+                    spacing: Density.space(2)
                     height: root.modulesExpanded && !root.collapsed ? implicitHeight : 0
 
                     Repeater {
