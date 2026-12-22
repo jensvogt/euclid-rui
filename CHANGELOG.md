@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.14](https://github.com/jensvogt/euclid-rui/compare/1.4.13...v1.4.14) (2026-12-22)
+
+
+### Bug Fixes
+
+* ESM versioning ([716f4b6](https://github.com/jensvogt/euclid-rui/commit/716f4b652753f9f0f4d0de07c226523e7c0f425c))
+
 ## [1.4.13](https://github.com/jensvogt/euclid-rui/compare/1.4.12...v1.4.13) (2026-12-21)
 
 
