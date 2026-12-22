@@ -1,0 +1,180 @@
+Package: euclid-rui
+Architecture: amd64
+Version: 1.4.10
+Priority: optional
+Section: default
+Maintainer: <runner@runnervmqxpcs>
+Installed-Size: 107297
+Filename: pool/main/e/euclid-rui/euclid-rui-1.4.10-amd64.deb
+Size: 31227450
+MD5sum: b07f987319f7de5126e761729e946a44
+SHA1: 97699cdbbb9cbd16973d41cb731fccc3a7d9968c
+SHA256: 3f4828a86000dfc5711ad4ea556d9c862066e4d7e8c7281b015a062a2938977a
+SHA512: 44502606a8d4ef4a84d8775f2c1973fe2779c2479e87385d6af845f82d8dd2e0d94c62d4a3163e3efd843595958c7f1c71b7d9dbbaafbe65bb8de68b41073b3d
+Homepage: http://example.com/no-uri-given
+Description: no description given
+License: unknown
+Vendor: none
+
+Package: euclid-rui
+Architecture: amd64
+Version: 1.4.11
+Priority: optional
+Section: default
+Maintainer: <runner@runnervmqxpcs>
+Installed-Size: 107392
+Filename: pool/main/e/euclid-rui/euclid-rui-1.4.11-amd64.deb
+Size: 31238472
+MD5sum: b64999e6208b27b3052dfd97789827b3
+SHA1: b0fed39bccff0f3551a911dbc28c2fb93c067e82
+SHA256: ea380863edd5378ef68bd94a96ee724dc01ab071754f75ea52d08c1d53d3b51f
+SHA512: 9a5836a2c752ff7fb8553d822843398427ba484cb6a58d1dbe6bf0bfe1737cefbd7d63f76ad21ba6f2331e672ebe6910a168108ce3a1fcc0fcf4b07408c5faf4
+Homepage: http://example.com/no-uri-given
+Description: no description given
+License: unknown
+Vendor: none
+
+Package: euclid-rui
+Architecture: amd64
+Version: 1.4.12
+Priority: optional
+Section: default
+Maintainer: <runner@runnervmqxpcs>
+Installed-Size: 107426
+Filename: pool/main/e/euclid-rui/euclid-rui-1.4.12-amd64.deb
+Size: 31243376
+MD5sum: 51244b527253f34a9e71ebb38b06f525
+SHA1: 9f412e3b1e875d12c7288eedecf12cc0e21d6095
+SHA256: c01cedc2b04951353731a4c0959a8b0c9115b260d902f1a46efb7c6d90552d62
+SHA512: 069bf5e1f96371cbc5a49add02924b309c3073b448685349aa837bdf89952f9ac17eace8ea64e241a878f5f5f4a1b362f36b39943c16ad2eafabe7fcb52e0a55
+Homepage: http://example.com/no-uri-given
+Description: no description given
+License: unknown
+Vendor: none
+
+Package: euclid-rui
+Architecture: amd64
+Version: 1.4.13
+Priority: optional
+Section: default
+Maintainer: <runner@runnervmqxpcs>
+Installed-Size: 107584
+Filename: pool/main/e/euclid-rui/euclid-rui-1.4.13-amd64.deb
+Size: 31280494
+MD5sum: 5352d4307b10d41e85759f4586e235de
+SHA1: 31edf3b10a4ff42d5f1b9c7b302e0e11fae9d7bb
+SHA256: c9b2f4567c8dedf39b74c4b1c087474ad2bc68193870b2b7e09eac8c7491e208
+SHA512: a4e3332cc7a6f06bc49c25bce12b27acdf2b45565ac0e3bb764e6c2d666cbdf641f32988eec55da460c9ace0e204d5e730e01a757fe1d7cd83cc290a01760ae2
+Homepage: http://example.com/no-uri-given
+Description: no description given
+License: unknown
+Vendor: none
+
+Package: euclid-rui
+Architecture: amd64
+Version: 1.4.14
+Priority: optional
+Section: default
+Maintainer: <runner@runnervmqxpcs>
+Installed-Size: 107914
+Filename: pool/main/e/euclid-rui/euclid-rui-1.4.14-amd64.deb
+Size: 31336300
+MD5sum: c7d07fd31e16873fe24d6774f55b9300
+SHA1: 5dc1f3ab662da4385e31adc9257a71296e8aad58
+SHA256: f43a06849e31aa6601341a683f43150faad3d862f91e3ebf32ee3c74cb82539a
+SHA512: d663afdbe2a53b1e520027a53d9afd207964c6f1466d78a81654a27992b8d39ca1cf90a654fa62ba7197d46ce2454dc91c28b734d022b620a061705c0245a5ab
+Homepage: http://example.com/no-uri-given
+Description: no description given
+License: unknown
+Vendor: none
+
+Package: euclid-rui
+Architecture: amd64
+Version: 1.4.5
+Priority: optional
+Section: default
+Maintainer: <runner@runnervm6a5jo>
+Installed-Size: 106583
+Filename: pool/main/e/euclid-rui/euclid-rui-1.4.5-amd64.deb
+Size: 31039522
+MD5sum: 52e5a77ac0dffc779f53e04d310aae42
+SHA1: b07b1f7fc761209a1c4d6b8cb460280ed748275e
+SHA256: 3d995ce6d9ee21b88b4ec0e951f338498656a0538d4764e4a2b51b6e68e7f9d4
+SHA512: 7a48dec6f31de46256968064732498bf95e2b7d762ab4a7fd70ad51056e673461c96239d916e2e59efbe8ed617784e9c831db7bcf1c760cbcf1a2ac53b22c463
+Homepage: http://example.com/no-uri-given
+Description: no description given
+License: unknown
+Vendor: none
+
+Package: euclid-rui
+Architecture: amd64
+Version: 1.4.6
+Priority: optional
+Section: default
+Maintainer: <runner@runnervm6a5jo>
+Installed-Size: 106645
+Filename: pool/main/e/euclid-rui/euclid-rui-1.4.6-amd64.deb
+Size: 31055470
+MD5sum: 12380aa232f8e4e90b590160bdfc89aa
+SHA1: 487a4e6126af30f7001208f93a371fdae3d0ba8c
+SHA256: ca4ac03fac961a8f09f917ca4fea2c56ba5774bdf509e35a9e7ec9610bf6f6ac
+SHA512: cca1d868fe30f5110edf34803e55552705b77a4dbcb35c6db7acab349eeac9276b4a75f5e44b0ca8a839d073ae190b3fdaf8e50e3850e9cfb1530d56942ad363
+Homepage: http://example.com/no-uri-given
+Description: no description given
+License: unknown
+Vendor: none
+
+Package: euclid-rui
+Architecture: amd64
+Version: 1.4.7
+Priority: optional
+Section: default
+Maintainer: <runner@runnervm6a5jo>
+Installed-Size: 107068
+Filename: pool/main/e/euclid-rui/euclid-rui-1.4.7-amd64.deb
+Size: 31155710
+MD5sum: dc036fe43f32898527a46fcc66fdf5db
+SHA1: 30055ab62350b4f154b1af25bc2450d191cb7d1d
+SHA256: 74a7e0f7b6e12c5030396cc58d9e206136e2239e727ed3c5ce903a58ef298e36
+SHA512: 042dedfbc5e26b76e5d6c44c923a0a26601eb7928cb1d4888fcba1f3c73654bfdee3989976dcdf4df219f99e14902d970ccdac5fb0a35cea09d5e210d961089c
+Homepage: http://example.com/no-uri-given
+Description: no description given
+License: unknown
+Vendor: none
+
+Package: euclid-rui
+Architecture: amd64
+Version: 1.4.8
+Priority: optional
+Section: default
+Maintainer: <runner@runnervm6a5jo>
+Installed-Size: 107181
+Filename: pool/main/e/euclid-rui/euclid-rui-1.4.8-amd64.deb
+Size: 31195272
+MD5sum: bceba1a7a368192a51d17c696b92eab5
+SHA1: 89bfdb38f7f68af1090026d010d9698bd902005d
+SHA256: 22502a95417e2749329aa0cde7a05e34ea14202f20b76253c164e0bc391558e9
+SHA512: 0ff9ad320ba626ab22e3d57f630ba0a5f5fec3563befe452241a854c2dd65f359afd8a7b518438438cae895c27d5eeb949cddcddd04138d45256bdb6ad163689
+Homepage: http://example.com/no-uri-given
+Description: no description given
+License: unknown
+Vendor: none
+
+Package: euclid-rui
+Architecture: amd64
+Version: 1.4.9
+Priority: optional
+Section: default
+Maintainer: <runner@runnervmqxpcs>
+Installed-Size: 107297
+Filename: pool/main/e/euclid-rui/euclid-rui-1.4.9-amd64.deb
+Size: 31227532
+MD5sum: 5b9a9bcc049ab717c274f707d8152648
+SHA1: 0b12287ef8a5912ef472c7c215c0a41077f1fce1
+SHA256: 750f1907d402cf58cf156b9ebc75a55e189ef0429552282f899740616e208fc3
+SHA512: 166612ceebff8bdb4befafe55e8436d97c69fcda9a5130cfefdfa5c5ade4cca89e8639a1857fafcd45fe59ccafb60e7ad6d81a89a42bf441f3117e372132f981
+Homepage: http://example.com/no-uri-given
+Description: no description given
+License: unknown
+Vendor: none
+
