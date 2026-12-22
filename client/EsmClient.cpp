@@ -441,6 +441,9 @@ void EsmClient::fetchObjects(const QString &bucketErn, const QString &prefix, co
                  entry["lifecycleState"] = object.value("lifecycleState").toString(QStringLiteral("STANDARD"));
                  entry["contentType"] = object.value("contentType").toString();
                  entry["md5Sum"] = object.value("md5Sum").toString();
+                 // Set only in a bucket with versioning on, and empty for an object stored there
+                 // before versioning was - see Entity::ESM::Object::versionId.
+                 entry["versionId"] = object.value("versionId").toString();
                  // {name: {type, value}} - user-defined attributes, typed server-side by
                  // Dto::COM::Variant rather than being plain strings.
                  entry["attributes"] = object.value("attributes").toObject().toVariantMap();
@@ -491,6 +494,9 @@ void EsmClient::fetchObjectLevel(const QString &bucketErn, const QString &level,
                  entry["lifecycleState"] = object.value("lifecycleState").toString(QStringLiteral("STANDARD"));
                  entry["contentType"] = object.value("contentType").toString();
                  entry["md5Sum"] = object.value("md5Sum").toString();
+                 // Set only in a bucket with versioning on, and empty for an object stored there
+                 // before versioning was - see Entity::ESM::Object::versionId.
+                 entry["versionId"] = object.value("versionId").toString();
                  // {name: {type, value}} - user-defined attributes, typed server-side by
                  // Dto::COM::Variant rather than being plain strings.
                  entry["attributes"] = object.value("attributes").toObject().toVariantMap();
@@ -552,6 +558,21 @@ void EsmClient::deleteObject(const QString &bucketErn, const QString &objectErn)
          });
 }
 
+void EsmClient::deleteObjectVersion(const QString &bucketErn, const QString &objectErn, const QString &versionId) {
+    QJsonObject body;
+    body["ern"] = objectErn;
+    body["versionId"] = versionId;
+
+    m_base->post("esm", "delete-object", body, true,
+         [this, bucketErn, objectErn, versionId](const QJsonObject &response) {
+             emit objectVersionDeleted(objectErn, versionId, response.value("currentVersionId").toString());
+             emit objectsReload(bucketErn);
+         },
+         [this, objectErn, versionId](const QString &message) {
+             emit objectVersionDeleteFailed(objectErn, versionId, message);
+         });
+}
+
 void EsmClient::requestObject(const QString &bucketErn, const QString &key, const int maxBytes,
                               const std::function<void(const QByteArray &)> &onBytes) {
     QVariantMap headers;
@@ -583,7 +604,8 @@ void EsmClient::fetchObjectContentBase64(const QString &bucketErn, const QString
          });
 }
 
-void EsmClient::downloadObject(const QString &bucketErn, const QString &key, const QUrl &fileUrl) {
+void EsmClient::downloadObject(const QString &bucketErn, const QString &key, const QUrl &fileUrl,
+                               const QString &versionId) {
     const QString path = fileUrl.isLocalFile() ? fileUrl.toLocalFile() : fileUrl.toString();
 
     // Created and truncated before anything is asked of the server: the parts are appended as they
@@ -599,6 +621,10 @@ void EsmClient::downloadObject(const QString &bucketErn, const QString &key, con
     QJsonObject body;
     body["bucketErn"] = bucketErn;
     body["key"] = key;
+    // Left out for the current object: an empty versionId is not "the current one" to every
+    // reader, and absent always is.
+    if (!versionId.isEmpty())
+        body["versionId"] = versionId;
 
     m_base->post("esm", "create-download", body, true,
          [this, bucketErn, key, path](const QJsonObject &response) {
@@ -774,6 +800,36 @@ void EsmClient::fetchObjectAttributes(const QString &objectErn) {
          },
          [this](const QString &message) {
              emit objectAttributesFailed(message);
+         });
+}
+
+void EsmClient::fetchObjectVersions(const QString &bucketErn, const QString &key) {
+    QJsonObject body;
+    body["bucketErn"] = bucketErn;
+    body["key"] = key;
+
+    m_base->post("esm", "list-object-versions", body, true,
+         [this, bucketErn, key](const QJsonObject &response) {
+             QVariantList versions;
+             for (const QJsonArray array = response.value("versions").toArray(); const auto &value : array) {
+                 const QJsonObject version = value.toObject();
+                 QVariantMap entry;
+                 entry["versionId"] = version.value("versionId").toString();
+                 entry["latest"] = version.value("latest").toBool();
+                 entry["size"] = version.value("size").toInteger();
+                 entry["md5Sum"] = version.value("md5Sum").toString();
+                 entry["contentType"] = version.value("contentType").toString();
+                 entry["status"] = version.value("status").toString();
+                 entry["lifecycleState"] = version.value("lifecycleState").toString(QStringLiteral("STANDARD"));
+                 entry["owner"] = version.value("owner").toString();
+                 entry["modified"] = version.value("modified").toString();
+                 versions << entry;
+             }
+             emit objectVersionsLoaded(bucketErn, key, versions, response.value("versioning").toBool(),
+                                       response.value("maxVersions").toInt());
+         },
+         [this, bucketErn, key](const QString &message) {
+             emit objectVersionsFailed(bucketErn, key, message);
          });
 }
 

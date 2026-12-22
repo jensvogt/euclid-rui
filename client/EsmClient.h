@@ -166,6 +166,11 @@ public:
                                       bool includeDirectories = false);
 
     Q_INVOKABLE void deleteObject(const QString &bucketErn, const QString &objectErn);
+    // One version of a key, through delete-object with a versionId. A kept version is just
+    // removed; the current one is replaced by the newest kept version, so the key keeps answering.
+    // The current version of a key with nothing kept is the object itself, and deleting it deletes
+    // the object.
+    Q_INVOKABLE void deleteObjectVersion(const QString &bucketErn, const QString &objectErn, const QString &versionId);
 
     // How big one object is, for a caller that wants nothing else about it. ESM has no head-object
     // or get-object-metadata action, so this is "list-objects" narrowed to the one key and read for
@@ -201,7 +206,9 @@ public:
     //
     // Parts are fetched one after another and appended in order, unlike the CLI's parallel
     // download - a GUI has one event loop and no reason to saturate the link.
-    Q_INVOKABLE void downloadObject(const QString &bucketErn, const QString &key, const QUrl &fileUrl);
+    // `versionId` names a kept version of the key; empty downloads the current object.
+    Q_INVOKABLE void downloadObject(const QString &bucketErn, const QString &key, const QUrl &fileUrl,
+                                    const QString &versionId = QString());
 
     // Renaming and copying are key operations, not data ones: an object's bytes live in a file
     // named after an internal ID and only its row says which key that file answers to, so a rename
@@ -227,6 +234,11 @@ public:
     // `type` is one of string/int/long/float/double/bool and decides how `value` is encoded, the
     // JSON shape Dto::COM::Variant reads: {"type": ..., "value": ...}.
     Q_INVOKABLE void fetchObjectAttributes(const QString &objectErn);
+
+    // Every version a key has, the current one first and then the kept ones newest first, from
+    // "list-object-versions". Each entry: versionId, latest, size, md5Sum, contentType, status,
+    // lifecycleState, owner, modified. `versioning` and `maxVersions` are the bucket's settings.
+    Q_INVOKABLE void fetchObjectVersions(const QString &bucketErn, const QString &key);
     Q_INVOKABLE void addObjectAttribute(const QString &objectErn, const QString &name, const QString &type, const QVariant &value);
     Q_INVOKABLE void setObjectAttribute(const QString &objectErn, const QString &name, const QString &type, const QVariant &value);
     Q_INVOKABLE void deleteObjectAttribute(const QString &objectErn, const QString &name);
@@ -371,6 +383,12 @@ signals:
     // the attribute it touched, and re-reading the list is what keeps the view authoritative.
     void objectAttributeChanged(const QString &objectErn, const QString &name);
     void objectAttributesFailed(const QString &message);
+    void objectVersionsLoaded(const QString &bucketErn, const QString &key, const QVariantList &versions,
+                              bool versioning, int maxVersions);
+    void objectVersionsFailed(const QString &bucketErn, const QString &key, const QString &message);
+    // `currentVersionId` is what the key's current version is afterwards - empty if it has none.
+    void objectVersionDeleted(const QString &objectErn, const QString &versionId, const QString &currentVersionId);
+    void objectVersionDeleteFailed(const QString &objectErn, const QString &versionId, const QString &message);
 
 private:
     // The one "get-object" both fetchObjectContent() and fetchObjectContentBase64() issue; they
