@@ -35,6 +35,7 @@ Item {
     readonly property string status: detail("status", "")
     readonly property string contentType: detail("contentType", "")
     readonly property string bucketErn: detail("bucketErn", "")
+    readonly property string versionId: String(detail("versionId", ""))
     readonly property int objectSize: Number(detail("size", 0))
 
     // The object's bytes, for the ones worth showing. Nothing is fetched until the content type
@@ -152,7 +153,51 @@ Item {
     property var attributes: ({})
     property string attributesError: ""
 
+    // Every version of this key, current first - from "list-object-versions". The tile is shown
+    // for a versioned bucket, and for any key that still has kept versions from when it was one.
+    property var versions: []
+    property bool versioning: false
+    property int maxVersions: 0
+    property bool versionsLoading: false
+    property string versionsError: ""
+    readonly property bool showVersions: root.versioning || root.versions.length > 1
+    property string versionNote: ""
+    // The version the save dialog is downloading, or empty for the current object.
+    property string downloadVersionId: ""
+    // Set by a version delete: the next versions listing says what the key is now, and the tiles
+    // above are patched from its current entry, since nothing else on this page re-reads them.
+    property bool patchFromVersions: false
+
+    FontMetrics { id: versionMetrics; font.pixelSize: 12 }
+    FontMetrics { id: versionBoldMetrics; font.pixelSize: 11; font.bold: true }
+
+    // The widest cell of a column, the header counted, plus a little room.
+    function columnWidth(title, textFor, bold) {
+        const m = bold ? versionBoldMetrics : versionMetrics
+        let widest = versionBoldMetrics.advanceWidth(title)
+        for (const v of root.versions)
+            widest = Math.max(widest, m.advanceWidth(textFor(v)))
+        return Math.ceil(widest) + 4
+    }
+
+    function versionStatus(v) {
+        return v.lifecycleState === "ARCHIVED" ? "ARCHIVED" : (v.status && v.status.length > 0 ? v.status : "—")
+    }
+
+    function refreshVersions() {
+        root.versionsError = ""
+        if (!root.patchFromVersions) root.versionNote = ""
+        if (!root.loggedIn || root.objectKey.length === 0 || root.bucketErn.length === 0) {
+            root.versions = []
+            root.versioning = false
+            return
+        }
+        root.versionsLoading = true
+        esmClient.fetchObjectVersions(root.bucketErn, root.objectKey)
+    }
+
     onDetailsChanged: {
+        Qt.callLater(root.refreshVersions)
         root.attributes = root.detail("attributes", ({}))
         // Deferred, and through callLater so several of these collapse into one: the page's ern,
         // key and details are assigned one after another, and a fetch started on the first of them
@@ -173,6 +218,7 @@ Item {
     // What F5 calls (see Main.qml's refreshCurrentPage()): both halves of this page that are read
     // from the server.
     function refresh() {
+        root.refreshVersions()
         root.refreshAttributes()
         root.refreshContent()
     }
@@ -267,6 +313,46 @@ Item {
             root.downloadStatus = ""
             root.downloadError = message
         }
+        function onObjectVersionsLoaded(bucketErn, key, versions, versioning, maxVersions) {
+            if (key !== root.objectKey || bucketErn !== root.bucketErn) return
+            root.versionsLoading = false
+            root.versionsError = ""
+            root.versions = versions
+            root.versioning = versioning
+            root.maxVersions = maxVersions
+            if (root.patchFromVersions) {
+                root.patchFromVersions = false
+                const current = versions.find(v => v.latest)
+                if (current && current.versionId !== root.versionId) {
+                    const patched = Object.assign({}, root.details)
+                    for (const field of ["versionId", "size", "md5Sum", "contentType", "status", "modified"])
+                        patched[field] = current[field]
+                    root.details = patched
+                }
+            }
+        }
+        function onObjectVersionDeleted(objectErn, versionId, currentVersionId) {
+            if (objectErn !== root.objectErn) return
+            // The object itself is gone when its only version was: nothing left to show here.
+            if (currentVersionId.length === 0 && !root.versions.some(v => !v.latest)) {
+                root.back()
+                return
+            }
+            root.versionNote = versionId === root.versionId
+                ? "Deleted the current version " + versionId + "; " + currentVersionId + " is current now."
+                : "Deleted version " + versionId + "."
+            root.patchFromVersions = true
+            root.refreshVersions()
+        }
+        function onObjectVersionDeleteFailed(objectErn, versionId, message) {
+            if (objectErn !== root.objectErn) return
+            root.versionsError = message
+        }
+        function onObjectVersionsFailed(bucketErn, key, message) {
+            if (key !== root.objectKey || bucketErn !== root.bucketErn) return
+            root.versionsLoading = false
+            root.versionsError = message
+        }
         function onObjectContentSaved(bucketErn, key, object) {
             if (key !== root.objectKey || bucketErn !== root.bucketErn) return
             root.savingContent = false
@@ -282,6 +368,8 @@ Item {
             if (object.size !== undefined) patched.size = object.size
             if (object.contentType !== undefined) patched.contentType = object.contentType
             if (object.md5Sum !== undefined) patched.md5Sum = object.md5Sum
+            // A save in a versioned bucket stores a new version, so the id moves with it.
+            if (object.versionId !== undefined) patched.versionId = object.versionId
             if (object.status !== undefined) patched.status = object.status
             root.details = patched
         }
@@ -306,8 +394,10 @@ Item {
             root.downloadError = ""
             root.downloadStatus = "Starting…"
             root.downloading = true
-            esmClient.downloadObject(root.bucketErn, root.objectKey, selectedFile)
+            esmClient.downloadObject(root.bucketErn, root.objectKey, selectedFile, root.downloadVersionId)
+            root.downloadVersionId = ""
         }
+        onRejected: root.downloadVersionId = ""
     }
 
     ScrollView {
@@ -411,6 +501,15 @@ Item {
                     DetailField { width: identityCol.width; label: "Key"; value: root.objectKey; copyable: true }
                     DetailField { width: identityCol.width; label: "Object ERN"; value: root.objectErn; copyable: true }
                     DetailField { width: identityCol.width; label: "Bucket ERN"; value: root.bucketErn; copyable: true }
+                    // Only in a versioned bucket, which is the only place an object has one: it is
+                    // what get-object, delete-object and restore take to name this version.
+                    DetailField {
+                        width: identityCol.width
+                        visible: root.versionId.length > 0
+                        label: "Version ID"
+                        value: root.versionId
+                        copyable: true
+                    }
                 }
             }
 
@@ -441,6 +540,231 @@ Item {
                         DetailField { width: (techCol.width - 24) / 2; label: "MD5 Sum"; value: root.detail("md5Sum", "—"); copyable: true }
                     }
                 }
+            }
+
+            FoldableTile {
+                id: versionsTile
+                width: parent.width
+                visible: root.showVersions
+                title: "Versions (" + root.versions.length + ")"
+                expanded: true
+
+                headerContent: [
+                    BusyIndicator {
+                        running: root.versionsLoading
+                        visible: running
+                        implicitWidth: 20
+                        implicitHeight: 20
+                    }
+                ]
+
+                contentData: [
+                    Column {
+                        id: versionsCol
+                        // Sized from the tile, as the Content tile does: the tile lays its content
+                        // out in a ColumnLayout, which does not honour width: parent.width.
+                        width: versionsTile.width - 32
+                        spacing: 6
+
+                        // Every column but the version ID is as wide as its widest cell, header
+                        // included; the version ID takes what is left.
+                        readonly property int gap: 16
+                        readonly property real currentWidth: root.columnWidth("", r => r.latest ? "CURRENT" : "", true)
+                        readonly property real sizeWidth: root.columnWidth("Size", r => SizeFormat.format(Number(r.size)))
+                        readonly property real statusWidth: root.columnWidth("Status", r => root.versionStatus(r))
+                        readonly property real modifiedWidth: root.columnWidth("Modified", r => DateFormat.format(r.modified))
+                        readonly property real actionsWidth: 56
+                        readonly property real idWidth: Math.max(80, width - currentWidth - sizeWidth - statusWidth
+                                                                     - modifiedWidth - actionsWidth - 5 * gap - 16)
+
+                        TextEdit { id: versionsClipboard; visible: false; text: "" }
+
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            color: "#6b7280"
+                            font.pixelSize: 11
+                            text: (root.versioning
+                                   ? "Versioning is on for this bucket"
+                                   : "Versioning is off for this bucket; these were kept while it was on")
+                                  + (root.maxVersions > 0
+                                     ? ", keeping at most " + root.maxVersions + " older version(s)."
+                                     : ", keeping every older version.")
+                        }
+
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            visible: root.versionsError.length > 0
+                            text: root.versionsError
+                            color: "#ff6b6b"
+                            font.pixelSize: 12
+                        }
+
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            visible: root.versionNote.length > 0
+                            text: root.versionNote
+                            color: "#4cd97b"
+                            font.pixelSize: 12
+                        }
+
+                        Row {
+                            x: 8
+                            spacing: versionsCol.gap
+                            Repeater {
+                                model: [
+                                    { title: "Version ID", width: versionsCol.idWidth },
+                                    { title: "", width: versionsCol.currentWidth },
+                                    { title: "Size", width: versionsCol.sizeWidth },
+                                    { title: "Status", width: versionsCol.statusWidth },
+                                    { title: "Modified", width: versionsCol.modifiedWidth },
+                                    { title: "", width: versionsCol.actionsWidth }
+                                ]
+                                delegate: Text {
+                                    required property var modelData
+                                    width: modelData.width
+                                    text: modelData.title
+                                    color: "#9aa1ac"
+                                    font.pixelSize: 11
+                                    font.bold: true
+                                }
+                            }
+                        }
+
+                        Rectangle { width: parent.width; height: 1; color: "#2c313c" }
+
+                        Repeater {
+                            model: root.versions
+                            delegate: Rectangle {
+                                id: versionRow
+                                required property var modelData
+                                readonly property string vid: modelData.versionId
+                                width: versionsCol.width
+                                height: 30
+                                radius: 6
+                                color: versionMouse.containsMouse ? "#262b36" : "transparent"
+
+                                MouseArea {
+                                    id: versionMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    acceptedButtons: Qt.NoButton
+                                }
+
+                                Row {
+                                    x: 8
+                                    height: parent.height
+                                    spacing: versionsCol.gap
+
+                                    Row {
+                                        width: versionsCol.idWidth
+                                        height: parent.height
+                                        spacing: 6
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: Math.min(implicitWidth, parent.width - copyIcon.width - 6)
+                                            elide: Text.ElideMiddle
+                                            // An object stored before versioning was turned on has no id.
+                                            text: versionRow.vid.length > 0 ? versionRow.vid : "(none)"
+                                            color: versionRow.modelData.latest ? "white" : "#c4c9d1"
+                                            font.family: "monospace"
+                                            font.pixelSize: 12
+                                        }
+                                        Text {
+                                            id: copyIcon
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            visible: versionRow.vid.length > 0
+                                            text: copyArea.containsMouse ? "✓" : "⧉"
+                                            color: copyArea.containsMouse ? "#4cd97b" : "#6b7280"
+                                            font.pixelSize: 13
+                                            MouseArea {
+                                                id: copyArea
+                                                anchors.fill: parent
+                                                anchors.margins: -4
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: {
+                                                    versionsClipboard.text = versionRow.vid
+                                                    versionsClipboard.selectAll()
+                                                    versionsClipboard.copy()
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Text {
+                                        width: versionsCol.currentWidth
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: versionRow.modelData.latest ? "CURRENT" : ""
+                                        color: "#4cd97b"
+                                        font.pixelSize: 11
+                                        font.bold: true
+                                    }
+                                    Text {
+                                        width: versionsCol.sizeWidth
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: SizeFormat.format(Number(versionRow.modelData.size))
+                                        color: "#c4c9d1"
+                                        font.pixelSize: 12
+                                    }
+                                    Text {
+                                        width: versionsCol.statusWidth
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: root.versionStatus(versionRow.modelData)
+                                        color: versionRow.modelData.lifecycleState === "ARCHIVED" ? "#ffb545" : "#9aa1ac"
+                                        font.pixelSize: 12
+                                    }
+                                    Text {
+                                        width: versionsCol.modifiedWidth
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: DateFormat.format(versionRow.modelData.modified)
+                                        color: "#c4c9d1"
+                                        font.pixelSize: 12
+                                    }
+                                    Row {
+                                        width: versionsCol.actionsWidth
+                                        height: parent.height
+                                        spacing: 8
+
+                                        ToolButton {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            implicitWidth: 24
+                                            implicitHeight: 24
+                                            padding: 0
+                                            text: "⤓"
+                                            font.pixelSize: 15
+                                            enabled: !root.downloading
+                                            ToolTip.visible: hovered
+                                            ToolTip.text: versionRow.modelData.latest ? "Download the current version…"
+                                                                                       : "Download this version…"
+                                            onClicked: {
+                                                // The current one is downloaded as the object
+                                                // itself, which also covers one with no id.
+                                                root.downloadVersionId = versionRow.modelData.latest ? "" : versionRow.vid
+                                                saveFileDialog.currentFile = root.suggestedFileName()
+                                                saveFileDialog.open()
+                                            }
+                                        }
+                                        ToolButton {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            implicitWidth: 24
+                                            implicitHeight: 24
+                                            padding: 0
+                                            text: "🗑"
+                                            font.pixelSize: 13
+                                            // A version without an id cannot be named to delete-object.
+                                            enabled: versionRow.vid.length > 0
+                                            ToolTip.visible: hovered
+                                            ToolTip.text: "Delete this version…"
+                                            onClicked: deleteVersionDialog.openFor(versionRow.modelData)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ]
             }
 
             FoldableTile {
@@ -733,6 +1057,99 @@ Item {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: deleteVersionDialog
+        modal: true
+        anchors.centerIn: parent
+        width: 460
+        padding: 28
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
+        standardButtons: Dialog.NoButton
+
+        property string versionId: ""
+        property bool latest: false
+        // The current version with nothing kept behind it is the object itself.
+        readonly property bool deletesObject: latest && !root.versions.some(v => !v.latest)
+
+        function openFor(version) {
+            deleteVersionDialog.versionId = version.versionId
+            deleteVersionDialog.latest = !!version.latest
+            deleteVersionDialog.open()
+        }
+        function confirm() {
+            root.versionsError = ""
+            root.versionNote = ""
+            esmClient.deleteObjectVersion(root.bucketErn, root.objectErn, deleteVersionDialog.versionId)
+            deleteVersionDialog.close()
+        }
+
+        background: Rectangle {
+            radius: 16
+            color: "#1b1e25"
+            border.color: "#2c313c"
+            border.width: 1
+        }
+
+        onOpened: deleteVersionContent.forceActiveFocus()
+
+        contentItem: Column {
+            id: deleteVersionContent
+            width: deleteVersionDialog.availableWidth
+            spacing: 18
+            focus: true
+            Keys.onReturnPressed: deleteVersionDialog.confirm()
+            Keys.onEnterPressed: deleteVersionDialog.confirm()
+
+            Text { text: "Delete Version"; color: "white"; font.pixelSize: 18; font.bold: true }
+
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: "#9aa1ac"
+                font.pixelSize: 12
+                text: "Version " + deleteVersionDialog.versionId + " of \"" + root.objectKey + "\" is removed "
+                      + "with its content."
+            }
+
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: "#e0a458"
+                font.pixelSize: 12
+                text: deleteVersionDialog.deletesObject
+                      ? "⚠ This is the only version, so the object itself is deleted."
+                      : deleteVersionDialog.latest
+                        ? "⚠ This is the current version. The newest older version becomes current, and "
+                          + "the key answers with that from now on."
+                        : "The current version is not affected."
+            }
+
+            Item {
+                width: parent.width
+                height: 40
+
+                Button {
+                    text: "Cancel"
+                    flat: true
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    onClicked: deleteVersionDialog.close()
+                }
+                Button {
+                    text: "Delete"
+                    highlighted: true
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    Material.accent: "#ff6b6b"
+                    onClicked: deleteVersionDialog.confirm()
                 }
             }
         }
