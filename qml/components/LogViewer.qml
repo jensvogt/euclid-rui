@@ -371,7 +371,12 @@ Item {
                 checked: root.autoScroll
                 Material.theme: Material.Dark
                 Material.accent: "#4f8cff"
-                onToggled: root.autoScroll = checked
+                onToggled: {
+                    root.autoScroll = checked
+                    // Ticking it jumps to the newest line straight away, rather than waiting for
+                    // the next one to arrive.
+                    if (checked) Qt.callLater(list.positionViewAtEnd)
+                }
             }
             Button {
                 id: copyButton
