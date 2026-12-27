@@ -222,7 +222,7 @@ Item {
         id: addSubscriptionDialog
         modal: true
         anchors.centerIn: parent
-        width: 380
+        width: 420
         padding: 28
         topPadding: Density.space(24)
         bottomPadding: Density.space(24)
@@ -231,6 +231,29 @@ Item {
         property bool subscribing: false
         property string errorText: ""
         property var availableQueues: []
+        // "SQS" delivers into an EQS queue, "EMAIL" mails each message to an address - the
+        // server's two subscription types. For EMAIL the address is what goes in targetErn.
+        property string protocol: "SQS"
+        readonly property string emailAddress: emailField.text.trim()
+        // Only the shape: whether the installation sends mail at all, and to which domains, is
+        // the server's to say, and it does so in the error it answers with.
+        readonly property bool emailValid: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)
+        readonly property bool canSubscribe: !subscribing
+            && (protocol === "EMAIL"
+                ? emailValid
+                : queueCombo.currentIndex >= 0 && queueCombo.currentIndex < availableQueues.length)
+
+        function submit() {
+            if (!addSubscriptionDialog.canSubscribe) return
+            addSubscriptionDialog.errorText = ""
+            addSubscriptionDialog.subscribing = true
+            if (addSubscriptionDialog.protocol === "EMAIL") {
+                ensClient.subscribe(root.topicErn, "EMAIL", addSubscriptionDialog.emailAddress)
+            } else {
+                const queue = addSubscriptionDialog.availableQueues[queueCombo.currentIndex]
+                ensClient.subscribe(root.topicErn, "SQS", queue.ern)
+            }
+        }
 
         background: Rectangle {
             radius: 16
@@ -243,6 +266,8 @@ Item {
             addSubscriptionDialog.errorText = ""
             addSubscriptionDialog.subscribing = false
             addSubscriptionDialog.availableQueues = []
+            addSubscriptionDialog.protocol = "SQS"
+            emailField.text = ""
             queueCombo.currentIndex = -1
             eqsClient.fetchQueues("", 0, 100)
         }
@@ -268,7 +293,8 @@ Item {
                 spacing: Density.space(4)
                 Text { text: "Add Subscription"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
-                    text: "Subscribe an EQS queue to receive messages published to this topic."
+                    text: "Deliver the messages published to this topic into an EQS queue, or mail each "
+                          + "one to an email address."
                     color: "#9aa1ac"
                     font.pixelSize: 12
                     wrapMode: Text.WordWrap
@@ -279,9 +305,69 @@ Item {
             Column {
                 width: parent.width
                 spacing: Density.space(6)
-                Text { text: "Queue"; color: "#9aa1ac"; font.pixelSize: 12 }
+                Text { text: "Deliver to"; color: "#9aa1ac"; font.pixelSize: 12 }
+                Row {
+                    spacing: 16
+                    RadioButton {
+                        text: "EQS queue"
+                        checked: addSubscriptionDialog.protocol === "SQS"
+                        font.pixelSize: 12
+                        Material.theme: Material.Dark
+                        Material.accent: "#4f8cff"
+                        onToggled: if (checked) addSubscriptionDialog.protocol = "SQS"
+                    }
+                    RadioButton {
+                        text: "Email"
+                        checked: addSubscriptionDialog.protocol === "EMAIL"
+                        font.pixelSize: 12
+                        Material.theme: Material.Dark
+                        Material.accent: "#4f8cff"
+                        onToggled: if (checked) {
+                            addSubscriptionDialog.protocol = "EMAIL"
+                            emailField.forceActiveFocus()
+                        }
+                    }
+                }
+            }
+
+            Column {
+                width: parent.width
+                spacing: Density.space(6)
+                visible: addSubscriptionDialog.protocol === "EMAIL"
+                Text { text: "Email address"; color: "#9aa1ac"; font.pixelSize: 12 }
+                TextField {
+                    id: emailField
+                    width: parent.width
+                    placeholderText: "ops@example.com"
+                    inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoAutoUppercase
+                    selectByMouse: true
+                    Material.theme: Material.Dark
+                    Material.accent: "#4f8cff"
+                    onAccepted: addSubscriptionDialog.submit()
+                }
+                Text {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    color: addSubscriptionDialog.emailAddress.length > 0 && !addSubscriptionDialog.emailValid
+                           ? "#ffb545" : "#6b7280"
+                    font.pixelSize: 11
+                    text: addSubscriptionDialog.emailAddress.length > 0 && !addSubscriptionDialog.emailValid
+                          ? "That does not look like an email address."
+                          : "Each message is mailed to this address. The installation decides whether mail is "
+                            + "sent at all and to which domains."
+                }
+            }
+
+            Column {
+                width: parent.width
+                spacing: Density.space(6)
+                Text {
+                    visible: addSubscriptionDialog.protocol === "SQS"
+                    text: "Queue"; color: "#9aa1ac"; font.pixelSize: 12
+                }
                 ComboBox {
                     id: queueCombo
+                    visible: addSubscriptionDialog.protocol === "SQS"
                     width: parent.width
                     implicitHeight: 36
                     model: addSubscriptionDialog.availableQueues
@@ -290,7 +376,7 @@ Item {
                     Material.accent: "#4f8cff"
                 }
                 Text {
-                    visible: addSubscriptionDialog.availableQueues.length === 0
+                    visible: addSubscriptionDialog.protocol === "SQS" && addSubscriptionDialog.availableQueues.length === 0
                     text: "No queues found in this namespace."
                     color: "#6b7280"
                     font.pixelSize: 12
@@ -336,14 +422,8 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     Material.theme: Material.Dark
                     Material.accent: "#4f8cff"
-                    enabled: !addSubscriptionDialog.subscribing && queueCombo.currentIndex >= 0
-                             && queueCombo.currentIndex < addSubscriptionDialog.availableQueues.length
-                    onClicked: {
-                        addSubscriptionDialog.errorText = ""
-                        addSubscriptionDialog.subscribing = true
-                        const queue = addSubscriptionDialog.availableQueues[queueCombo.currentIndex]
-                        ensClient.subscribe(root.topicErn, "SQS", queue.ern)
-                    }
+                    enabled: addSubscriptionDialog.canSubscribe
+                    onClicked: addSubscriptionDialog.submit()
                 }
             }
         }
