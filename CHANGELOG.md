@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/jensvogt/euclid-rui/compare/1.4.15...v1.5.0) (2026-12-28)
+
+
+### Features
+
+* ENS Email/ESM bucket subscriptions. Subscription state, delete subscriptions. ([61f8d1a](https://github.com/jensvogt/euclid-rui/commit/61f8d1ac9832dd86448b3c60440ae349285890b2))
+
 ## [1.4.15](https://github.com/jensvogt/euclid-rui/compare/1.4.14...v1.4.15) (2026-12-27)
 
 
