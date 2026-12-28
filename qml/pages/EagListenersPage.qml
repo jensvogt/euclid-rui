@@ -219,7 +219,7 @@ Item {
             // which is how somebody reading a firewall rule has them in front of them.
             root.listeners = list
             root.serving = serving
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onListenersFailed(message) {
             root.loading = false

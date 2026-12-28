@@ -159,11 +159,11 @@ Item {
         },
         {
             // When the scheduler next starts the job: the server's own reading of its cron
-            // expression, in local time here. A job without a schedule runs only when started.
+            // expression, in the zone chosen in the settings here. A job without a schedule runs only when started.
             title: "Next start",
             key: "nextRunAt",
             jobsOnly: true,
-            tooltip: "When the job's schedule next starts it, in local time. The schedule itself is "
+            tooltip: "When the job's schedule next starts it, in the time zone set in the settings. The schedule itself is "
                      + "evaluated in UTC. \"On demand\" is a job with no schedule: it runs only when "
                      + "somebody starts it.",
             formatter: function (v) { return v && String(v).length > 0 ? DateFormat.format(v) : "On demand" },
@@ -394,7 +394,7 @@ Item {
             root.error = ""
             root.applications = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onApplicationsFailed(message) {
             if (!root.visible) return

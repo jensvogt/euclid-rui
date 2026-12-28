@@ -133,7 +133,7 @@ Item {
             root.error = ""
             root.tables = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onTablesFailed(message) {
             if (!root.visible) return

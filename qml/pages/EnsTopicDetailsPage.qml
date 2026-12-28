@@ -232,7 +232,7 @@ Item {
             root.subscriptions = list
             root.subscriptionsLoading = false
             root.subscriptionsError = ""
-            root.subscriptionsUpdated = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.subscriptionsUpdated = DateFormat.now()
         }
         function onSubscriptionsFailed(topicErn, message) {
             if (topicErn !== root.topicErn) return

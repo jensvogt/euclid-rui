@@ -2,6 +2,8 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
+#include <QTimeZone>
 
 // Per-(OS)-user app preferences, persisted as JSON at $HOME/.euclid/rui.json - the same dot
 // directory the euclid CLI keeps its own JSON state in ($HOME/.euclid/credentials), so a machine
@@ -17,6 +19,8 @@ class AppSettings : public QObject {
     Q_PROPERTY(int autoRefreshSeconds READ autoRefreshSeconds WRITE setAutoRefreshSeconds NOTIFY autoRefreshSecondsChanged)
     Q_PROPERTY(bool liveListUpdates READ liveListUpdates WRITE setLiveListUpdates NOTIFY liveListUpdatesChanged)
     Q_PROPERTY(double uiDensity READ uiDensity WRITE setUiDensity NOTIFY uiDensityChanged)
+    Q_PROPERTY(QString timeZone READ timeZone WRITE setTimeZone NOTIFY timeZoneChanged)
+    Q_PROPERTY(QStringList availableTimeZones READ availableTimeZones CONSTANT)
     Q_PROPERTY(QString host READ host WRITE setHost NOTIFY baseUrlChanged)
     Q_PROPERTY(int port READ port WRITE setPort NOTIFY baseUrlChanged)
     Q_PROPERTY(bool useTls READ useTls WRITE setUseTls NOTIFY baseUrlChanged)
@@ -62,6 +66,29 @@ public:
     Q_INVOKABLE void setUiDensity(double factor);
     static constexpr double kMinimumUiDensity = 0.75;
     static constexpr double kMaximumUiDensity = 1.25;
+
+    // The IANA id of the zone dates are shown in, e.g. "Europe/Zurich", or empty - the default - for
+    // whatever this computer is set to. Display only: the server is always spoken to in UTC. QML
+    // goes through the DateFormat singleton rather than reading this itself.
+    //
+    // A zone this computer does not know is ignored, both here and in the file.
+    [[nodiscard]]
+    QString timeZone() const { return m_timeZone; }
+    Q_INVOKABLE void setTimeZone(const QString &timeZone);
+
+    // Every zone id this computer knows, sorted.
+    [[nodiscard]]
+    static QStringList availableTimeZones();
+
+    // A moment, in milliseconds since the epoch, written in timeZone(). A double because that is
+    // what a JavaScript Date hands over.
+    [[nodiscard]]
+    Q_INVOKABLE QString formatInTimeZone(double msecsSinceEpoch, const QString &format) const;
+
+    // When today - or with `week`, this week's Monday - began in timeZone(), in milliseconds since
+    // the epoch.
+    [[nodiscard]]
+    Q_INVOKABLE double startOfDayInTimeZone(bool week) const;
 
     // Host and port of the euclid-mgr gateway - "localhost:5566" for a local backend, anything
     // reachable for a remote one. Empty hosts and out-of-range ports are ignored rather than
@@ -132,6 +159,7 @@ signals:
     void sideNavCollapsedChanged();
     void liveListUpdatesChanged();
     void uiDensityChanged();
+    void timeZoneChanged();
     // One signal for host/port/useTls: they only matter as the URL they compose into, and every
     // consumer cares about that rather than the individual parts.
     void baseUrlChanged();
@@ -139,6 +167,10 @@ signals:
     void credentialsChanged();
 
 private:
+    // timeZone() as Qt's own type, the system's zone when none is chosen.
+    [[nodiscard]]
+    QTimeZone displayZone() const;
+
     // Reads configFilePath() into the members, leaving anything absent or unusable at its default.
     void load();
 
@@ -149,6 +181,7 @@ private:
     int m_autoRefreshSeconds;
     bool m_liveListUpdates;
     double m_uiDensity;
+    QString m_timeZone;
     QString m_host;
     int m_port;
     bool m_useTls;

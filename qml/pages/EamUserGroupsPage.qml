@@ -108,7 +108,7 @@ Item {
             root.error = ""
             root.groups = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onUserGroupsFailed(message) {
             if (!root.visible) return

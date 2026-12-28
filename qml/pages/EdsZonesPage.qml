@@ -97,7 +97,7 @@ Item {
             root.error = ""
             root.zones = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onZonesFailed(message) {
             if (!root.visible) return

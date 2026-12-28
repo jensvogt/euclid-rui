@@ -335,7 +335,7 @@ Item {
 
     function settle() {
         root.pending = Math.max(0, root.pending - 1)
-        if (root.pending === 0) root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+        if (root.pending === 0) root.lastUpdatedText = DateFormat.now()
     }
 
     // What the table shows when it is empty and the reason is the filter, not the server.

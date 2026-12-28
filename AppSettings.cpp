@@ -1,5 +1,6 @@
 #include "AppSettings.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -25,6 +26,7 @@ constexpr bool kDefaultUseTls = true;
 constexpr auto kAutoRefreshSecondsKey = "autoRefreshSeconds";
 constexpr auto kLiveListUpdatesKey = "liveListUpdates";
 constexpr auto kUiDensityKey = "uiDensity";
+constexpr auto kTimeZoneKey = "timeZone";
 constexpr auto kGatewayKey = "gateway";
 constexpr auto kHostKey = "host";
 constexpr auto kPortKey = "port";
@@ -125,6 +127,11 @@ void AppSettings::load() {
     if (const QJsonValue value = root.value(kUiDensityKey); value.isDouble())
         m_uiDensity = std::clamp(value.toDouble(), kMinimumUiDensity, kMaximumUiDensity);
 
+    // One this computer does not know - a file copied from another machine, or a typing error -
+    // leaves the system's zone in place.
+    if (const QByteArray zone = root.value(kTimeZoneKey).toString().toUtf8(); !zone.isEmpty() && QTimeZone::isTimeZoneIdAvailable(zone))
+        m_timeZone = QString::fromUtf8(zone);
+
     if (const QJsonValue value = root.value(kAuthModeKey); value.isString())
         m_authMode = value.toString();
     if (const QJsonValue value = root.value(kAccessKeyIdKey); value.isString())
@@ -162,6 +169,7 @@ void AppSettings::save() const {
     root[kAutoRefreshSecondsKey] = m_autoRefreshSeconds;
     root[kLiveListUpdatesKey] = m_liveListUpdates;
     root[kUiDensityKey] = m_uiDensity;
+    root[kTimeZoneKey] = m_timeZone;
     root[kAuthModeKey] = m_authMode;
     root[kAccessKeyIdKey] = m_accessKeyId;
     root[kSecretAccessKeyKey] = m_secretAccessKey;
@@ -235,6 +243,42 @@ void AppSettings::setUiDensity(const double factor) {
     m_uiDensity = clamped;
     save();
     emit uiDensityChanged();
+}
+
+void AppSettings::setTimeZone(const QString &timeZone) {
+    if (timeZone == m_timeZone)
+        return;
+    if (!timeZone.isEmpty() && !QTimeZone::isTimeZoneIdAvailable(timeZone.toUtf8()))
+        return;
+    m_timeZone = timeZone;
+    save();
+    emit timeZoneChanged();
+}
+
+QStringList AppSettings::availableTimeZones() {
+    QStringList zones;
+    for (const QByteArray &id : QTimeZone::availableTimeZoneIds())
+        zones << QString::fromUtf8(id);
+    zones.sort();
+    zones.removeDuplicates();
+    return zones;
+}
+
+QTimeZone AppSettings::displayZone() const {
+    return m_timeZone.isEmpty() ? QTimeZone::systemTimeZone() : QTimeZone(m_timeZone.toUtf8());
+}
+
+QString AppSettings::formatInTimeZone(const double msecsSinceEpoch, const QString &format) const {
+    return QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(msecsSinceEpoch), displayZone()).toString(format);
+}
+
+double AppSettings::startOfDayInTimeZone(const bool week) const {
+    const QTimeZone zone = displayZone();
+    QDate day = QDateTime::currentDateTimeUtc().toTimeZone(zone).date();
+    if (week)
+        day = day.addDays(1 - day.dayOfWeek());
+    // startOfDay() rather than midnight: where the clocks go forward at midnight, there is none.
+    return static_cast<double>(day.startOfDay(zone).toMSecsSinceEpoch());
 }
 
 void AppSettings::setLastFileDialogFolder(const QString &folder) {

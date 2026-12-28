@@ -105,7 +105,7 @@ Item {
             root.error = ""
             root.users = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onUsersFailed(message) {
             if (!root.visible) return

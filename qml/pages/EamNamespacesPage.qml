@@ -99,7 +99,7 @@ Item {
             root.error = ""
             root.namespaces = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onNamespacesFailed(message) {
             if (!root.visible) return

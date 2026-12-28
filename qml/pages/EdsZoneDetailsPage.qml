@@ -149,7 +149,7 @@ Item {
             root.recordsError = ""
             root.records = list
             root.recordTotal = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onRecordsFailed(zone, message) {
             if (zone !== root.zoneName) return

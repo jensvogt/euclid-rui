@@ -76,7 +76,12 @@ Item {
     function formatTime(iso) {
         if (!iso) return ""
         const d = new Date(iso)
-        return isNaN(d.getTime()) ? "" : Qt.formatDateTime(d, root.timeFormat)
+        if (isNaN(d.getTime())) return ""
+        // A label without a time of day is for DAY buckets, and those start at midnight UTC: in any
+        // zone west of Greenwich they would be named after the day before.
+        if (!/h/i.test(root.timeFormat))
+            return Qt.formatDateTime(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()), root.timeFormat)
+        return DateFormat.formatDate(d, root.timeFormat)
     }
 
     function buildPlot() {
@@ -734,6 +739,11 @@ Item {
             target: root
             function onPlotChanged() { canvas.requestPaint() }
             function onTicksChanged() { canvas.requestPaint() }
+        }
+        // The axis labels are painted, not bound, so a change of zone has to repaint them.
+        Connections {
+            target: DateFormat
+            function onTimeZoneChanged() { canvas.requestPaint() }
         }
         Component.onCompleted: requestPaint()
         onWidthChanged: requestPaint()

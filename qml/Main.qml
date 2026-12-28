@@ -377,8 +377,7 @@ ApplicationWindow {
     // today-to-date query - "average" returns a per-bucket mean over the whole retention - so the
     // buckets are fetched and added up here, the same way the analytics page bounds "Today".
     function sumToday(points) {
-        const now = new Date()
-        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+        const start = DateFormat.startOfToday().getTime()
         let total = 0
         for (const point of points) {
             const t = new Date(point.timestamp).getTime()

@@ -191,7 +191,7 @@ Item {
                 return
             if (list.length === 0) {
                 root.loading = false
-                root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+                root.lastUpdatedText = DateFormat.now()
                 return
             }
             let lookup = {}
@@ -227,7 +227,7 @@ Item {
 
             if (root.pendingTopicErns.length === 0) {
                 root.loading = false
-                root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+                root.lastUpdatedText = DateFormat.now()
             }
         }
         function onMessagesFailed(ern, message) {

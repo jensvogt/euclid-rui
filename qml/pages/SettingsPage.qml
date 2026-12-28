@@ -161,12 +161,11 @@ Item {
                             width: (content2.width - 20) / 2
                             spacing: Density.space(6)
                             Text { text: "Time zone"; color: "#9aa1ac"; font.pixelSize: 12 }
-                            ComboBox {
+                            TimeZonePicker {
                                 width: parent.width
-                                model: ["UTC", "Europe/Zurich", "America/New_York", "Asia/Tokyo"]
-                                currentIndex: 1
-                                Material.theme: Material.Dark
-                                Material.accent: "#4f8cff"
+                                timeZones: appSettings.availableTimeZones
+                                timeZone: appSettings.timeZone
+                                onTimeZonePicked: (zone) => appSettings.timeZone = zone
                             }
                         }
                     }

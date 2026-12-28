@@ -206,7 +206,7 @@ Item {
                 return
             if (list.length === 0) {
                 root.loading = false
-                root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+                root.lastUpdatedText = DateFormat.now()
                 return
             }
             let lookup = {}
@@ -245,7 +245,7 @@ Item {
             root.pendingBucketErns = root.pendingBucketErns.filter(function (e) { return e !== ern })
             if (root.pendingBucketErns.length === 0) {
                 root.loading = false
-                root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+                root.lastUpdatedText = DateFormat.now()
             }
         }
         function onObjectsLevelLoaded(ern, level, objects, directories, total) {
@@ -257,7 +257,7 @@ Item {
             root.allObjects = objects
             root.levelDirectories = directories
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onObjectsFailed(ern, message) {
             if (!root.loading)

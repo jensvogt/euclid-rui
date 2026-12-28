@@ -32,7 +32,7 @@ Item {
     // The cron schedule of a JOB. Edited in place - one field - and sent as update-application's
     // "schedule", which the server checks before storing (an expression it cannot read is refused
     // here, rather than stored and never fired). Empty unschedules: the job then runs only when it
-    // is started. EAP evaluates schedules in UTC, so the next run is shown in local time beside it.
+    // is started. EAP evaluates schedules in UTC, so the next run is shown in the user's zone beside it.
     readonly property bool isJob: root.detail("type", "") === "JOB"
     readonly property string schedule: root.detail("schedule", "")
     readonly property string nextRunAt: root.detail("nextRunAt", "")
@@ -995,7 +995,7 @@ Item {
             root.jobRunsError = ""
             root.jobRuns = runs
             root.jobRunTotal = total
-            root.jobRunsUpdated = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.jobRunsUpdated = DateFormat.now()
         }
         function onJobHistoryCleared(applicationId, removed) {
             if (applicationId !== root.applicationId) return
@@ -1702,7 +1702,7 @@ Item {
                         width: scheduleCol.width
                         label: "Next run"
                         value: root.nextRunAt.length > 0
-                               ? DateFormat.format(root.nextRunAt) + " (local time)"
+                               ? DateFormat.format(root.nextRunAt) + " (" + DateFormat.timeZoneLabel + ")"
                                : (root.schedule.length > 0 ? "—" : "Not scheduled - runs only when started")
                     }
 

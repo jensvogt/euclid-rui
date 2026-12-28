@@ -163,7 +163,7 @@ Item {
             root.error = ""
             root.certificates = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onCertificatesFailed(message) {
             if (!root.visible) return

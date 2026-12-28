@@ -225,7 +225,7 @@ Item {
             root.error = ""
             root.buckets = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onBucketsFailed(message) {
             // Same rule: another page's failed listing is not this page's error to show.

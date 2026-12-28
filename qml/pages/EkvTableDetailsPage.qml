@@ -397,7 +397,7 @@ Item {
             // count and back.
             if (root.readMode === "query") root.queryTotal = total
             else if (total >= 0) root.scanTotal = total
-            root.itemsUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.itemsUpdatedText = DateFormat.now()
         }
         function onItemsFailed(table, message) {
             if (table !== root.tableName) return

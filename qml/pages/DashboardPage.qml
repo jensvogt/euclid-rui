@@ -255,7 +255,7 @@ Item {
     property string lastUpdatedText: "—"
 
     function markUpdated() {
-        root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+        root.lastUpdatedText = DateFormat.now()
     }
 
     Connections {

@@ -220,7 +220,7 @@ Item {
             root.error = ""
             root.nodes = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onNodesFailed(message) {
             root.loading = false

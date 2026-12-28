@@ -98,7 +98,7 @@ Item {
             root.error = ""
             root.accounts = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onAccountsFailed(message) {
             if (!root.visible) return

@@ -175,7 +175,7 @@ Item {
             root.error = ""
             root.topics = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onTopicsFailed(message) {
             if (!root.visible) return

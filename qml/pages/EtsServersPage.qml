@@ -129,7 +129,7 @@ Item {
             root.error = ""
             root.servers = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onServersFailed(message) {
             if (!root.visible) return

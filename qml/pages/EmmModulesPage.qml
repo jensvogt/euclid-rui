@@ -263,7 +263,7 @@ Item {
             root.allModules = list.filter(m => m.core)
                                   .sort((a, b) => String(a.name).localeCompare(String(b.name)))
             root.statsKnown = true
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onBackupsLoaded(list, settings) {
             if (!root.visible) return

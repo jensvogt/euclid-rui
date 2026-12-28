@@ -114,7 +114,7 @@ Item {
             root.error = ""
             root.keys = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onKeysFailed(message) {
             if (!root.visible) return

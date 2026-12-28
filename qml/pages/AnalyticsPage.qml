@@ -211,7 +211,7 @@ Item {
     //
     // Month/year boundaries are taken in UTC because DAY buckets are aligned to UTC midnight: a
     // local-midnight boundary would drop the 1st's bucket in every zone west of Greenwich.
-    // Today/this week use local midnight, which is what those words mean to the user, and their
+    // Today/this week use midnight in the zone chosen in the settings, which is what those words mean to the user, and their
     // buckets are at most an hour wide so the boundary is off by at most one point.
     //
     // Keyed by the range's id rather than its position, so the list above can be reordered or
@@ -225,18 +225,15 @@ Item {
             return new Date(now.getTime() - range.rollingHours * 3600000)
 
         switch (range ? range.id : "today") {
-        // This week - back to the most recent Monday (getDay() counts Sunday as 0)
-        case "week": {
-            const start = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-            start.setDate(start.getDate() - (start.getDay() + 6) % 7)
-            return start
-        }
+        // This week - back to the most recent Monday
+        case "week":
+            return DateFormat.startOfWeek()
         case "month":
             return new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1))
         case "year":
             return new Date(Date.UTC(now.getFullYear(), 0, 1))
         default:
-            return new Date(now.getFullYear(), now.getMonth(), now.getDate())
+            return DateFormat.startOfToday()
         }
     }
 
@@ -450,7 +447,7 @@ Item {
         // look like the key was slow.
         root.refreshRequested = false
         root.refreshing = false
-        root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+        root.lastUpdatedText = DateFormat.now()
     }
 
     function refreshMetrics() {
@@ -550,7 +547,7 @@ Item {
                 root.setModulePoints(name, inRange)
             }
             const updated = Object.assign({}, root.updatedByTile)
-            updated[tileId] = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            updated[tileId] = DateFormat.now()
             root.updatedByTile = updated
             root.markUpdated()
         }

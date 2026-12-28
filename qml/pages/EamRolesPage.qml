@@ -130,7 +130,7 @@ Item {
                 if (a.builtin !== b.builtin) return a.builtin ? 1 : -1
                 return String(a.name).localeCompare(String(b.name))
             })
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onRolesFailed(message) {
             if (!root.visible) return

@@ -186,7 +186,7 @@ Item {
             root.error = ""
             root.queues = list
             root.totalCount = total
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onQueuesFailed(message) {
             if (!root.visible) return

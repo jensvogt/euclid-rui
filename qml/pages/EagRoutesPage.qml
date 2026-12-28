@@ -288,7 +288,7 @@ Item {
             // Name order: "list-routes" returns them in whatever order they were written, and a
             // routing table is read by name.
             root.routes = list.slice().sort((a, b) => String(a.routeId).localeCompare(String(b.routeId)))
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onRoutesFailed(message) {
             if (!root.visible) return

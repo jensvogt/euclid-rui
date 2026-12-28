@@ -205,7 +205,7 @@ Item {
             else if (name === "system-load-per-core") root.loadPerCore = latest
             else root.queuePerCore = latest
             root.pending = Math.max(0, root.pending - 1)
-            root.lastUpdatedText = Qt.formatDateTime(new Date(), "hh:mm:ss")
+            root.lastUpdatedText = DateFormat.now()
         }
         function onLatestByLabelFailed(name, message) {
             if (root.metrics.indexOf(name) < 0) return
