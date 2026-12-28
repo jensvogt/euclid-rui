@@ -10,6 +10,10 @@ Item {
     // - width: fixed pixel width
     // - fill: true -> takes all remaining space (at most one such column)
     // - neither -> "as needed": sized to fit the widest header/cell content
+    // - elide: where text that does not fit is cut, Text.ElideRight unless said otherwise
+    // - cell: a Component drawn instead of the text, for a control in the row. It is loaded into a
+    //   Loader and reads its row as "parent.row". Give such a column a width: there is no text to
+    //   measure.
     property var columns: []
     property var rows: []
     property int totalCount: 0
@@ -417,14 +421,22 @@ Item {
                                     delegate: Text {
                                         width: root.columnWidths[index]
                                         property var cellValue: rowItem.rowData[modelData.key]
-                                        text: modelData.formatter
+                                        text: modelData.cell ? "" : modelData.formatter
                                             ? modelData.formatter(cellValue, rowItem.rowData)
                                             : (cellValue === undefined || cellValue === null ? "" : String(cellValue))
                                         color: modelData.colorFor
                                             ? modelData.colorFor(cellValue, rowItem.rowData)
                                             : (modelData.color !== undefined ? modelData.color : "#c4c9d1")
                                         font.pixelSize: 12
-                                        elide: Text.ElideRight
+                                        elide: modelData.elide !== undefined ? modelData.elide : Text.ElideRight
+
+                                        Loader {
+                                            readonly property var row: rowItem.rowData
+                                            active: !!modelData.cell
+                                            sourceComponent: modelData.cell ? modelData.cell : null
+                                            anchors.left: parent.left
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
                                     }
                                 }
 

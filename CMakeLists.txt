@@ -175,6 +175,7 @@ qt_add_qml_module(euclid-rui
         qml/components/ChangePasswordDialog.qml
         qml/components/RenameUserDialog.qml
         qml/components/MessageAttributes.qml
+        qml/components/SubscriptionFilterDialog.qml
         qml/components/ConnectionGraph.qml
         qml/components/ApplicationConnectionsDialog.qml
         qml/components/ApplicationGraph.qml

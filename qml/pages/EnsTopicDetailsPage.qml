@@ -118,6 +118,81 @@ Item {
     property var subscriptions: []
     property bool subscriptionsLoading: false
     property string subscriptionsError: ""
+    property string subscriptionsUpdated: "—"
+
+    // Paged, sorted and filtered here: "list-subscriptions" answers with all of a topic's at once.
+    property string subscriptionFilter: ""
+    property string subscriptionMatchType: "contains"
+    property string subscriptionSortKey: "created"
+    property bool subscriptionSortAscending: false
+    property int subscriptionPageSize: 10
+    property int subscriptionPageIndex: 0
+    // ERNs of the subscriptions whose state change has not been answered yet.
+    property var pendingStatusErns: []
+
+    readonly property var filteredSubscriptions: {
+        const key = root.subscriptionSortKey
+        const direction = root.subscriptionSortAscending ? 1 : -1
+        return root.subscriptions
+            .filter(s => TextMatch.matches(s.targetErn, root.subscriptionFilter, root.subscriptionMatchType, true))
+            .sort((a, b) => String(a[key]).localeCompare(String(b[key])) * direction)
+    }
+    // Clamped rather than corrected, so a list that shrank never shows a page past its end.
+    readonly property int clampedSubscriptionPage: Math.min(root.subscriptionPageIndex,
+        Math.max(0, Math.ceil(root.filteredSubscriptions.length / root.subscriptionPageSize) - 1))
+    readonly property var subscriptionPage: root.filteredSubscriptions.slice(
+        root.clampedSubscriptionPage * root.subscriptionPageSize,
+        (root.clampedSubscriptionPage + 1) * root.subscriptionPageSize)
+
+    readonly property var subscriptionColumns: [
+        {
+            title: "Protocol",
+            key: "type",
+            width: 80,
+            tooltip: "SQS delivers into an EQS queue, ESM stores objects in a bucket, EMAIL mails an address."
+        },
+        {
+            title: "Target",
+            key: "targetErn",
+            fill: true,
+            elide: Text.ElideMiddle,
+            tooltip: "The queue or bucket delivered into, or the address mailed."
+        },
+        {
+            title: "State",
+            key: "status",
+            width: 130,
+            cell: subscriptionStateCell,
+            tooltip: "Whether messages are delivered to this subscription. What is published while it is "
+                     + "INACTIVE is not delivered later."
+        },
+        {
+            title: "Filter",
+            key: "filter",
+            width: 100,
+            sortable: false,
+            cell: subscriptionFilterCell,
+            tooltip: "Which messages are delivered, by their attributes. The number is how many "
+                     + "attributes the filter names; without one, everything is delivered."
+        },
+        {
+            title: "Created",
+            key: "created",
+            tooltip: "When the subscription was made.",
+            formatter: function (v) { return DateFormat.format(v) }
+        }
+    ]
+
+    function setSubscriptionActive(ern, active) {
+        root.subscriptionsError = ""
+        root.pendingStatusErns = root.pendingStatusErns.concat([ern])
+        ensClient.setSubscriptionStatus(ern, active ? "ACTIVE" : "INACTIVE")
+    }
+
+    // Puts the server's answer in place of the row it is about.
+    function replaceSubscription(ern, subscription) {
+        root.subscriptions = root.subscriptions.map(s => s.ern === ern ? subscription : s)
+    }
 
     // What F5 calls (see Main.qml's refreshCurrentPage()).
     function refresh() {
@@ -139,6 +214,14 @@ Item {
         // The note describes the topic that was on screen when it was written, and nothing can
         // re-derive it for the next one.
         root.deliveryNote = ""
+        // Nor are its subscriptions: these rows carry controls, and must not be there to press
+        // under the next topic's name while its own are still loading.
+        root.subscriptions = []
+        root.subscriptionsError = ""
+        root.subscriptionPageIndex = 0
+        root.pendingStatusErns = []
+        subscriptionFilterDialog.close()
+        deleteSubscriptionDialog.close()
         if (visible) refreshSubscriptions()
     }
 
@@ -149,6 +232,7 @@ Item {
             root.subscriptions = list
             root.subscriptionsLoading = false
             root.subscriptionsError = ""
+            root.subscriptionsUpdated = Qt.formatDateTime(new Date(), "hh:mm:ss")
         }
         function onSubscriptionsFailed(topicErn, message) {
             if (topicErn !== root.topicErn) return
@@ -164,6 +248,34 @@ Item {
         function onSubscriptionCreateFailed(message) {
             addSubscriptionDialog.subscribing = false
             addSubscriptionDialog.errorText = message
+        }
+        function onSubscriptionStatusChanged(ern, subscription) {
+            root.pendingStatusErns = root.pendingStatusErns.filter(e => e !== ern)
+            root.replaceSubscription(ern, subscription)
+        }
+        function onSubscriptionStatusFailed(ern, message) {
+            // Another topic's, answered after this one was opened.
+            if (root.pendingStatusErns.indexOf(ern) < 0) return
+            root.pendingStatusErns = root.pendingStatusErns.filter(e => e !== ern)
+            root.subscriptionsError = message
+        }
+        function onSubscriptionFilterChanged(ern, subscription) {
+            root.replaceSubscription(ern, subscription)
+            if (subscriptionFilterDialog.subscriptionErn === ern) subscriptionFilterDialog.close()
+        }
+        function onSubscriptionFilterFailed(ern, message) {
+            if (subscriptionFilterDialog.subscriptionErn !== ern) return
+            subscriptionFilterDialog.saving = false
+            subscriptionFilterDialog.errorText = message
+        }
+        function onSubscriptionDeleted(ern) {
+            root.subscriptions = root.subscriptions.filter(s => s.ern !== ern)
+            if (deleteSubscriptionDialog.subscriptionErn === ern) deleteSubscriptionDialog.close()
+        }
+        function onSubscriptionDeleteFailed(ern, message) {
+            if (deleteSubscriptionDialog.subscriptionErn !== ern) return
+            deleteSubscriptionDialog.deleting = false
+            deleteSubscriptionDialog.errorText = message
         }
         function onTopicDeliveryChanged(topicErn, status, released) {
             if (topicErn !== root.topicErn) return
@@ -218,11 +330,161 @@ Item {
         }
     }
 
+    Component {
+        id: subscriptionStateCell
+        Row {
+            id: stateRow
+            readonly property var subscription: parent ? parent.row : null
+            readonly property bool active: !!subscription && subscription.status === "ACTIVE"
+            spacing: 8
+            enabled: !!subscription && root.pendingStatusErns.indexOf(subscription.ern) < 0
+            opacity: enabled ? 1.0 : 0.5
+            ToggleSwitch {
+                id: stateSwitch
+                objectName: "subscriptionState"
+                anchors.verticalCenter: parent.verticalCenter
+                checked: stateRow.active
+                onColor: "#4cd97b"
+                onToggled: (wanted) => {
+                    // The press moved the switch and broke its binding. Bound again, it shows the
+                    // state the server has: it moves when the change is confirmed, and stays put
+                    // when it is refused.
+                    stateSwitch.checked = Qt.binding(() => stateRow.active)
+                    root.setSubscriptionActive(stateRow.subscription.ern, wanted)
+                }
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: stateRow.subscription ? stateRow.subscription.status : ""
+                color: stateRow.active ? "#4cd97b" : "#ffb545"
+                font.pixelSize: 12
+            }
+        }
+    }
+
+    Component {
+        id: subscriptionFilterCell
+        Button {
+            readonly property var subscription: parent ? parent.row : null
+            readonly property int conditions: subscription ? Object.keys(subscription.filter || {}).length : 0
+            text: conditions > 0 ? "Filter (" + conditions + ")" : "Filter"
+            width: 96
+            height: 36
+            font.pixelSize: 12
+            leftPadding: 8
+            rightPadding: 8
+            highlighted: conditions > 0
+            Material.theme: Material.Dark
+            Material.accent: "#4f8cff"
+            onClicked: subscriptionFilterDialog.openFor(subscription)
+        }
+    }
+
+    SubscriptionFilterDialog {
+        id: subscriptionFilterDialog
+        onSaveRequested: (ern, filter) => ensClient.setSubscriptionFilter(ern, filter)
+    }
+
+    Dialog {
+        id: deleteSubscriptionDialog
+        modal: true
+        anchors.centerIn: parent
+        width: 460
+        padding: 24
+        standardButtons: Dialog.NoButton
+        property string subscriptionErn: ""
+        property string targetErn: ""
+        property bool deleting: false
+        property string errorText: ""
+
+        function openFor(subscription) {
+            deleteSubscriptionDialog.subscriptionErn = subscription.ern
+            deleteSubscriptionDialog.targetErn = subscription.targetErn
+            deleteSubscriptionDialog.errorText = ""
+            deleteSubscriptionDialog.deleting = false
+            deleteSubscriptionDialog.open()
+        }
+
+        background: Rectangle {
+            radius: 14
+            color: "#1b1e25"
+            border.color: "#2c313c"
+            border.width: 1
+        }
+
+        contentItem: Column {
+            width: deleteSubscriptionDialog.availableWidth
+            spacing: Density.space(14)
+
+            Text { text: "Delete Subscription"; color: "white"; font.pixelSize: 16; font.bold: true }
+            Text {
+                width: parent.width
+                wrapMode: Text.WrapAnywhere
+                textFormat: Text.PlainText
+                color: "#c4c9d1"
+                font.pixelSize: 13
+                text: deleteSubscriptionDialog.targetErn
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: "#9aa1ac"
+                font.pixelSize: 12
+                text: "Messages published to this topic are no longer delivered there, and the subscription's "
+                      + "filter is lost. To pause delivery instead, switch its state to INACTIVE."
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: "#ff6b6b"
+                font.pixelSize: 12
+                visible: text.length > 0
+                text: deleteSubscriptionDialog.errorText
+            }
+            Item {
+                width: parent.width
+                height: 40
+                Button {
+                    text: "Cancel"
+                    flat: true
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    onClicked: deleteSubscriptionDialog.close()
+                }
+                BusyIndicator {
+                    running: deleteSubscriptionDialog.deleting
+                    visible: running
+                    width: 22
+                    height: 22
+                    anchors.right: confirmDeleteSubscriptionButton.left
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Button {
+                    id: confirmDeleteSubscriptionButton
+                    text: "Delete"
+                    highlighted: true
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    Material.accent: "#ff6b6b"
+                    enabled: !deleteSubscriptionDialog.deleting
+                    onClicked: {
+                        deleteSubscriptionDialog.errorText = ""
+                        deleteSubscriptionDialog.deleting = true
+                        ensClient.unsubscribe(deleteSubscriptionDialog.subscriptionErn)
+                    }
+                }
+            }
+        }
+    }
+
     Dialog {
         id: addSubscriptionDialog
         modal: true
         anchors.centerIn: parent
-        width: 420
+        width: 460
         padding: 28
         topPadding: Density.space(24)
         bottomPadding: Density.space(24)
@@ -231,8 +493,11 @@ Item {
         property bool subscribing: false
         property string errorText: ""
         property var availableQueues: []
-        // "SQS" delivers into an EQS queue, "EMAIL" mails each message to an address - the
-        // server's two subscription types. For EMAIL the address is what goes in targetErn.
+        property var availableBuckets: []
+        property bool bucketsLoading: false
+        // "SQS" delivers into an EQS queue, "ESM" stores each message as an object in a bucket,
+        // "EMAIL" mails each message to an address - the server's three subscription types. For
+        // EMAIL the address is what goes in targetErn.
         property string protocol: "SQS"
         readonly property string emailAddress: emailField.text.trim()
         // Only the shape: whether the installation sends mail at all, and to which domains, is
@@ -241,6 +506,8 @@ Item {
         readonly property bool canSubscribe: !subscribing
             && (protocol === "EMAIL"
                 ? emailValid
+                : protocol === "ESM"
+                ? bucketCombo.currentIndex >= 0 && bucketCombo.currentIndex < availableBuckets.length
                 : queueCombo.currentIndex >= 0 && queueCombo.currentIndex < availableQueues.length)
 
         function submit() {
@@ -249,10 +516,21 @@ Item {
             addSubscriptionDialog.subscribing = true
             if (addSubscriptionDialog.protocol === "EMAIL") {
                 ensClient.subscribe(root.topicErn, "EMAIL", addSubscriptionDialog.emailAddress)
+            } else if (addSubscriptionDialog.protocol === "ESM") {
+                const bucket = addSubscriptionDialog.availableBuckets[bucketCombo.currentIndex]
+                ensClient.subscribe(root.topicErn, "ESM", bucket.ern)
             } else {
                 const queue = addSubscriptionDialog.availableQueues[queueCombo.currentIndex]
                 ensClient.subscribe(root.topicErn, "SQS", queue.ern)
             }
+        }
+
+        // Asked for when the bucket choice is made rather than when the dialog opens, so that
+        // somebody who may not list buckets is not shown that error while subscribing a queue.
+        function loadBuckets() {
+            addSubscriptionDialog.errorText = ""
+            addSubscriptionDialog.bucketsLoading = true
+            esmClient.fetchBuckets("", 0, 100)
         }
 
         background: Rectangle {
@@ -266,9 +544,12 @@ Item {
             addSubscriptionDialog.errorText = ""
             addSubscriptionDialog.subscribing = false
             addSubscriptionDialog.availableQueues = []
+            addSubscriptionDialog.availableBuckets = []
+            addSubscriptionDialog.bucketsLoading = false
             addSubscriptionDialog.protocol = "SQS"
             emailField.text = ""
             queueCombo.currentIndex = -1
+            bucketCombo.currentIndex = -1
             eqsClient.fetchQueues("", 0, 100)
         }
 
@@ -284,6 +565,21 @@ Item {
             }
         }
 
+        Connections {
+            target: esmClient
+            function onBucketsLoaded(list, total) {
+                // Only the answer to this dialog's own request - see EsmBucketsPage.
+                if (!addSubscriptionDialog.visible || !addSubscriptionDialog.bucketsLoading) return
+                addSubscriptionDialog.bucketsLoading = false
+                addSubscriptionDialog.availableBuckets = list
+            }
+            function onBucketsFailed(message) {
+                if (!addSubscriptionDialog.visible || !addSubscriptionDialog.bucketsLoading) return
+                addSubscriptionDialog.bucketsLoading = false
+                if (addSubscriptionDialog.protocol === "ESM") addSubscriptionDialog.errorText = message
+            }
+        }
+
         contentItem: Column {
             width: addSubscriptionDialog.availableWidth
             spacing: Density.space(20)
@@ -293,8 +589,8 @@ Item {
                 spacing: Density.space(4)
                 Text { text: "Add Subscription"; color: "white"; font.pixelSize: 18; font.bold: true }
                 Text {
-                    text: "Deliver the messages published to this topic into an EQS queue, or mail each "
-                          + "one to an email address."
+                    text: "Deliver the messages published to this topic into an EQS queue, store each one "
+                          + "as an object in an ESM bucket, or mail it to an email address."
                     color: "#9aa1ac"
                     font.pixelSize: 12
                     wrapMode: Text.WordWrap
@@ -315,6 +611,17 @@ Item {
                         Material.theme: Material.Dark
                         Material.accent: "#4f8cff"
                         onToggled: if (checked) addSubscriptionDialog.protocol = "SQS"
+                    }
+                    RadioButton {
+                        text: "ESM bucket"
+                        checked: addSubscriptionDialog.protocol === "ESM"
+                        font.pixelSize: 12
+                        Material.theme: Material.Dark
+                        Material.accent: "#4f8cff"
+                        onToggled: if (checked) {
+                            addSubscriptionDialog.protocol = "ESM"
+                            addSubscriptionDialog.loadBuckets()
+                        }
                     }
                     RadioButton {
                         text: "Email"
@@ -380,6 +687,34 @@ Item {
                     text: "No queues found in this namespace."
                     color: "#6b7280"
                     font.pixelSize: 12
+                }
+                Text {
+                    visible: addSubscriptionDialog.protocol === "ESM"
+                    text: "Bucket"; color: "#9aa1ac"; font.pixelSize: 12
+                }
+                ComboBox {
+                    id: bucketCombo
+                    visible: addSubscriptionDialog.protocol === "ESM"
+                    width: parent.width
+                    implicitHeight: 36
+                    model: addSubscriptionDialog.availableBuckets
+                    textRole: "name"
+                    Material.theme: Material.Dark
+                    Material.accent: "#4f8cff"
+                }
+                Text {
+                    visible: addSubscriptionDialog.protocol === "ESM"
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    color: "#6b7280"
+                    font.pixelSize: 11
+                    text: addSubscriptionDialog.bucketsLoading
+                          ? "Loading buckets…"
+                          : addSubscriptionDialog.availableBuckets.length === 0
+                          ? (addSubscriptionDialog.errorText.length > 0 ? "" : "No buckets found in this namespace.")
+                          : "Each message is stored under <topic>/<yyyy>/<mm>/<dd>/<message id>. This needs "
+                            + "permission to put objects into the bucket."
+                    textFormat: Text.PlainText
                 }
                 Text {
                     text: addSubscriptionDialog.errorText
@@ -1091,12 +1426,6 @@ Item {
                             id: subsHeaderRow
                             spacing: 10
                             Text { text: "Subscriptions"; color: "white"; font.pixelSize: 15; font.bold: true }
-                            BusyIndicator {
-                                running: root.subscriptionsLoading
-                                visible: root.subscriptionsLoading
-                                width: 16; height: 16
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
                         }
 
                         Button {
@@ -1110,63 +1439,40 @@ Item {
                         }
                     }
 
-                    Text {
-                        visible: root.subscriptionsError.length > 0
-                        text: root.subscriptionsError
-                        color: "#ff6b6b"
-                        font.pixelSize: 12
-                        wrapMode: Text.WordWrap
+                    DataTable {
                         width: parent.width
-                    }
-
-                    Text {
-                        visible: root.subscriptionsError.length === 0 && root.subscriptions.length === 0 && !root.subscriptionsLoading
-                        text: "No subscriptions for this topic."
-                        color: "#6b7280"
-                        font.pixelSize: 12
-                    }
-
-                    Column {
-                        width: parent.width
-                        spacing: 0
-                        visible: root.subscriptions.length > 0
-
-                        Row {
-                            width: parent.width
-                            height: 28
-                            Text { width: parent.width * 0.15; text: "Protocol"; color: "#6b7280"; font.pixelSize: 11; font.bold: true }
-                            Text { width: parent.width * 0.55; text: "Target"; color: "#6b7280"; font.pixelSize: 11; font.bold: true }
-                            Text { width: parent.width * 0.3; text: "Created"; color: "#6b7280"; font.pixelSize: 11; font.bold: true }
+                        columns: root.subscriptionColumns
+                        rows: root.subscriptionPage
+                        totalCount: root.filteredSubscriptions.length
+                        pageSize: root.subscriptionPageSize
+                        pageIndex: root.clampedSubscriptionPage
+                        loading: root.subscriptionsLoading
+                        error: root.subscriptionsError
+                        lastUpdatedText: root.subscriptionsUpdated
+                        rowDeletable: true
+                        rowDeleteTooltip: "Delete this subscription"
+                        onRowDeleteRequested: (subscription) => deleteSubscriptionDialog.openFor(subscription)
+                        searchPlaceholder: "Filter by target..."
+                        matchType: root.subscriptionMatchType
+                        emptyText: root.subscriptionFilter.length > 0
+                                   ? "No subscription matches that."
+                                   : "No subscriptions for this topic."
+                        sortKey: root.subscriptionSortKey
+                        sortAscending: root.subscriptionSortAscending
+                        onSearchChanged: (text, matchType) => {
+                            root.subscriptionFilter = text
+                            root.subscriptionMatchType = matchType
+                            root.subscriptionPageIndex = 0
                         }
-
-                        Repeater {
-                            model: root.subscriptions
-                            delegate: Row {
-                                width: subscriptionsCol.width
-                                height: Density.row(32)
-                                Text {
-                                    width: parent.width * 0.15
-                                    text: modelData.type
-                                    color: "#c4c9d1"
-                                    font.pixelSize: 12
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                                Text {
-                                    width: parent.width * 0.55
-                                    text: modelData.targetErn
-                                    color: "#c4c9d1"
-                                    font.pixelSize: 12
-                                    elide: Text.ElideMiddle
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                                Text {
-                                    width: parent.width * 0.3
-                                    text: DateFormat.format(modelData.created)
-                                    color: "#c4c9d1"
-                                    font.pixelSize: 12
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                            }
+                        onRefreshRequested: root.refreshSubscriptions()
+                        onPageChanged: (index) => { root.subscriptionPageIndex = index }
+                        onPageSizeRequested: (size) => {
+                            root.subscriptionPageSize = size
+                            root.subscriptionPageIndex = 0
+                        }
+                        onSortRequested: (key, ascending) => {
+                            root.subscriptionSortKey = key
+                            root.subscriptionSortAscending = ascending
                         }
                     }
                 }

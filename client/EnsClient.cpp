@@ -5,6 +5,25 @@
 #include <QJsonArray>
 #include <QJsonObject>
 
+namespace {
+
+    QVariantMap subscriptionToMap(const QJsonObject &subscription) {
+        QVariantMap entry;
+        entry["ern"] = subscription.value("ern").toString();
+        entry["sourceErn"] = subscription.value("sourceErn").toString();
+        entry["type"] = subscription.value("type").toString();
+        entry["targetErn"] = subscription.value("targetErn").toString();
+        // A server older than the status sends none, and delivers to every subscription.
+        entry["status"] = subscription.value("status").toString() == QLatin1String("INACTIVE")
+                              ? QStringLiteral("INACTIVE") : QStringLiteral("ACTIVE");
+        entry["filter"] = subscription.value("filter").toObject().toVariantMap();
+        entry["created"] = subscription.value("created").toString();
+        entry["modified"] = subscription.value("modified").toString();
+        return entry;
+    }
+
+}// namespace
+
 EnsClient::EnsClient(EuclidBaseClient *baseClient, QObject *parent) : QObject(parent), m_base(baseClient) {}
 
 void EnsClient::fetchTopics(const QString &prefix, const int pageIndex, const int pageSize, const QString &sortColumn, const QString &sortDirection, const QString &matchType) {
@@ -324,15 +343,7 @@ void EnsClient::fetchSubscriptions(const QString &topicErn) {
          [this, topicErn](const QJsonObject &response) {
              QVariantList subscriptions;
              for (const QJsonArray array = response.value("subscriptions").toArray(); const auto &value : array) {
-                 const QJsonObject subscription = value.toObject();
-                 QVariantMap entry;
-                 entry["ern"] = subscription.value("ern").toString();
-                 entry["sourceErn"] = subscription.value("sourceErn").toString();
-                 entry["type"] = subscription.value("type").toString();
-                 entry["targetErn"] = subscription.value("targetErn").toString();
-                 entry["created"] = subscription.value("created").toString();
-                 entry["modified"] = subscription.value("modified").toString();
-                 subscriptions << entry;
+                 subscriptions << subscriptionToMap(value.toObject());
              }
              emit subscriptionsLoaded(topicErn, subscriptions, response.value("total").toInt());
          },
@@ -353,5 +364,46 @@ void EnsClient::subscribe(const QString &topicErn, const QString &type, const QS
          },
          [this](const QString &message) {
              emit subscriptionCreateFailed(message);
+         });
+}
+
+void EnsClient::unsubscribe(const QString &subscriptionErn) {
+    QJsonObject body;
+    body["ern"] = subscriptionErn;
+
+    m_base->post("ens", "unsubscribe", body, true,
+         [this, subscriptionErn](const QJsonObject &) {
+             emit subscriptionDeleted(subscriptionErn);
+         },
+         [this, subscriptionErn](const QString &message) {
+             emit subscriptionDeleteFailed(subscriptionErn, message);
+         });
+}
+
+void EnsClient::setSubscriptionStatus(const QString &subscriptionErn, const QString &status) {
+    QJsonObject body;
+    body["ern"] = subscriptionErn;
+    body["status"] = status;
+
+    m_base->post("ens", "set-subscription-status", body, true,
+         [this, subscriptionErn](const QJsonObject &response) {
+             emit subscriptionStatusChanged(subscriptionErn, subscriptionToMap(response));
+         },
+         [this, subscriptionErn](const QString &message) {
+             emit subscriptionStatusFailed(subscriptionErn, message);
+         });
+}
+
+void EnsClient::setSubscriptionFilter(const QString &subscriptionErn, const QVariantMap &filter) {
+    QJsonObject body;
+    body["ern"] = subscriptionErn;
+    body["filter"] = QJsonObject::fromVariantMap(filter);
+
+    m_base->post("ens", "set-subscription-filter", body, true,
+         [this, subscriptionErn](const QJsonObject &response) {
+             emit subscriptionFilterChanged(subscriptionErn, subscriptionToMap(response));
+         },
+         [this, subscriptionErn](const QString &message) {
+             emit subscriptionFilterFailed(subscriptionErn, message);
          });
 }

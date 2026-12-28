@@ -81,8 +81,17 @@ public:
 
     // Subscriptions
     Q_INVOKABLE void fetchSubscriptions(const QString &topicErn);
-    // type is the delivery protocol - only "SQS" is currently supported server-side.
+    // type is the delivery protocol, and says what targetErn is: "SQS" takes an EQS queue ERN, "ESM"
+    // an ESM bucket ERN, and "EMAIL" a plain email address.
     Q_INVOKABLE void subscribe(const QString &topicErn, const QString &type, const QString &targetErn);
+    // Deletes one subscription. The topic and what was already delivered are left alone.
+    Q_INVOKABLE void unsubscribe(const QString &subscriptionErn);
+    // Switches one subscription's delivery on ("ACTIVE") or off ("INACTIVE"). Unlike stopTopic(),
+    // nothing is held: what is published while it is inactive is not delivered to it later.
+    Q_INVOKABLE void setSubscriptionStatus(const QString &subscriptionErn, const QString &status);
+    // Replaces one subscription's filter - message attribute name to the regular expression its
+    // whole value has to match. An empty one removes the filter, and everything is delivered.
+    Q_INVOKABLE void setSubscriptionFilter(const QString &subscriptionErn, const QVariantMap &filter);
 
 signals:
     // Topics
@@ -126,6 +135,13 @@ signals:
     void subscriptionsFailed(const QString &topicErn, const QString &message);
     void subscriptionCreated(const QString &topicErn);
     void subscriptionCreateFailed(const QString &message);
+    void subscriptionDeleted(const QString &subscriptionErn);
+    void subscriptionDeleteFailed(const QString &subscriptionErn, const QString &message);
+    // The subscription as the server recorded it, in the shape subscriptionsLoaded() lists them.
+    void subscriptionStatusChanged(const QString &subscriptionErn, const QVariantMap &subscription);
+    void subscriptionStatusFailed(const QString &subscriptionErn, const QString &message);
+    void subscriptionFilterChanged(const QString &subscriptionErn, const QVariantMap &subscription);
+    void subscriptionFilterFailed(const QString &subscriptionErn, const QString &message);
 
 private:
     EuclidBaseClient *m_base;
