@@ -260,7 +260,7 @@ Dialog {
                     TextField {
                         id: usernameField
                         width: parent.width
-                        placeholderText: "e.g. jvogt or jens@euclid.dev"
+                        placeholderText: "e.g. admin or user@example.com"
                         Material.accent: "#4f8cff"
                         selectByMouse: true
                         KeyNavigation.tab: passwordField
