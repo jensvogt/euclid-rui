@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/jensvogt/euclid-rui/compare/1.5.0...v1.5.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* timezone settings ([2502e72](https://github.com/jensvogt/euclid-rui/commit/2502e72a57c493b715834292b090862efd7e1e7e))
+
 ## [1.5.0](https://github.com/jensvogt/euclid-rui/compare/1.4.15...v1.5.0) (2026-12-28)
 
 
