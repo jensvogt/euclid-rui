@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.3](https://github.com/jensvogt/euclid-rui/compare/1.5.2...v1.5.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* show the signed-in user instead of a hardcoded name ([59595fc](https://github.com/jensvogt/euclid-rui/commit/59595fc374fd7420ce19d83e56f20dd7394005bf))
+* show the signed-in user instead of a hardcoded name ([9a78284](https://github.com/jensvogt/euclid-rui/commit/9a78284cf62e66fdd480045a92c13174010a555b))
+
 ## [1.5.2](https://github.com/jensvogt/euclid-rui/compare/1.5.1...v1.5.2) (2026-12-29)
 
 
