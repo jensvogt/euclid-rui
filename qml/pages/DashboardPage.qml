@@ -63,12 +63,14 @@ Item {
     // same registry but are ETS's and EAP's own, and counting them here would make this figure
     // grow with how much is deployed rather than with how the installation is put together.
     readonly property var coreModules: root.modules.filter(m => m.core)
-    // "Active" here means enabled in the registry - a module switched off is not something anyone
-    // is waiting for, so it counts towards neither figure.
-    readonly property int enabledModules: root.coreModules.filter(m => m.active).length
-    // Enabled and with at least one instance up. The two numbers disagree exactly when something
+    // The modules meant to be running - the server's desired state, not "active": a module switched
+    // off, one somebody stopped, and EMD where the documents are in MongoDB are all meant to be down,
+    // so they count towards neither figure.
+    readonly property var wantedModules: root.coreModules.filter(m => m.desiredState === "RUNNING")
+    readonly property int enabledModules: root.wantedModules.length
+    // Meant to run and with at least one instance up. The two numbers disagree exactly when something
     // euclid-mgr should be running is not running, which is the whole point of showing them.
-    readonly property int runningModules: root.coreModules.filter(m => m.active && m.runningInstances > 0).length
+    readonly property int runningModules: root.wantedModules.filter(m => m.runningInstances > 0).length
     readonly property bool modulesKnown: root.modulesFetched && root.modulesError.length === 0
 
     // "gateway-service-count" is recorded once per request in the gateway's router, labelled by

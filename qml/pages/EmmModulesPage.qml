@@ -138,15 +138,22 @@ Item {
         return !!row && row.runningInstances === 0 && (row.instances || []).some(i => i.state === "OOM_KILLED")
     }
 
+    // Judged against what the module is meant to be doing (desiredState from the server), so a
+    // module that is down on purpose - switched off, stopped, or EMD where the documents are in
+    // MongoDB - reads grey, and red is kept for one that is not in the state it should be in.
     function stateColor(row) {
-        if (!row || !row.active) return "#9aa1ac"
-        return row.runningInstances > 0 ? "#4cd97b" : "#ff6b6b"
+        if (!row) return "#9aa1ac"
+        const running = row.runningInstances > 0
+        if (row.desiredState === "STOPPED") return running ? "#ffb545" : "#9aa1ac"
+        return running ? "#4cd97b" : "#ff6b6b"
     }
 
     function stateText(row) {
         if (!row || !row.active) return "DISABLED"
         if (root.oomKilled(row)) return "OOM_KILLED"
-        return row.runningInstances > 0 ? "RUNNING" : "STOPPED"
+        if (row.runningInstances > 0) return "RUNNING"
+        if (row.desiredStateReason === "database-backend") return "NOT USED"
+        return "STOPPED"
     }
 
     // Every column sorts - in the client, see sortedModules above.
@@ -161,8 +168,9 @@ Item {
         {
             title: "State",
             key: "active",
-            tooltip: "What the module's process pool is doing, as the manager sees it - not what "
-                     + "it was asked to do.",
+            tooltip: "What the module's process pool is doing, as the manager sees it. Red when it "
+                     + "should be running and is not, amber when it runs but should not, grey when it "
+                     + "is down on purpose (NOT USED: EMD while the documents are in MongoDB).",
             formatter: function (v, row) { return root.stateText(row) },
             colorFor: function (v, row) { return root.stateColor(row) }
         },

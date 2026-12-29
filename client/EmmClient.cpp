@@ -160,6 +160,15 @@ void EmmClient::fetchModules() {
                  // its menu greyed out on a field that was never sent.
                  entry["core"] = module.value("core").toBool(true);
                  entry["desiredStopped"] = module.value("desiredStopped").toBool(false);
+                 // What the module is meant to be doing - RUNNING or STOPPED - and why not running:
+                 // "inactive", "stopped" or "database-backend" (EMD where the documents are in
+                 // MongoDB). Its instances are judged against this, not against "active". Worked out
+                 // the server's way for a server that does not send it yet, minus the EMD rule,
+                 // which needs the server's configuration.
+                 const bool meantToRun = entry["active"].toBool() && !entry["desiredStopped"].toBool();
+                 entry["desiredState"] = module.value("desiredState").toString(meantToRun ? QStringLiteral("RUNNING") : QStringLiteral("STOPPED"));
+                 entry["desiredStateReason"] = module.value("desiredStateReason").toString(
+                         entry["active"].toBool() ? (meantToRun ? QString() : QStringLiteral("stopped")) : QStringLiteral("inactive"));
                  entry["autoRestart"] = module.value("autoRestart").toBool();
                  // The limits in force - the server's own rule: one set through set-instances (the
                  // "desired" fields) wins, because minInstances/maxInstances on the record are
