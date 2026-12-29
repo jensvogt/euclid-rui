@@ -149,10 +149,14 @@ Item {
                         Column {
                             width: (content2.width - 20) / 2
                             spacing: Density.space(6)
-                            Text { text: "Display name"; color: "#9aa1ac"; font.pixelSize: 12 }
+                            // The signed-in user, as the side navigation shows it. Read-only:
+                            // EAM keeps no display name to edit, and a field that took a name
+                            // and saved it nowhere only looked like a setting.
+                            Text { text: "Signed in as"; color: "#9aa1ac"; font.pixelSize: 12 }
                             TextField {
                                 width: parent.width
-                                text: "Jens Vogt"
+                                text: euclidClient.userId
+                                readOnly: true
                                 Material.theme: Material.Dark
                                 Material.accent: "#4f8cff"
                             }

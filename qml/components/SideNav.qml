@@ -17,6 +17,18 @@ Rectangle {
     clip: true
 
     property string currentRoute: "dashboard"
+
+    // Who is signed in, for the block at the bottom. EAM has no display name - a user is a user
+    // ID or an e-mail address, and this is whichever of the two was typed at login.
+    readonly property string userName: euclidClient.userId
+    // Up to two letters: the first of each of the first two parts of the name ("jens.vogt" and
+    // "jens@example.com" give "JV" and "JE"), or its first two letters when it has one part.
+    readonly property string userInitials: {
+        const parts = root.userName.split(/[._@\s-]+/).filter(p => p.length > 0)
+        if (parts.length === 0) return "?"
+        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase()
+        return (parts[0][0] + parts[1][0]).toUpperCase()
+    }
     property bool modulesExpanded: currentRoute.indexOf("modules-") === 0
 
     // The module entries, once: the open panel lists them under "Modules", the folded one pops
@@ -313,7 +325,7 @@ Rectangle {
             color: "#2c3648"
             Text {
                 anchors.centerIn: parent
-                text: "JV"
+                text: root.userInitials
                 color: "white"
                 font.pixelSize: 12
                 font.bold: true
@@ -323,8 +335,16 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: !root.collapsed
             spacing: 1
-            Text { text: "Jens Vogt"; color: "white"; font.pixelSize: 13 }
-            Text { text: "Administrator"; color: "#9aa1ac"; font.pixelSize: 11 }
+            // Elided rather than widening the panel: an e-mail address is often longer than the
+            // room the open panel has beside the avatar.
+            Text {
+                width: root.expandedWidth - 36 - 12 - 2 * 18
+                text: root.userName.length > 0 ? root.userName : "Not signed in"
+                color: "white"
+                font.pixelSize: 13
+                elide: Text.ElideRight
+            }
+            Text { text: euclidClient.isAdmin ? "Administrator" : "User"; color: "#9aa1ac"; font.pixelSize: 11 }
         }
     }
 }
