@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.2](https://github.com/jensvogt/euclid-rui/compare/1.5.1...v1.5.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* EMM module state ([bcdcc21](https://github.com/jensvogt/euclid-rui/commit/bcdcc21c64cbd8ce4818ec6c8eb4ca2f3d583a2e))
+
 ## [1.5.1](https://github.com/jensvogt/euclid-rui/compare/1.5.0...v1.5.1) (2026-12-28)
 
 
