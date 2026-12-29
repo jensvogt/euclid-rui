@@ -2,6 +2,7 @@
 
 ![Release](https://img.shields.io/github/v/release/jensvogt/euclid-rui)
 ![Downloads](https://img.shields.io/github/downloads/jensvogt/euclid-rui/total)
+![License](https://img.shields.io/github/license/jensvogt/euclid-rui)
 ![Language](https://img.shields.io/github/languages/top/jensvogt/euclid-rui)
 ![CI](https://img.shields.io/github/actions/workflow/status/jensvogt/euclid-rui/build-release.yml)
 
@@ -103,3 +104,9 @@ Download and run the installer (`euclid-rui-<version>-windows.exe`) from the
 Framework and points at an online repository, so its bundled maintenance tool (`maintenancetool.exe`,
 installed alongside the app) can check for and install new releases without re-downloading the
 installer - just run it and choose "Check for updates".
+
+## License
+
+[MPL-2.0](LICENSE), the same license as [Euclid](https://github.com/jensvogt/euclid). Changes to
+euclid-rui's own source files stay open; using or building on it puts no obligation on the rest of
+your code.
