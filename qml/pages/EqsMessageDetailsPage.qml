@@ -191,11 +191,12 @@ Item {
                 }
             }
 
-            Flow {
+            StatGrid {
+                id: stats
                 width: parent.width
-                spacing: 18
 
                 StatCard {
+                    width: stats.cellWidth
                     title: "Status"
                     value: root.status.length > 0 ? root.status : "—"
                     trend: root.status === "AVAILABLE" ? "in queue" : "processing"
@@ -203,14 +204,15 @@ Item {
                     accent: root.statusColor(root.status)
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Priority"
                     value: root.priority.length > 0 ? root.priority : "—"
                     trend: "delivery"
                     trendUp: true
                     accent: root.priorityColor(root.priority)
                 }
-                StatCard { title: "Size"; value: SizeFormat.format(root.detail("size", 0)); trend: "on disk"; trendUp: true; accent: "#c56bff" }
-                StatCard { title: "Content Type"; value: root.detail("contentType", "—"); trend: "format"; trendUp: true; accent: "#4f8cff"; width:440 }
+                StatCard { width: stats.cellWidth; title: "Size"; value: SizeFormat.format(root.detail("size", 0)); trend: "on disk"; trendUp: true; accent: "#c56bff" }
+                StatCard { width: stats.cellWidth; title: "Content Type"; value: root.detail("contentType", "—"); trend: "format"; trendUp: true; accent: "#4f8cff" }
             }
 
             Rectangle {

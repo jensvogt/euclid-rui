@@ -107,7 +107,11 @@ Item {
 
     onVisibleChanged: if (visible) refresh()
     onLoggedInChanged: if (loggedIn && visible) refresh()
-    onGroupErnChanged: if (visible) refresh()
+    onGroupErnChanged: {
+        // Asked about the group that was open, not the next one.
+        removeMemberDialog.close()
+        if (visible) refresh()
+    }
 
     Connections {
         target: eamClient
@@ -124,11 +128,15 @@ Item {
         // group, so the same add/remove calls serve both directions of the relationship.
         function onGroupMembershipChanged(groupErn, userErn, member) {
             if (groupErn !== root.groupErn) return
+            if (removeMemberDialog.userErn === userErn) removeMemberDialog.close()
             root.refresh()
         }
+        // Not re-read here: nothing changed, and a refresh clears the message. Only taken while on
+        // screen, because the user details page makes the same calls.
         function onGroupMembershipFailed(message) {
+            if (!root.visible) return
             root.usersError = message
-            root.refresh()
+            removeMemberDialog.removing = false
         }
 
         // deleteUserGroup() reports success by asking the groups table to reload - there is no
@@ -182,27 +190,27 @@ Item {
                 }
             }
 
-            Flow {
+            StatGrid {
+                id: stats
                 width: parent.width
-                spacing: 18
 
-                StatCard { title: "Account ID"; value: root.detail("accountId", "—"); trend: "owning account"; trendUp: true; accent: "#4f8cff" }
-                StatCard { title: "Region"; value: root.detail("region", "—"); trend: "created in"; trendUp: true; accent: "#c56bff" }
+                StatCard { width: stats.cellWidth; title: "Account ID"; value: root.detail("accountId", "—"); trend: "owning account"; trendUp: true; accent: "#4f8cff" }
+                StatCard { width: stats.cellWidth; title: "Region"; value: root.detail("region", "—"); trend: "created in"; trendUp: true; accent: "#c56bff" }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Members"
                     value: String(root.memberCount())
                     trend: "of " + root.users.length + " users"
                     trendUp: root.memberCount() > 0
                     accent: "#4cd97b"
-                    width: 440
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Created"
                     value: DateFormat.format(root.detail("created", ""))
                     trend: "modified " + DateFormat.format(root.detail("modified", ""))
                     trendUp: true
                     accent: "#ffb545"
-                    width: 440
                 }
             }
 
@@ -354,11 +362,8 @@ Item {
 
                         contextMenuActions: [
                             {
-                                text: "Remove from Group",
-                                action: function (row) {
-                                    root.usersError = ""
-                                    eamClient.removeUserFromGroup(root.groupErn, row.ern)
-                                }
+                                text: "Remove from Group…",
+                                action: function (row) { removeMemberDialog.openFor(row) }
                             }
                         ]
                     }
@@ -400,6 +405,7 @@ Item {
         }
 
         onOpened: {
+            root.usersError = ""
             addMemberDialog.filter = ""
             candidateFilterField.text = ""
             candidateFilterField.forceActiveFocus()
@@ -518,6 +524,88 @@ Item {
                 Material.theme: Material.Dark
                 Material.accent: "#4f8cff"
                 onClicked: addMemberDialog.close()
+            }
+        }
+    }
+
+    Dialog {
+        id: removeMemberDialog
+        modal: true
+        anchors.centerIn: parent
+        width: 420
+        padding: 28
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
+        standardButtons: Dialog.NoButton
+
+        property string userErn: ""
+        property string userId: ""
+        property bool removing: false
+
+        function openFor(user) {
+            root.usersError = ""
+            removeMemberDialog.userErn = user.ern
+            removeMemberDialog.userId = user.userId
+            removeMemberDialog.removing = false
+            removeMemberDialog.open()
+        }
+
+        background: Rectangle {
+            radius: 16
+            color: "#1b1e25"
+            border.color: "#2c313c"
+            border.width: 1
+        }
+
+        contentItem: Column {
+            width: removeMemberDialog.availableWidth
+            spacing: Density.space(16)
+
+            Text { text: "Remove from Group"; color: "white"; font.pixelSize: 18; font.bold: true }
+            Text {
+                width: parent.width
+                text: "Removes \"" + removeMemberDialog.userId + "\" from \"" + root.groupName + "\". They lose "
+                      + "whatever they were allowed only through this group."
+                color: "#9aa1ac"
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+            Text {
+                visible: root.usersError.length > 0
+                width: parent.width
+                text: root.usersError
+                color: "#ff6b6b"
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+
+            Item {
+                width: parent.width
+                height: 40
+
+                Button {
+                    text: "Cancel"
+                    flat: true
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    onClicked: removeMemberDialog.close()
+                }
+
+                Button {
+                    text: "Remove"
+                    highlighted: true
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    Material.accent: "#ff6b6b"
+                    enabled: !removeMemberDialog.removing
+                    onClicked: {
+                        root.usersError = ""
+                        removeMemberDialog.removing = true
+                        eamClient.removeUserFromGroup(root.groupErn, removeMemberDialog.userErn)
+                    }
+                }
             }
         }
     }

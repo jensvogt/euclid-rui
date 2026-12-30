@@ -153,6 +153,7 @@ qt_add_qml_module(euclid-rui
         qml/components/NavButton.qml
         qml/components/SubNavButton.qml
         qml/components/StatCard.qml
+        qml/components/StatGrid.qml
         qml/components/DetailField.qml
         qml/components/EditableText.qml
         qml/components/ImageViewer.qml

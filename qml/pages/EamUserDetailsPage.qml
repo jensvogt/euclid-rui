@@ -21,6 +21,54 @@ Item {
     // Every group in the deployment, each flagged with whether this user is in it.
     property var groups: []
     property string groupsError: ""
+    property bool groupsLoading: false
+    property string groupsUpdated: "—"
+
+    // The two halves of root.groups: the table shows the groups this user is in, the add dialog
+    // offers the rest.
+    readonly property var memberGroups: root.groups.filter(g => g.member)
+    readonly property var otherGroups: root.groups.filter(g => !g.member)
+
+    // Filter, page and sort for the table, all client-side: fetchGroupMemberships() answers with
+    // every group at once. The same arrangement as the member table on EamUserGroupDetailsPage.
+    property string groupFilter: ""
+    property string groupMatchType: "contains"
+    property int groupPageIndex: 0
+    property int groupPageSize: 10
+    property string groupSortColumn: "name"
+    property bool groupSortAscending: true
+
+    readonly property var filteredGroups: {
+        const key = root.groupSortColumn
+        const direction = root.groupSortAscending ? 1 : -1
+        return root.memberGroups
+            .filter(g => TextMatch.matchesAny([g.name, g.description, g.ern], root.groupFilter, root.groupMatchType, true))
+            .sort((a, b) => String(a[key]).localeCompare(String(b[key])) * direction)
+    }
+    // Clamped, so removing the last group of the last page does not leave an empty page showing.
+    readonly property int clampedGroupPage: Math.min(root.groupPageIndex,
+        Math.max(0, Math.ceil(root.filteredGroups.length / root.groupPageSize) - 1))
+    readonly property var groupPage: root.filteredGroups.slice(
+        root.clampedGroupPage * root.groupPageSize,
+        (root.clampedGroupPage + 1) * root.groupPageSize)
+
+    readonly property var groupColumns: [
+        {
+            title: "Group",
+            key: "name",
+            width: 260,
+            tooltip: "The group's name. What is granted to the group applies to this user too."
+        },
+        {
+            title: "Description",
+            key: "description",
+            fill: true,
+            tooltip: "What the group is for, or a dash if it was created without a description.",
+            formatter: function (value) { return String(value).length > 0 ? value : "—" }
+        },
+        // Searchable but not shown, like the user ERN in the group's own member table.
+        { title: "Group ERN", key: "ern", hidden: true }
+    ]
 
     // Errors from the page's own actions (deleting the user), not from the grants tile - that one
     // reads and reports its own.
@@ -47,13 +95,14 @@ Item {
     }
 
     function memberGroupCount() {
-        return root.groups.filter(g => g.member).length
+        return root.memberGroups.length
     }
 
     function refresh() {
         if (!root.loggedIn || root.userId.length === 0)
             return
         root.groupsError = ""
+        root.groupsLoading = true
         eamClient.fetchGroupMemberships(root.userId)
     }
 
@@ -62,7 +111,15 @@ Item {
     // Opening a user goes through hidden-to-visible, so this is about the id changing underneath a
     // page already on screen - which is what a rename does. A group's membership is a list of user
     // IDs, so the memberships have to be read again under the new one.
-    onUserIdChanged: if (visible) refresh()
+    onUserIdChanged: {
+        // The rows carry a remove button, and must not be there to press for the next user while
+        // that user's own are still loading.
+        root.groups = []
+        root.groupPageIndex = 0
+        addGroupDialog.close()
+        removeGroupDialog.close()
+        if (visible) refresh()
+    }
 
     Connections {
         target: eamClient
@@ -70,20 +127,27 @@ Item {
         function onGroupMembershipsLoaded(userId, list) {
             if (userId !== root.userId) return
             root.groups = list
+            root.groupsLoading = false
             root.groupsError = ""
+            root.groupsUpdated = DateFormat.now()
         }
         function onGroupMembershipsFailed(message) {
+            root.groupsLoading = false
             root.groupsError = message
         }
         function onGroupMembershipChanged(groupErn, userErn, member) {
             if (userErn !== root.userErn) return
+            if (removeGroupDialog.groupErn === groupErn) removeGroupDialog.close()
             // Re-read rather than patch: membership is stored on the group, so the group list is
             // the authority on it and one extra call keeps this honest.
             root.refresh()
         }
+        // Not re-read here: nothing changed, and a refresh clears the message. Only taken while on
+        // screen, because the group details page makes the same calls.
         function onGroupMembershipFailed(message) {
+            if (!root.visible) return
             root.groupsError = message
-            root.refresh()
+            removeGroupDialog.removing = false
         }
 
         // deleteUser() reports success by asking the users table to reload - there is no
@@ -175,21 +239,22 @@ Item {
                 }
             }
 
-            Flow {
+            StatGrid {
+                id: stats
                 width: parent.width
-                spacing: 18
 
-                StatCard { title: "Account ID"; value: root.detail("accountId", "—"); trend: "home account"; trendUp: true; accent: "#4f8cff" }
-                StatCard { title: "Region"; value: root.detail("region", "—"); trend: "registered in"; trendUp: true; accent: "#c56bff" }
+                StatCard { width: stats.cellWidth; title: "Account ID"; value: root.detail("accountId", "—"); trend: "home account"; trendUp: true; accent: "#4f8cff" }
+                StatCard { width: stats.cellWidth; title: "Region"; value: root.detail("region", "—"); trend: "registered in"; trendUp: true; accent: "#c56bff" }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Group Memberships"
                     value: String(root.memberGroupCount())
                     trend: "of " + root.groups.length + " groups"
                     trendUp: root.memberGroupCount() > 0
                     accent: "#4cd97b"
-                    width: 440
                 }
                 StatCard {
+                    width: stats.cellWidth
                     // Counted off the tile below, which is the thing that actually read them - a
                     // user carries no grants of their own any more, they are records that name a
                     // principal.
@@ -198,7 +263,6 @@ Item {
                     trend: grantsTile.grants.length > 0 ? "see Roles below" : "nothing is permitted"
                     trendUp: grantsTile.grants.length > 0
                     accent: "#ffb545"
-                    width: 440
                 }
             }
 
@@ -264,67 +328,66 @@ Item {
                     anchors.margins: 20
                     spacing: Density.space(14)
 
-                    Text { text: "Group Membership"; color: "white"; font.pixelSize: 15; font.bold: true }
-
-                    Text {
-                        visible: root.groupsError.length > 0
+                    Item {
                         width: parent.width
-                        text: root.groupsError
-                        color: "#ff6b6b"
-                        font.pixelSize: 12
-                        wrapMode: Text.WordWrap
+                        height: groupsHeading.implicitHeight
+
+                        Text {
+                            id: groupsHeading
+                            text: "Group Membership"
+                            color: "white"
+                            font.pixelSize: 15
+                            font.bold: true
+                        }
+
+                        Button {
+                            text: "+ Add"
+                            highlighted: true
+                            anchors.right: parent.right
+                            anchors.verticalCenter: groupsHeading.verticalCenter
+                            Material.theme: Material.Dark
+                            Material.accent: "#4f8cff"
+                            // Off when there is no group left to add them to.
+                            enabled: root.otherGroups.length > 0
+                            onClicked: addGroupDialog.open()
+                        }
                     }
 
-                    Text {
-                        visible: root.groups.length === 0 && root.groupsError.length === 0
-                        text: "No user groups exist yet."
-                        color: "#6b7280"
-                        font.pixelSize: 12
-                    }
-
-                    Repeater {
-                        model: root.groups
-                        delegate: Row {
-                            id: groupDelegate
-                            required property var modelData
-
-                            width: root.width - 96
-                            height: Density.row(34)
-                            spacing: 12
-
-                            Column {
-                                id: groupLabels
-                                width: groupDelegate.width - 58
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: 1
-
-                                Text {
-                                    text: groupDelegate.modelData.name
-                                    color: "#e5e7eb"
-                                    font.pixelSize: 13
-                                    elide: Text.ElideRight
-                                    width: groupLabels.width
-                                }
-                                Text {
-                                    text: groupDelegate.modelData.description.length > 0
-                                          ? groupDelegate.modelData.description
-                                          : groupDelegate.modelData.ern
-                                    color: "#6b7280"
-                                    font.pixelSize: 11
-                                    elide: Text.ElideRight
-                                    width: groupLabels.width
-                                }
-                            }
-
-                            ToggleSwitch {
-                                anchors.verticalCenter: parent.verticalCenter
-                                checked: groupDelegate.modelData.member
-                                onToggled: (checked) => {
-                                    root.groupsError = ""
-                                    if (checked) eamClient.addUserToGroup(groupDelegate.modelData.ern, root.userErn)
-                                    else eamClient.removeUserFromGroup(groupDelegate.modelData.ern, root.userErn)
-                                }
-                            }
+                    DataTable {
+                        width: parent.width
+                        columns: root.groupColumns
+                        rows: root.groupPage
+                        totalCount: root.filteredGroups.length
+                        pageSize: root.groupPageSize
+                        pageIndex: root.clampedGroupPage
+                        loading: root.groupsLoading
+                        error: root.groupsError
+                        lastUpdatedText: root.groupsUpdated
+                        searchPlaceholder: "Filter by group, description or ERN..."
+                        matchType: root.groupMatchType
+                        emptyText: root.groupFilter.length > 0
+                                   ? "No group matches that."
+                                   : (root.groups.length === 0 ? "No user groups exist yet."
+                                                               : "This user is not in any group.")
+                        sortKey: root.groupSortColumn
+                        sortAscending: root.groupSortAscending
+                        rowDeletable: true
+                        rowDeleteTooltip: "Remove the user from this group"
+                        onRowDeleteRequested: (group) => removeGroupDialog.openFor(group)
+                        onSearchChanged: (text, matchType) => {
+                            root.groupFilter = text
+                            root.groupMatchType = matchType
+                            root.groupPageIndex = 0
+                        }
+                        onRefreshRequested: root.refresh()
+                        onPageChanged: (index) => { root.groupPageIndex = index }
+                        onPageSizeRequested: (size) => {
+                            root.groupPageSize = size
+                            root.groupPageIndex = 0
+                        }
+                        onSortRequested: (key, ascending) => {
+                            root.groupSortColumn = key
+                            root.groupSortAscending = ascending
                         }
                     }
                 }
@@ -355,6 +418,231 @@ Item {
     ChangeEmailDialog {
         id: changeEmailDialog
         onEmailUpdated: (userId, user) => root.updated(user)
+    }
+
+    // Stays open after each add, like the group page's Add Member: the group leaves the list as
+    // soon as the membership comes back, so several can be added in one go.
+    Dialog {
+        id: addGroupDialog
+        modal: true
+        anchors.centerIn: parent
+        width: 460
+        padding: 28
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
+        standardButtons: Dialog.NoButton
+
+        readonly property var candidates: root.otherGroups.filter(g =>
+            TextMatch.matchesAny([g.name, g.description, g.ern], groupCandidateFilter.text, "contains", true))
+
+        background: Rectangle {
+            radius: 16
+            color: "#1b1e25"
+            border.color: "#2c313c"
+            border.width: 1
+        }
+
+        onOpened: {
+            root.groupsError = ""
+            groupCandidateFilter.text = ""
+            groupCandidateFilter.forceActiveFocus()
+        }
+
+        contentItem: Column {
+            width: addGroupDialog.availableWidth
+            spacing: Density.space(16)
+
+            Column {
+                width: parent.width
+                spacing: Density.space(4)
+                Text { text: "Add to Group"; color: "white"; font.pixelSize: 18; font.bold: true }
+                Text {
+                    width: parent.width
+                    text: "The groups \"" + root.userId + "\" is not in yet. Click a group to add them to it."
+                    color: "#9aa1ac"
+                    font.pixelSize: 12
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            TextField {
+                id: groupCandidateFilter
+                width: parent.width
+                placeholderText: "Filter by group, description or ERN..."
+                Material.theme: Material.Dark
+                Material.accent: "#4f8cff"
+                selectByMouse: true
+            }
+
+            // The table's own error line is behind this dialog while it is open.
+            Text {
+                visible: root.groupsError.length > 0
+                width: parent.width
+                text: root.groupsError
+                color: "#ff6b6b"
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+
+            Text {
+                visible: addGroupDialog.candidates.length === 0
+                width: parent.width
+                text: root.otherGroups.length === 0 ? "This user is already in every group."
+                                                    : "No group matches that."
+                color: "#6b7280"
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+
+            ListView {
+                id: groupCandidateList
+                width: parent.width
+                height: Math.min(contentHeight, 264)
+                visible: addGroupDialog.candidates.length > 0
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: addGroupDialog.candidates
+                ScrollBar.vertical: ScrollBar {}
+
+                delegate: Rectangle {
+                    id: groupCandidateRow
+                    required property var modelData
+
+                    objectName: "groupCandidate:" + modelData.name
+                    width: groupCandidateList.width - 12
+                    height: Density.row(44)
+                    radius: 8
+                    color: groupCandidateArea.containsMouse ? "#2c3648" : "transparent"
+
+                    Column {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
+                        anchors.right: parent.right
+                        anchors.rightMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
+
+                        Text {
+                            width: parent.width
+                            text: groupCandidateRow.modelData.name
+                            color: "#e5e7eb"
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            text: groupCandidateRow.modelData.description.length > 0
+                                  ? groupCandidateRow.modelData.description : groupCandidateRow.modelData.ern
+                            color: "#6b7280"
+                            font.pixelSize: 11
+                            elide: Text.ElideMiddle
+                        }
+                    }
+
+                    MouseArea {
+                        id: groupCandidateArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.groupsError = ""
+                            eamClient.addUserToGroup(groupCandidateRow.modelData.ern, root.userErn)
+                        }
+                    }
+                }
+            }
+
+            Button {
+                text: "Done"
+                anchors.right: parent.right
+                highlighted: true
+                Material.theme: Material.Dark
+                Material.accent: "#4f8cff"
+                onClicked: addGroupDialog.close()
+            }
+        }
+    }
+
+    Dialog {
+        id: removeGroupDialog
+        modal: true
+        anchors.centerIn: parent
+        width: 420
+        padding: 28
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
+        standardButtons: Dialog.NoButton
+
+        property string groupErn: ""
+        property string groupName: ""
+        property bool removing: false
+
+        function openFor(group) {
+            root.groupsError = ""
+            removeGroupDialog.groupErn = group.ern
+            removeGroupDialog.groupName = group.name
+            removeGroupDialog.removing = false
+            removeGroupDialog.open()
+        }
+
+        background: Rectangle {
+            radius: 16
+            color: "#1b1e25"
+            border.color: "#2c313c"
+            border.width: 1
+        }
+
+        contentItem: Column {
+            width: removeGroupDialog.availableWidth
+            spacing: Density.space(16)
+
+            Text { text: "Remove from Group"; color: "white"; font.pixelSize: 18; font.bold: true }
+            Text {
+                width: parent.width
+                text: "Removes \"" + root.userId + "\" from \"" + removeGroupDialog.groupName + "\". They lose "
+                      + "whatever they were allowed only through this group."
+                color: "#9aa1ac"
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+            Text {
+                visible: root.groupsError.length > 0
+                width: parent.width
+                text: root.groupsError
+                color: "#ff6b6b"
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+
+            Item {
+                width: parent.width
+                height: 40
+
+                Button {
+                    text: "Cancel"
+                    flat: true
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    onClicked: removeGroupDialog.close()
+                }
+
+                Button {
+                    text: "Remove"
+                    highlighted: true
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    Material.accent: "#ff6b6b"
+                    enabled: !removeGroupDialog.removing
+                    onClicked: {
+                        root.groupsError = ""
+                        removeGroupDialog.removing = true
+                        eamClient.removeUserFromGroup(removeGroupDialog.groupErn, root.userErn)
+                    }
+                }
+            }
+        }
     }
 
     Dialog {

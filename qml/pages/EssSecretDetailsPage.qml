@@ -261,11 +261,12 @@ Item {
                 }
             }
 
-            Flow {
+            StatGrid {
+                id: stats
                 width: parent.width
-                spacing: 18
 
                 StatCard {
+                    width: stats.cellWidth
                     title: "Version"
                     value: String(root.version)
                     trend: root.version > 1 ? "rotations included" : "never rotated"
@@ -273,22 +274,23 @@ Item {
                     accent: "#4f8cff"
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Last Rotated"
                     value: root.rotated.length > 0 ? DateFormat.format(root.rotated) : "—"
                     trend: "value last changed"
                     trendUp: true
                     accent: "#c56bff"
-                    width: 320
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Encryption Key"
                     value: root.keyName(root.encryptionKeyErn)
                     trend: "EKM key the value is sealed with"
                     trendUp: true
                     accent: "#4cd97b"
-                    width: 440
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Tags"
                     value: String(root.tagList().length)
                     trend: "set on this secret"

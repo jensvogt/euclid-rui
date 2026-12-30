@@ -18,6 +18,8 @@ Rectangle {
     implicitWidth: 220
     implicitHeight: 120
 
+    FontMetrics { id: valueMetrics; font.pixelSize: 28; font.bold: true }
+
     Rectangle {
         width: 4
         height: parent.height * 0.6
@@ -52,6 +54,12 @@ Rectangle {
             font.pixelSize: 28
             font.bold: true
             width: parent.width
+            // A date or a content type is shrunk to fit before it is cut off, in a line that keeps
+            // its height so the cards beside it stay level.
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 15
+            height: valueMetrics.height
+            verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
         Row {
