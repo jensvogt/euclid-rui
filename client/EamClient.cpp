@@ -346,6 +346,11 @@ void EamClient::createUser(const QString &userId, const QString &password, const
     body["region"] = region;
     body["isAdmin"] = isAdmin;
 
+    // An installation that verifies email addresses answers once its mail server has taken the code
+    // for the new user, which can be slow about it. Giving up earlier would report a user as failed
+    // who is there.
+    constexpr int kRegisterTimeoutMs = 120000;
+
     m_base->post("eam", "register", body, true,
          [this, userId](const QJsonObject &response) {
              emit userCreated(userId);
@@ -353,7 +358,7 @@ void EamClient::createUser(const QString &userId, const QString &password, const
          },
          [this](const QString &message) {
              emit userCreateFailed(message);
-         });
+         }, kRegisterTimeoutMs);
 }
 
 void EamClient::deleteUser(const QString &userId) {

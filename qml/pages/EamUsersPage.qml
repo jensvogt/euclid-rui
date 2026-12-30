@@ -227,6 +227,15 @@ Item {
                     selectByMouse: true
                     Keys.onReturnPressed: accountIdField.forceActiveFocus()
                 }
+                // "If", because nothing says beforehand whether this installation does.
+                Text {
+                    width: parent.width
+                    text: "If this installation verifies email addresses, the user is emailed a code and asked for "
+                          + "it the first time they sign in."
+                    color: "#6b7280"
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                }
             }
 
             Row {

@@ -304,6 +304,14 @@ QNetworkReply *EuclidBaseClient::post(const QString &target, const QString &acti
                              const std::function<void(const QJsonObject &)> &onSuccess,
                              const std::function<void(const QString &)> &onError,
                              const int timeoutMs, const QVariantMap &extraHeaders) {
+    return postWithStatus(target, action, body, authorized, onSuccess,
+                          [onError](const QString &message, int) { onError(message); }, timeoutMs, extraHeaders);
+}
+
+QNetworkReply *EuclidBaseClient::postWithStatus(const QString &target, const QString &action, const QJsonObject &body, const bool authorized,
+                             const std::function<void(const QJsonObject &)> &onSuccess,
+                             const std::function<void(const QString &, int)> &onError,
+                             const int timeoutMs, const QVariantMap &extraHeaders) {
     QNetworkRequest request{QUrl(m_baseUrl)};
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
     request.setRawHeader("x-euclid-target", target.toUtf8());
@@ -346,7 +354,8 @@ QNetworkReply *EuclidBaseClient::post(const QString &target, const QString &acti
             // it. Without the "error" fallback every server-side reason - "Invalid credentials",
             // "Namespace does not exist" - was replaced by Qt's generic transport string.
             const QString reason = obj.value("message").toString(obj.value("error").toString());
-            onError(reason.isEmpty() ? reply->errorString() : reason);
+            onError(reason.isEmpty() ? reply->errorString() : reason,
+                    reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt());
             return;
         }
         onSuccess(obj);
@@ -430,7 +439,7 @@ QNetworkReply *EuclidBaseClient::postForBytes(const QString &target, const QStri
     return reply;
 }
 
-void EuclidBaseClient::login(const QString &userId, const QString &password) {
+void EuclidBaseClient::login(const QString &userId, const QString &password, const QString &verificationCode) {
     setBusy(true);
 
     QJsonObject body;
@@ -439,8 +448,14 @@ void EuclidBaseClient::login(const QString &userId, const QString &password) {
     else
         body["userId"] = userId;
     body["password"] = password;
+    if (!verificationCode.isEmpty())
+        body["verificationCode"] = verificationCode;
 
-    post("eam", "login", body, false,
+    // A first login can have a code emailed, and is answered once the mail server has taken it.
+    // Giving up earlier would report a failure while the code is on its way.
+    constexpr int kLoginTimeoutMs = 45000;
+
+    postWithStatus("eam", "login", body, false,
          [this, userId](const QJsonObject &response) {
              m_userId = userId;
              const QJsonObject metadata = response.value("metadata").toObject();
@@ -481,10 +496,13 @@ void EuclidBaseClient::login(const QString &userId, const QString &password) {
              // login decides - see LoginDialog - and calls fetchNamespaces() once it is.
              fetchAccounts();
          },
-         [this](const QString &message) {
+         [this](const QString &message, const int httpStatus) {
              setBusy(false);
-             emit loginFailed(message);
-         });
+             if (httpStatus == 428 || httpStatus == 422 || httpStatus == 410)
+                 emit loginCodeRequired(message, httpStatus);
+             else
+                 emit loginFailed(message);
+         }, kLoginTimeoutMs);
 }
 
 void EuclidBaseClient::fetchAccounts() {

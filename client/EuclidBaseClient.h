@@ -87,7 +87,10 @@ public:
     [[nodiscard]]
     QString region() const { return m_region; }
 
-    Q_INVOKABLE void login(const QString &userId, const QString &password);
+    // verificationCode is the code emailed to a user whose address has not been verified yet, and is
+    // left out of the request when empty. Only a first login needs one; the server says so by
+    // answering loginCodeRequired rather than loginFailed.
+    Q_INVOKABLE void login(const QString &userId, const QString &password, const QString &verificationCode = QString());
 
     // Ends the session this process is holding: the token, the renewal it had scheduled, the
     // namespace, and the access key it was signing with. Everything that reads "somebody is signed
@@ -135,6 +138,13 @@ public:
                         const std::function<void(const QString &)> &onError,
                         int timeoutMs = 0, const QVariantMap &extraHeaders = QVariantMap());
 
+    // Like post(), for the few callers that do something different depending on why they were
+    // refused: the error comes with the HTTP status, or 0 when there was no answer at all.
+    QNetworkReply *postWithStatus(const QString &target, const QString &action, const QJsonObject &body, bool authorized,
+                                  const std::function<void(const QJsonObject &)> &onSuccess,
+                                  const std::function<void(const QString &, int)> &onError,
+                                  int timeoutMs = 0, const QVariantMap &extraHeaders = QVariantMap());
+
     // Like post(), but sends a raw binary body (e.g. file contents) with extra raw headers, instead
     // of a JSON body. Always authorized - every raw-upload action needs a session. Used for actions
     // like ESM's "put-object" that read the request body as bytes rather than JSON.
@@ -171,6 +181,10 @@ signals:
     // signal rather than loginFailed, which belongs to somebody typing a password.
     void sessionRefreshFailed(const QString &message);
     void loginFailed(const QString &message);
+    // The password was right, but the user's email address has not been verified, so there is no
+    // session yet. The status says what to do about it: 428 no code was given and one has been
+    // emailed, 422 the code was wrong, 410 the code can no longer be used.
+    void loginCodeRequired(const QString &message, int httpStatus);
     // The access key the gateway handed back on login, which is the one this session signs with
     // from here on. Emitted so whoever owns the stored credentials can keep them in step: the key
     // belongs to the installation just signed into, and the stored one may belong to another.
