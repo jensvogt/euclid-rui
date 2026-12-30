@@ -52,6 +52,9 @@ Dialog {
     }
     property bool autoLoginActive: false
     property bool suppressOpenReset: false
+    // Set once the server has said that this user's email address is not verified yet, which is
+    // what shows the code field. Most logins never need one, so it is not there until asked for.
+    property bool codeRequired: false
     // Whether there is a session behind this dialog; see onRejected.
     property bool signedIn: false
 
@@ -75,6 +78,27 @@ Dialog {
         appSettings.setUseTls(tlsSwitch.checked)
     }
 
+    // A code belongs to one user on one installation, so it goes when either is changed.
+    function forgetCode() {
+        root.codeRequired = false
+        codeField.text = ""
+    }
+
+    // Shows the code field, with why the server wants it (again).
+    function askForCode(status) {
+        root.codeRequired = true
+        if (status === 422) {
+            errorText.text = "That is not the code that was sent. Check it and try again."
+            codeField.selectAll()
+        } else {
+            errorText.text = status === 410
+                ? "That code is no longer valid: it expired or was tried too often. Send a new one."
+                : ""
+            codeField.text = ""
+        }
+        codeField.forceActiveFocus()
+    }
+
     // Signs in without showing the dialog (e.g. credentials supplied via
     // --user/--password command-line options). Reuses the normal login/
     // namespace-selection flow below; if it fails, the dialog reveals itself
@@ -85,6 +109,7 @@ Dialog {
         root.autoNamespace = namespaceHint
         root.autoAccount = accountHint !== undefined ? accountHint : ""
         root.autoLoginActive = true
+        root.forgetCode()
         errorText.text = ""
         euclidClient.login(user, password)
     }
@@ -121,6 +146,7 @@ Dialog {
             root.suppressOpenReset = false
         } else {
             step = 0
+            root.forgetCode()
             usernameField.text = ""
             passwordField.text = ""
             errorText.text = ""
@@ -136,10 +162,16 @@ Dialog {
         hostField.text = appSettings.host
         portField.text = appSettings.port
         tlsSwitch.checked = appSettings.useTls
-        usernameField.forceActiveFocus()
+        if (root.codeRequired)
+            codeField.forceActiveFocus()
+        else
+            usernameField.forceActiveFocus()
     }
 
-    onClosed: passwordField.text = ""
+    onClosed: {
+        passwordField.text = ""
+        codeField.text = ""
+    }
 
     contentItem: Column {
         width: root.availableWidth
@@ -210,6 +242,7 @@ Dialog {
                             Material.accent: "#4f8cff"
                             selectByMouse: true
                             KeyNavigation.tab: portField
+                            onTextEdited: root.forgetCode()
                         }
                         TextField {
                             id: portField
@@ -220,6 +253,7 @@ Dialog {
                             Material.accent: "#4f8cff"
                             selectByMouse: true
                             KeyNavigation.tab: usernameField
+                            onTextEdited: root.forgetCode()
                         }
                     }
 
@@ -264,6 +298,7 @@ Dialog {
                         Material.accent: "#4f8cff"
                         selectByMouse: true
                         KeyNavigation.tab: passwordField
+                        onTextEdited: root.forgetCode()
                     }
                 }
                 Column {
@@ -278,6 +313,44 @@ Dialog {
                         Material.accent: "#4f8cff"
                         selectByMouse: true
                         Keys.onReturnPressed: signInButton.clicked()
+                    }
+                }
+                Column {
+                    width: parent.width
+                    spacing: Density.space(6)
+                    visible: root.codeRequired
+
+                    Text { text: "Verification code"; color: "#9aa1ac"; font.pixelSize: 12 }
+                    TextField {
+                        id: codeField
+                        objectName: "verificationCode"
+                        width: parent.width
+                        placeholderText: "8 digits"
+                        inputMethodHints: Qt.ImhDigitsOnly
+                        Material.accent: "#4f8cff"
+                        selectByMouse: true
+                        Keys.onReturnPressed: if (signInButton.enabled) signInButton.clicked()
+                    }
+                    Text {
+                        width: parent.width
+                        text: "Your email address has not been verified yet. Enter the code from the latest "
+                              + "email sent to it; it is needed only for this first sign-in."
+                        color: "#6b7280"
+                        font.pixelSize: 11
+                        wrapMode: Text.WordWrap
+                    }
+                    // Signing in without a code is what has one sent: the password has to be right
+                    // before anything is emailed, and nobody is signed in yet to ask any other way.
+                    Button {
+                        text: "Send a new code"
+                        flat: true
+                        Material.theme: Material.Dark
+                        enabled: !euclidClient.busy && passwordField.text.length > 0
+                        onClicked: {
+                            errorText.text = ""
+                            root.applyGateway()
+                            euclidClient.login(usernameField.text, passwordField.text)
+                        }
                     }
                 }
                 Text {
@@ -452,13 +525,15 @@ Dialog {
                 enabled: !euclidClient.busy && (root.step === 0
                     ? usernameField.text.length > 0 && passwordField.text.length > 0
                       && hostField.text.trim().length > 0 && portField.acceptableInput
+                      && (!root.codeRequired || codeField.text.trim().length > 0)
                     : namespaceCombo.count > 0)
 
                 onClicked: {
                     if (root.step === 0) {
                         errorText.text = ""
                         root.applyGateway()
-                        euclidClient.login(usernameField.text, passwordField.text)
+                        euclidClient.login(usernameField.text, passwordField.text,
+                                           root.codeRequired ? codeField.text.trim() : "")
                     } else {
                         root.selectedNamespace = namespaceCombo.currentText
                         root.loggedIn(usernameField.text, root.selectedNamespace)
@@ -493,6 +568,19 @@ Dialog {
             } else {
                 errorText.text = message
             }
+        }
+        // A login from the command line cannot answer this, so the dialog opens for the code. The
+        // code field is set up before it does, so that onOpened knows where to put the focus.
+        function onLoginCodeRequired(message, httpStatus) {
+            root.askForCode(httpStatus)
+            if (root.autoLoginActive) {
+                root.autoLoginActive = false
+                root.revealWithError(0, errorText.text, false)
+            }
+        }
+        // The address is verified now, so going back and signing in again takes no code.
+        function onLoginSucceeded() {
+            root.forgetCode()
         }
         // Login ends by asking which accounts this user may work in. The default one is settled at
         // once and its namespaces fetched, so the step opens with both pickers filled; choosing

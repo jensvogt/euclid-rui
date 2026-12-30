@@ -248,11 +248,12 @@ Item {
                 wrapMode: Text.WordWrap
             }
 
-            Flow {
+            StatGrid {
+                id: stats
                 width: parent.width
-                spacing: 18
 
                 StatCard {
+                    width: stats.cellWidth
                     title: "State"
                     value: root.nodeState()
                     trend: root.acceptsWork ? "takes new instances" : "nothing is placed here"
@@ -260,6 +261,7 @@ Item {
                     accent: root.nodeStateColor()
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "CPUs"
                     value: String(root.detail("cpuCount", 0))
                     // What placement actually uses it for, rather than "cores" - the figure only
@@ -269,6 +271,7 @@ Item {
                     accent: "#4f8cff"
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Memory"
                     // The machine's memory in use against what is installed - "64 GiB / 128 GiB" -
                     // with what applications are offered below it, which is what memory limits are
@@ -291,6 +294,7 @@ Item {
                     accent: "#c56bff"
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Load"
                     value: root.loadText()
                     // Per CPU rather than the raw figure repeated: 4.0 is a busy machine on two
@@ -302,14 +306,15 @@ Item {
                     accent: root.loadColor()
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "OS / Arch"
                     value: root.platformText()
                     trend: "what the worker was built for"
                     trendUp: root.platformText() !== "—"
                     accent: "#c56bff"
-                    width: 440
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Last Seen"
                     value: DateFormat.format(root.detail("lastSeen", ""))
                     // The whole diagnosis when the state reads QUIET: a node that has gone is a
@@ -317,7 +322,6 @@ Item {
                     trend: root.live ? "renewing" : "has not renewed inside the lease"
                     trendUp: root.live
                     accent: root.live ? "#4cd97b" : "#ff6b6b"
-                    width: 440
                 }
             }
 

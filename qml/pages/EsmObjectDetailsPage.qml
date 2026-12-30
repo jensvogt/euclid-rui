@@ -439,27 +439,26 @@ Item {
                 }
             }
 
-            Flow {
+            StatGrid {
+                id: stats
                 width: parent.width
-                spacing: 18
 
                 StatCard {
+                    width: stats.cellWidth
                     title: "Status"
                     value: root.status.length > 0 ? root.status : "—"
                     trend: root.status === "COMPLETED" ? "stored" : "processing"
                     trendUp: root.status === "COMPLETED"
                     accent: root.statusColor(root.status)
                 }
-                StatCard { title: "Size"; value: SizeFormat.format(root.detail("size", 0)); trend: "on disk"; trendUp: true; accent: "#c56bff" }
-                // Twice the standard card width: a content type is a full MIME type, sometimes with
-                // parameters, and does not fit what a count or a size needs.
+                StatCard { width: stats.cellWidth; title: "Size"; value: SizeFormat.format(root.detail("size", 0)); trend: "on disk"; trendUp: true; accent: "#c56bff" }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Content Type"
                     value: root.detail("contentType", "—")
                     trend: "format"
                     trendUp: true
                     accent: "#4f8cff"
-                    width: implicitWidth * 2
                 }
             }
 

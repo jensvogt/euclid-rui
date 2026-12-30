@@ -139,27 +139,27 @@ Item {
                 }
             }
 
-            Flow {
+            StatGrid {
+                id: stats
                 width: parent.width
-                spacing: 18
 
-                StatCard { title: "Algorithm"; value: root.detail("algorithm", "—"); trend: "cipher"; trendUp: true; accent: "#4f8cff" }
-                StatCard { title: "Length"; value: root.detail("length", 0) + " bit"; trend: "key size"; trendUp: true; accent: "#c56bff" }
+                StatCard { width: stats.cellWidth; title: "Algorithm"; value: root.detail("algorithm", "—"); trend: "cipher"; trendUp: true; accent: "#4f8cff" }
+                StatCard { width: stats.cellWidth; title: "Length"; value: root.detail("length", 0) + " bit"; trend: "key size"; trendUp: true; accent: "#c56bff" }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Status"
                     value: root.status.length > 0 ? root.status : "—"
                     trend: root.status === "AVAILABLE" ? "usable" : "restricted"
                     trendUp: root.status === "AVAILABLE"
                     accent: root.statusColor(root.status)
-                    width: 440
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Scheduled Deletion"
                     value: root.deletionDate.length > 0 ? DateFormat.format(root.deletionDate) : "None"
                     trend: root.deletionDate.length > 0 ? "pending" : "not scheduled"
                     trendUp: root.deletionDate.length === 0
                     accent: "#ffb545"
-                    width: 440
                 }
             }
 

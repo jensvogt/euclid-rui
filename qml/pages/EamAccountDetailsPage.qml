@@ -182,12 +182,13 @@ Item {
                 }
             }
 
-            Flow {
+            StatGrid {
+                id: stats
                 width: parent.width
-                spacing: 18
 
-                StatCard { title: "Account ID"; value: root.accountId.length > 0 ? root.accountId : "—"; trend: "identifier"; trendUp: true; accent: "#4f8cff" }
+                StatCard { width: stats.cellWidth; title: "Account ID"; value: root.accountId.length > 0 ? root.accountId : "—"; trend: "identifier"; trendUp: true; accent: "#4f8cff" }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Namespaces"
                     value: String(root.namespaces.length)
                     trend: "in this account"
@@ -195,20 +196,20 @@ Item {
                     accent: "#4cd97b"
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Users"
                     value: String(root.relatedUsers().length)
                     trend: "home or granted"
                     trendUp: root.relatedUsers().length > 0
                     accent: "#c56bff"
-                    width: 440
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Created"
                     value: DateFormat.format(root.detail("created", ""))
                     trend: "modified " + DateFormat.format(root.detail("modified", ""))
                     trendUp: true
                     accent: "#ffb545"
-                    width: 440
                 }
             }
 

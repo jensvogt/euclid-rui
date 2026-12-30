@@ -119,12 +119,13 @@ Item {
                 }
             }
 
-            Flow {
+            StatGrid {
+                id: stats
                 width: parent.width
-                spacing: 18
 
-                StatCard { title: "Account ID"; value: root.accountId.length > 0 ? root.accountId : "—"; trend: "owning account"; trendUp: true; accent: "#4f8cff" }
+                StatCard { width: stats.cellWidth; title: "Account ID"; value: root.accountId.length > 0 ? root.accountId : "—"; trend: "owning account"; trendUp: true; accent: "#4f8cff" }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Granted Users"
                     value: String(root.grantedCount())
                     trend: "of " + root.users.length + " users"
@@ -132,12 +133,12 @@ Item {
                     accent: "#4cd97b"
                 }
                 StatCard {
+                    width: stats.cellWidth
                     title: "Created"
                     value: DateFormat.format(root.detail("created", ""))
                     trend: "modified " + DateFormat.format(root.detail("modified", ""))
                     trendUp: true
                     accent: "#ffb545"
-                    width: 440
                 }
             }
 
