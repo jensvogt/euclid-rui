@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.6.0](https://github.com/jensvogt/euclid-rui/compare/1.5.3...v1.6.0) (2026-12-30)
+
+
+### Features
+
+* ask for the emailed verification code when signing in ([a51ff82](https://github.com/jensvogt/euclid-rui/commit/a51ff82eacdbbbed518c8189d432ba17140d4865))
+* ask for the emailed verification code when signing in ([1e7853f](https://github.com/jensvogt/euclid-rui/commit/1e7853f95501412927c1a526cb8054930183606a))
+
+
+### Bug Fixes
+
+* EMM module state ([a24e5cd](https://github.com/jensvogt/euclid-rui/commit/a24e5cd7c869e5128a52af8f2cf76056ecb15ce9))
+
 ## [1.5.3](https://github.com/jensvogt/euclid-rui/compare/1.5.2...v1.5.3) (2026-12-29)
 
 
