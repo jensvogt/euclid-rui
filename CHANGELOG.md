@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/jensvogt/euclid-rui/compare/1.7.0...v1.7.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* EAP worker list as pageable table. ([da1af3f](https://github.com/jensvogt/euclid-rui/commit/da1af3f7ba34369d0972459122c0ad6cad2fc65a))
+
 ## [1.7.0](https://github.com/jensvogt/euclid-rui/compare/1.6.0...v1.7.0) (2026-12-31)
 
 
