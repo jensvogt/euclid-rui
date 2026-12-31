@@ -21,6 +21,54 @@ Item {
     property string error: ""
     property string lastUpdatedText: "—"
 
+    // Sorted and paged here rather than by the server: "list-nodes" takes no page and no order, and
+    // answers with every node at once.
+    property int pageIndex: 0
+    property int pageSize: 10
+    property string sortKey: "name"
+    property bool sortAscending: true
+
+    // What a column is ordered by, which is what it shows rather than the field it is keyed on:
+    // "State" is keyed on one of the two flags it reads, and "Memory" shows a share of a machine.
+    // Undefined for a cell that shows a dash.
+    function sortValue(row, key) {
+        let value = row[key]
+        if (key === "live") value = root.nodeState(row)
+        else if (key === "namespace") value = root.namespaceText(row)
+        else if (key === "os") value = root.platformText(row)
+        else if (key === "labels") value = root.labelText(row)
+        else if (key === "memoryTotalMb") {
+            const percent = ResourceLimits.machineMemoryPercent(row.memoryUsedMb, value)
+            return percent < 0 ? undefined : percent
+        } else if (key === "memoryMb") return Number(value) > 0 ? Number(value) : undefined
+        return value === null || value === "" || value === "—" ? undefined : value
+    }
+
+    readonly property var sortedNodes: {
+        const key = root.sortKey
+        const direction = root.sortAscending ? 1 : -1
+        return root.nodes.slice().sort(function (a, b) {
+            const av = root.sortValue(a, key)
+            const bv = root.sortValue(b, key)
+            // Nothing to compare goes last whichever way the column runs: a worker too old to
+            // report a figure is not the one with the least of it.
+            if ((av === undefined) !== (bv === undefined)) return av === undefined ? 1 : -1
+            let c = 0
+            if (typeof av === "number" && typeof bv === "number") c = av - bv
+            else if (av !== undefined) c = String(av).localeCompare(String(bv))
+            if (c !== 0) return c * direction
+            // A fixed order among equals, so a refresh does not shuffle them between pages. The id
+            // as well, because workers of different namespaces may share a name.
+            return String(a.name).localeCompare(String(b.name)) || String(a.id).localeCompare(String(b.id))
+        })
+    }
+
+    readonly property int pageCount: Math.max(1, Math.ceil(root.nodes.length / root.pageSize))
+    // The page asked for may be gone after a refresh with fewer nodes.
+    readonly property int clampedPageIndex: Math.min(Math.max(0, root.pageIndex), root.pageCount - 1)
+    readonly property var pagedNodes: root.sortedNodes.slice(root.clampedPageIndex * root.pageSize,
+                                                             (root.clampedPageIndex + 1) * root.pageSize)
+
     // What the last drain or undrain did, kept beside the table: the row it was done to says
     // "drained" either way, and nothing on it says the change was the one just asked for.
     property string actionNote: ""
@@ -157,7 +205,7 @@ Item {
             key: "memoryTotalMb",
             tooltip: "The machine's memory in use against what is installed, as of the node's last "
                      + "renewal. The page cache does not count as used. A dash is a worker too old "
-                     + "to say.",
+                     + "to say. Sorts by the share in use.",
             formatter: function (v, row) { return ResourceLimits.machineMemoryText(row.memoryUsedMb, v) },
             colorFor: function (v, row) {
                 const percent = ResourceLimits.machineMemoryPercent(row.memoryUsedMb, v)
@@ -225,8 +273,6 @@ Item {
         }
         loading = true
         error = ""
-        // "list-nodes" takes no prefix and has no paging: an installation has as many nodes as it
-        // has hosts, and there is nothing to filter server-side.
         eapClient.fetchNodes()
     }
 
@@ -306,13 +352,12 @@ Item {
             DataTable {
                 width: parent.width
                 columns: root.columns
-                rows: root.nodes
-                totalCount: root.totalCount
-                // One page: "list-nodes" returns every node at once, so there is no size to pick
-                // and nothing to page through.
-                pageSizeSelectable: false
-                pageSize: root.totalCount > 0 ? root.totalCount : 1
-                pageIndex: 0
+                rows: root.pagedNodes
+                totalCount: root.nodes.length
+                pageSize: root.pageSize
+                pageIndex: root.clampedPageIndex
+                sortKey: root.sortKey
+                sortAscending: root.sortAscending
                 loading: root.loading
                 error: root.error
                 lastUpdatedText: root.lastUpdatedText
@@ -324,6 +369,16 @@ Item {
                 rowsClickable: true
                 onRowClicked: (row) => root.openNodeDetails(row.name, row)
                 onRefreshRequested: root.refresh()
+                onSortRequested: (key, ascending) => {
+                    root.sortKey = key
+                    root.sortAscending = ascending
+                    root.pageIndex = 0
+                }
+                onPageChanged: (index) => root.pageIndex = index
+                onPageSizeRequested: (size) => {
+                    root.pageSize = size
+                    root.pageIndex = 0
+                }
 
                 contextMenuActions: [
                     {
