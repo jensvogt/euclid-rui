@@ -53,6 +53,13 @@ Item {
         return "#9aa1ac"
     }
 
+    // The namespace a node serves. "all" rather than a blank for one that serves every namespace of
+    // its account; a dash for a server too old to say, which never confined a node to one.
+    function namespaceText(row) {
+        if (!row || String(row.region || "").length === 0) return "—"
+        return String(row["namespace"] || "").length > 0 ? row["namespace"] : "all"
+    }
+
     // The host as one word: "linux-x86_64", "windows-x86_64". The two halves are reported together
     // by the worker and neither is enough alone - a Raspberry Pi and a PC are both "linux", and a
     // native artifact runs on one operating system and one architecture.
@@ -93,7 +100,30 @@ Item {
             key: "name",
             fill: true,
             tooltip: "The name the worker registered under. It belongs to whoever claimed it first, "
-                     + "so a second worker cannot take it over."
+                     + "so a second worker cannot take it over. Workers of different namespaces may "
+                     + "share one."
+        },
+        {
+            title: "Region",
+            key: "region",
+            tooltip: "The region the worker serves.",
+            formatter: function (v) { return v ? v : "—" },
+            colorFor: function (v) { return v ? "#c4c9d1" : "#6b7280" }
+        },
+        {
+            title: "Account",
+            key: "accountId",
+            tooltip: "The account the worker serves. Only its applications are placed here.",
+            formatter: function (v) { return v ? v : "—" },
+            colorFor: function (v) { return v ? "#c4c9d1" : "#6b7280" }
+        },
+        {
+            title: "Namespace",
+            key: "namespace",
+            tooltip: "The namespace the worker serves: only its applications are placed here.\n"
+                     + "\"all\" is a worker that serves every namespace of its account.",
+            formatter: function (v, row) { return root.namespaceText(row) },
+            colorFor: function (v) { return v ? "#c4c9d1" : "#6b7280" }
         },
         {
             // Not a column somebody can act on, but the one that answers "why can nothing be placed
@@ -310,7 +340,7 @@ Item {
                         enabled: function(row) { return !!row && row.drained !== true },
                         action: function(row) {
                             root.actionNote = ""
-                            eapClient.setNodeDrained(row.name, true)
+                            eapClient.setNodeDrained(row.id, true)
                         }
                     },
                     {
@@ -318,7 +348,7 @@ Item {
                         enabled: function(row) { return !!row && row.drained === true },
                         action: function(row) {
                             root.actionNote = ""
-                            eapClient.setNodeDrained(row.name, false)
+                            eapClient.setNodeDrained(row.id, false)
                         }
                     },
                     {
@@ -330,7 +360,7 @@ Item {
                         enabled: function(row) { return !!row && row.live !== true },
                         action: function(row) {
                             root.actionNote = ""
-                            eapClient.deleteNode(row.name)
+                            eapClient.deleteNode(row.id)
                         }
                     }
                 ]

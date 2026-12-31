@@ -299,7 +299,10 @@ signals:
     // state, desiredState, instances, created, modified}. `total` is just the number of entries.
     void applicationsLoaded(const QVariantList &applications, int total);
     void applicationsFailed(const QString &message);
-    // Each entry: {name, principal, labels, cpuCount, version, os, arch, drained, live, lastSeen}.
+    // Each entry: {id, name, region, accountId, namespace, principal, labels, cpuCount, version, os,
+    // arch, drained, live, lastSeen}. `id` is what fetchNode(), setNodeDrained() and deleteNode()
+    // are given - the name alone may be several nodes'. An empty `namespace` beside a region is a
+    // node that serves every namespace of its account.
     // `os` and `arch` are what the worker's binary was built for, reported on registration; both
     // are empty for a node whose worker predates the fields. `live` is
     // the server's reading against its own lease period rather than something computed from
