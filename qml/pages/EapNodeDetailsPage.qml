@@ -17,6 +17,11 @@ Item {
     // The row this page was opened from, which is what it paints with until "get-node" answers.
     property var details: ({})
 
+    // What the server is asked for this node by: its id, since a worker of another namespace may have
+    // the same name. Read from what the page was opened with and not from the answer, so it stays
+    // the same while the page is on this node - the answers below are matched against it.
+    readonly property string nodeRef: root.details && root.details.id ? root.details.id : root.nodeName
+
     // The same node as of the last refresh, or null before one has answered. Kept apart from
     // `details` rather than assigned over it: `details` is bound to a window property in Main.qml,
     // and writing to it from here would break that binding for good.
@@ -95,6 +100,13 @@ Item {
         return "#9aa1ac"
     }
 
+    // "all" for a node that serves every namespace of its account, and a dash for a server too old to
+    // say, as in the table this page is opened from.
+    function namespaceText() {
+        if (String(root.detail("region", "")).length === 0) return "—"
+        return String(root.detail("namespace", "")).length > 0 ? root.detail("namespace", "") : "all"
+    }
+
     // "linux-x86_64". Either half may be missing - a worker older than the fields reports neither -
     // and then only the other is shown, since "linux-" reads as truncated rather than absent.
     function platformText() {
@@ -134,32 +146,35 @@ Item {
         if (!root.loggedIn || root.nodeName.length === 0)
             return
         root.error = ""
-        eapClient.fetchNode(root.nodeName)
+        eapClient.fetchNode(root.nodeRef)
     }
 
     onVisibleChanged: if (visible) refresh()
     onLoggedInChanged: if (loggedIn && visible) refresh()
-    // Opening a node goes through hidden-to-visible, so this is about the name changing underneath
-    // a page already on screen.
-    onNodeNameChanged: if (visible) refresh()
+    // Another node: what was read about the last one is not about this. Opening a node goes through
+    // hidden-to-visible, so the refresh is for one changing underneath a page already on screen.
+    onNodeRefChanged: {
+        root.loaded = null
+        if (visible) refresh()
+    }
 
     Connections {
         target: eapClient
 
         function onNodeLoaded(node, details) {
-            if (node !== root.nodeName) return
+            if (node !== root.nodeRef) return
             root.loaded = details
             root.error = ""
         }
         function onNodeLoadFailed(node, message) {
-            if (node !== root.nodeName) return
+            if (node !== root.nodeRef) return
             // The server's own wording, which for a name that is not registered says so plainly.
             // Not cleared from the screen: the last reading is still what this page was opened
             // with, and the message above it says it is no longer current.
             root.error = message
         }
         function onNodeDeleted(node) {
-            if (node !== root.nodeName) return
+            if (node !== root.nodeRef) return
             root.deleting = false
             root.back()
         }
@@ -168,7 +183,7 @@ Item {
             root.error = message
         }
         function onNodeDrainChanged(node, drained) {
-            if (node !== root.nodeName) return
+            if (node !== root.nodeRef) return
             root.draining = false
             // Said in full, because "drained" is narrower than it reads: what stops is placement.
             root.actionNote = drained
@@ -224,7 +239,7 @@ Item {
                         onClicked: {
                             root.actionNote = ""
                             root.draining = true
-                            eapClient.setNodeDrained(root.nodeName, !root.drained)
+                            eapClient.setNodeDrained(root.nodeRef, !root.drained)
                         }
                     }
 
@@ -350,6 +365,15 @@ Item {
                         rowSpacing: Density.space(16)
 
                         DetailField { width: (identityCol.width - 48) / 3; label: "Node"; value: root.nodeName; copyable: true }
+                        // What it serves: only applications of these are placed here.
+                        DetailField { width: (identityCol.width - 48) / 3; label: "Region"; value: root.detail("region", "") || "—" }
+                        DetailField {
+                            width: (identityCol.width - 48) / 3
+                            label: "Account"
+                            value: root.detail("accountId", "") || "—"
+                            copyable: String(root.detail("accountId", "")).length > 0
+                        }
+                        DetailField { width: (identityCol.width - 48) / 3; label: "Namespace"; value: root.namespaceText() }
                         DetailField {
                             width: (identityCol.width - 48) / 3
                             label: "IP address"
@@ -680,7 +704,7 @@ Item {
                     onClicked: {
                         root.deleting = true
                         deleteDialog.close()
-                        eapClient.deleteNode(root.nodeName)
+                        eapClient.deleteNode(root.nodeRef)
                     }
                 }
             }

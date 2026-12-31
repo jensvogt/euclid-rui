@@ -257,6 +257,17 @@ namespace {
 QVariantMap nodeToMap(const QJsonObject &node) {
     QVariantMap entry;
     entry["name"] = node.value("name").toString();
+    // What the worker serves: only applications of this region, account and namespace are placed on
+    // it, and an empty namespace is every one of the account. The region is never empty on a server
+    // that knows about any of this, so an empty one is what says the namespace is not known either.
+    entry["region"] = node.value("region").toString();
+    entry["accountId"] = node.value("accountId").toString();
+    entry["namespace"] = node.value("namespace").toString();
+    // What to ask for this node by. Workers of different namespaces may share a name, and the
+    // server refuses a name that is several nodes; its id is taken wherever a name is. An older
+    // server sends none, and there the name is unique.
+    const QString id = node.value("id").toString();
+    entry["id"] = id.isEmpty() ? node.value("name").toString() : id;
     // Where the worker said it was when it last registered - by default the local address of its
     // own route to the master, which is the one the master's side of the network can reach it on,
     // and overridable on the worker for a node behind NAT.
