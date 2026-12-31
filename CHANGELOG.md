@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0](https://github.com/jensvogt/euclid-rui/compare/1.6.0...v1.7.0) (2026-12-31)
+
+
+### Features
+
+* show the region, account and namespace a worker node serves ([874b022](https://github.com/jensvogt/euclid-rui/commit/874b022a62195057038bc8a94248876470c68480))
+* show the region, account and namespace a worker node serves ([b961a2d](https://github.com/jensvogt/euclid-rui/commit/b961a2d250b257f8d9eb4ac1ea19d042a166bb42))
+
 ## [1.6.0](https://github.com/jensvogt/euclid-rui/compare/1.5.3...v1.6.0) (2026-12-30)
 
 
