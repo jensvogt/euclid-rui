@@ -1298,6 +1298,7 @@ ApplicationWindow {
                     groupErn: window.selectedGroupErn
                     groupName: window.selectedGroupName
                     details: window.selectedGroupDetails
+                    onGroupUpdated: (details) => window.selectedGroupDetails = details
                     onBack: window.currentRoute = "modules-eam-user-groups"
                 }
                 EamRolesPage {

@@ -939,6 +939,21 @@ void EamClient::createUserGroup(const QString &name, const QString &description)
          });
 }
 
+void EamClient::updateUserGroup(const QString &name, const QString &description) {
+    QJsonObject body;
+    body["name"] = name;
+    body["description"] = description;
+
+    m_base->post("eam", "update-user-group", body, true,
+         [this, name](const QJsonObject &response) {
+             const QJsonObject group = response.value("userGroup").toObject();
+             emit userGroupUpdated(name, group.value("description").toString(), group.value("modified").toString());
+         },
+         [this, name](const QString &message) {
+             emit userGroupUpdateFailed(name, message);
+         });
+}
+
 void EamClient::deleteUserGroup(const QString &name) {
     QJsonObject body;
     body["name"] = name;

@@ -202,6 +202,9 @@ public:
     // Admin-only; group name must be unique across the deployment. Starts empty - members are
     // added afterward via user-group-add-user (not yet exposed here).
     Q_INVOKABLE void createUserGroup(const QString &name, const QString &description = QString());
+    // Admin-only. The description is all of a group that can change: its name is what its ERN, and
+    // so every grant to it, is built from. An empty one clears it.
+    Q_INVOKABLE void updateUserGroup(const QString &name, const QString &description);
     // Admin-only; no check for remaining members.
     Q_INVOKABLE void deleteUserGroup(const QString &name);
 
@@ -304,6 +307,9 @@ signals:
     void userGroupsReload();
     void userGroupCreated(const QString &name);
     void userGroupCreateFailed(const QString &message);
+    // `description` and `modified` as they are stored now.
+    void userGroupUpdated(const QString &name, const QString &description, const QString &modified);
+    void userGroupUpdateFailed(const QString &name, const QString &message);
 
 private:
     EuclidBaseClient *m_base;
