@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.2](https://github.com/jensvogt/euclid-rui/compare/1.7.1...v1.7.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* EAM user groups editable ([be824f9](https://github.com/jensvogt/euclid-rui/commit/be824f94b74e7fa4743d6484285660cebf62547a))
+* EAM user groups editable ([ca44915](https://github.com/jensvogt/euclid-rui/commit/ca4491523731876a684bd9e99b64639dec1543bd))
+
 ## [1.7.1](https://github.com/jensvogt/euclid-rui/compare/1.7.0...v1.7.1) (2026-12-31)
 
 
