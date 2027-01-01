@@ -4,9 +4,8 @@ import QtQuick.Controls.Material
 import "../components"
 
 // The group-side view of the same relationship EamUserDetailsPage edits from the user side:
-// membership. Name, description, account and region are fixed at creation - EAM has no
-// "update-user-group" action - so they are shown read-only rather than as fields that would
-// silently do nothing.
+// membership. Of the group itself only the description can be changed; name, account and region are
+// fixed at creation, and are shown read-only.
 Item {
     id: root
     property bool loggedIn: false
@@ -21,6 +20,9 @@ Item {
     property bool deleting: false
 
     signal back()
+    // The group as it is now, for whoever handed `details` in: assigning them here would cut this
+    // page off from the next group it is opened for.
+    signal groupUpdated(var details)
 
     function detail(key, fallback) {
         return root.details && root.details[key] !== undefined ? root.details[key] : fallback
@@ -110,6 +112,7 @@ Item {
     onGroupErnChanged: {
         // Asked about the group that was open, not the next one.
         removeMemberDialog.close()
+        editDialog.close()
         if (visible) refresh()
     }
 
@@ -137,6 +140,17 @@ Item {
             if (!root.visible) return
             root.usersError = message
             removeMemberDialog.removing = false
+        }
+
+        function onUserGroupUpdated(name, description, modified) {
+            if (name !== root.groupName) return
+            editDialog.close()
+            root.groupUpdated(Object.assign({}, root.details, { description: description, modified: modified }))
+        }
+        function onUserGroupUpdateFailed(name, message) {
+            if (name !== root.groupName) return
+            editDialog.saving = false
+            editDialog.errorText = message
         }
 
         // deleteUserGroup() reports success by asking the groups table to reload - there is no
@@ -230,7 +244,27 @@ Item {
                     anchors.margins: 20
                     spacing: Density.space(14)
 
-                    Text { text: "Identity"; color: "white"; font.pixelSize: 15; font.bold: true }
+                    Item {
+                        width: parent.width
+                        height: identityHeading.implicitHeight
+
+                        Text {
+                            id: identityHeading
+                            text: "Identity"
+                            color: "white"
+                            font.pixelSize: 15
+                            font.bold: true
+                        }
+
+                        Button {
+                            text: "Edit…"
+                            anchors.right: parent.right
+                            anchors.verticalCenter: identityHeading.verticalCenter
+                            Material.theme: Material.Dark
+                            Material.accent: "#4f8cff"
+                            onClicked: editDialog.open()
+                        }
+                    }
 
                     Grid {
                         width: parent.width
@@ -254,7 +288,8 @@ Item {
 
                     Text {
                         width: parent.width
-                        text: "Name and description are set when the group is created and cannot be changed here."
+                        text: "The name is set when the group is created and cannot be changed: every grant to the "
+                              + "group refers to it."
                         color: "#6b7280"
                         font.pixelSize: 11
                         wrapMode: Text.WordWrap
@@ -367,6 +402,116 @@ Item {
                             }
                         ]
                     }
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: editDialog
+        modal: true
+        anchors.centerIn: parent
+        width: 460
+        padding: 28
+        topPadding: Density.space(24)
+        bottomPadding: Density.space(24)
+        standardButtons: Dialog.NoButton
+
+        property bool saving: false
+        property string errorText: ""
+        readonly property bool canSave: !editDialog.saving
+            && descriptionField.text.trim() !== root.detail("description", "")
+
+        function save() {
+            if (!editDialog.canSave) return
+            editDialog.errorText = ""
+            editDialog.saving = true
+            eamClient.updateUserGroup(root.groupName, descriptionField.text.trim())
+        }
+
+        background: Rectangle {
+            radius: 16
+            color: "#1b1e25"
+            border.color: "#2c313c"
+            border.width: 1
+        }
+
+        onOpened: {
+            editDialog.saving = false
+            editDialog.errorText = ""
+            descriptionField.text = root.detail("description", "")
+            descriptionField.forceActiveFocus()
+        }
+
+        contentItem: Column {
+            width: editDialog.availableWidth
+            spacing: Density.space(16)
+
+            Text {
+                width: parent.width
+                text: "Edit User Group"
+                color: "white"
+                font.pixelSize: 18
+                font.bold: true
+            }
+
+            Column {
+                width: parent.width
+                spacing: Density.space(6)
+                Text { text: "Description"; color: "#9aa1ac"; font.pixelSize: 12 }
+                TextField {
+                    id: descriptionField
+                    objectName: "groupDescription"
+                    width: parent.width
+                    enabled: !editDialog.saving
+                    Material.accent: "#4f8cff"
+                    selectByMouse: true
+                    onAccepted: editDialog.save()
+                }
+            }
+
+            Text {
+                visible: text.length > 0
+                width: parent.width
+                text: editDialog.errorText
+                color: "#ff6b6b"
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+
+            Item {
+                width: parent.width
+                height: 40
+
+                Button {
+                    text: "Cancel"
+                    flat: true
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    onClicked: editDialog.close()
+                }
+
+                BusyIndicator {
+                    running: editDialog.saving
+                    visible: editDialog.saving
+                    width: 22
+                    height: 22
+                    anchors.right: saveButton.left
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Button {
+                    id: saveButton
+                    text: "Save"
+                    highlighted: true
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    Material.theme: Material.Dark
+                    Material.accent: "#4f8cff"
+                    enabled: editDialog.canSave
+                    onClicked: editDialog.save()
                 }
             }
         }
