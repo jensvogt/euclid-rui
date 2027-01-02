@@ -31,6 +31,11 @@ public:
     // bounds how far back that search goes, and a limit too small for the number of labels simply
     // leaves the quiet ones out.
     Q_INVOKABLE void fetchLatestByLabel(const QString &metricName, int limit = 500);
+    // The same for a metric with more than one label, where the newest sample of each *combination*
+    // is what is wanted. fetchLatestByLabel() goes by the one label the server flattens out, which is
+    // the first in alphabetical order: for a worker's load, labelled account, host and namespace,
+    // that is the account - and every worker of it would be folded into one.
+    Q_INVOKABLE void fetchLatestBySeries(const QString &metricName, int limit = 500);
 
     // Fetches up to `limit` historical samples for a metric name, oldest first, ready to plot
     // left-to-right. labelName/labelValue optionally filter to one label (e.g. labelName="method",
@@ -125,6 +130,10 @@ signals:
     // {labelValue: {value, timestamp}} - the newest sample per label, and nothing older.
     void latestByLabelLoaded(const QString &metricName, const QVariantMap &latest);
     void latestByLabelFailed(const QString &metricName, const QString &message);
+    // {series: {value, maxValue, timestamp, labels}}. The key is made of every label, so it is the
+    // same for the same labels whatever the metric; what they say is read from `labels`.
+    void latestBySeriesLoaded(const QString &metricName, const QVariantMap &latest);
+    void latestBySeriesFailed(const QString &metricName, const QString &message);
     // The server's items as they came: ruleId, name, labels, state, severity, since, value,
     // lastSeen, statistic, comparison, warning, critical, description, namespace.
     void alertsLoaded(const QVariantList &alerts);

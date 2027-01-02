@@ -2,6 +2,7 @@
 #include "EuclidBaseClient.h"
 
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 
 #include <map>
@@ -170,6 +171,40 @@ void EmoClient::fetchLatestByLabel(const QString &metricName, const int limit) {
          [this, metricName](const QString &message) {
              emit latestByLabelFailed(metricName, message);
          });
+}
+
+void EmoClient::fetchLatestBySeries(const QString &metricName, const int limit) {
+    QJsonObject body;
+    body["name"] = metricName;
+    body["limit"] = limit;
+    body["resolution"] = QStringLiteral("RAW");
+
+    m_base->post("emo", "list", body, true,
+         [this, metricName](const QJsonObject &response) {
+             QVariantMap latest;
+             // Newest first, as in fetchLatestByLabel().
+             for (const QJsonArray items = response.value("items").toArray(); const auto &value: items) {
+                 const QJsonObject item = value.toObject();
+                 QJsonObject labels = item.value("labels").toObject();
+                 // A server from before the map sends only the one label.
+                 if (labels.isEmpty() && !item.value("labelName").toString().isEmpty())
+                     labels[item.value("labelName").toString()] = item.value("labelValue");
+                 if (labels.isEmpty())
+                     continue;
+                 // QJsonObject keeps its keys sorted, so equal labels make equal keys.
+                 const auto series = QString::fromUtf8(QJsonDocument(labels).toJson(QJsonDocument::Compact));
+                 if (latest.contains(series))
+                     continue;
+                 QVariantMap sample;
+                 sample["value"] = item.value("value").toDouble();
+                 sample["maxValue"] = item.value("maxValue").toDouble();
+                 sample["timestamp"] = item.value("timestamp").toString();
+                 sample["labels"] = labels.toVariantMap();
+                 latest.insert(series, sample);
+             }
+             emit latestBySeriesLoaded(metricName, latest);
+         },
+         [this, metricName](const QString &message) { emit latestBySeriesFailed(metricName, message); });
 }
 
 void EmoClient::fetchSeries(const QString &metricName, const QString &labelName, const QString &labelValue, const int limit, const QString &resolution) {
