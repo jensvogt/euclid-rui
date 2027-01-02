@@ -1,0 +1,42 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Sat, 02 Jan 2027 15:03:51 +0000
+Label: Euclid RUI
+Origin: Euclid RUI
+Suite: stable
+MD5Sum:
+ 743be3ede5f1eac23768acd08a015ad7              144 Release
+ 6daa9291e5ac9244db3a0bafe5f5116c             6290 main/binary-amd64/Packages
+ 84aec72865cee6e7a26694de75590941             2122 main/binary-amd64/Packages.gz
+SHA1:
+ d6f6da689969db31ef99be169d52d555d615572a              144 Release
+ a5f075afb210233d0f361136f7b3414843a210e3             6290 main/binary-amd64/Packages
+ 88b84cc143b93d8c41423c75ca70bc0b578962c3             2122 main/binary-amd64/Packages.gz
+SHA256:
+ b71c41368dd4a821651521bad06bf45766677ea92e4aee5555985932afb20266              144 Release
+ bebcefe4f03a7f71794a9c3d69ff31de58b8cfee871874c7140ca31f336080ad             6290 main/binary-amd64/Packages
+ 1eaa36f929810c1a8f7a604f3752f2c6073f3e16811ce36590bee818ff09084f             2122 main/binary-amd64/Packages.gz
+SHA512:
+ 99a1cd6e2304e1febb457dfc6b6ef1ae70cc13606f17fe8427c534a48e11d8e1f2ca70d076f0f9af0714fb9b533f43e202998b7e6d6adf9eeb223ed257915991              144 Release
+ 8df4ebe8bfc122d990208d18e063b127ba569a29ada1b5e9e0cb09830c19f3a821900732a335a3bc775f710aab59c52d33b8daa5af113a9fb237154449e7d2e4             6290 main/binary-amd64/Packages
+ 2ecf76f3d873354dba4c69f96d7fdd3dcb4e96aa368c78eb9f54954251e7ed6b8e3556c527385092a916a43e72a7339136cbcc52b8eb5ce0ef45edee7aa2e857             2122 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEd496UIEbceO/N+SAmcX4cZD9bkwFAms5EdkACgkQmcX4cZD9
+bkx7pw/+McSFhTRV85mzfT/XLEnU2zsrVG9wkfc3NPS1/Sfp6usR9/OPbirnKyjH
+C5ZwKUSGBZJTu3tZTO/DlkLNXD8HNSxN5Ijw4ea1FfczPDPXwClHqqbujQ2BpJY3
+OyRiH2xAKmUMmL4ui1za11EKJuVhCboXlMUvjsS4Av/Z/kuukJpPE/L5CRnwHrVP
+mzu5OVGmhbI1l88qanZKzqBFD/Tk2QTN9WdqN1+mkl/13f7sIaKNWrhflFrXfqnz
+EKE5b3Jp4cHoqT8HUOjVWu+wbd3aNQxKdHacl6VP8Jfo9W/2Z5coAQgP+IHPBtB+
+R4txA5Si4hyWE5C7SbE8an8Aj3b9pnR7hpIIzCi6Ful+3d8icDGfEto2PBRtujfh
+9Fcp/knG9mq+mGigmGDwoa02LFkiiVMOXkr31nJnf0EEFqqNmwl/+M7NjR0yCd2R
+gk+ia52xGlfI+3TNlWTUZcflt1Rg3Q3UVxMcFl8u95RCJ6JvSOYFTmWIoeCeqPoB
+j19NIHb3hYh44AyKWLBAYjER1W0szFlPOz6oF7E0dOVpmjO/pBVPZpAmnkd1kT1X
+vuGk1PagoxTr7b8FRzx8AZxPREz1yiRk2wNuVHnYnlnXwhPJRkOMXDQcQXImEjKu
+TucmSagpjlhyUjbeIYJjIY1on70R/DJk6ldUc8ddUUFWBt0NkfE=
+=dMqY
+-----END PGP SIGNATURE-----
