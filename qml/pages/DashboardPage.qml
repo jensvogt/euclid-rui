@@ -234,7 +234,9 @@ Item {
         emoClient.fetchAverage("database-index-size")
         emoClient.fetchAverage("database-storage-size")
         emoClient.fetchAggregatedSeries(root.trafficMetric, root.trafficRowLimit, "DAY")
-        emmClient.fetchModules()
+        // Administrators only, and not something a role can grant - so for anybody else every
+        // refresh would be one more refusal in their own activity feed.
+        if (euclidClient.isAdmin) emmClient.fetchModules()
         // An empty userId is not a filter on nobody, it is no filter at all - which is what an
         // administrator is asking for.
         eadClient.fetchEvents(root.activityForEveryone ? "" : euclidClient.userId,
@@ -379,7 +381,7 @@ Item {
 
                 // Kept explicit: a Grid cannot ask how many children it has in a binding that
                 // re-evaluates, so adding or removing a card above means changing this too.
-                readonly property int cardCount: 7
+                readonly property int cardCount: euclidClient.isAdmin ? 7 : 6
                 // Below this a card is too narrow for its value, so the row wraps instead.
                 readonly property int minCardWidth: 200
 
@@ -389,6 +391,8 @@ Item {
 
                 StatCard {
                     width: statGrid.cellWidth
+                    // See refresh(): only an administrator can be told.
+                    visible: euclidClient.isAdmin
                     title: "Active Modules"
                     value: root.modulesKnown ? String(root.runningModules) : "—"
                     // The denominator is what makes the number mean anything: 6 is good news out
