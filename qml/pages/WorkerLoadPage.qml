@@ -5,18 +5,18 @@ import "../components"
 
 // The machines behind the dashboard's System Load gauges, one row each. The dashboard folds every
 // host into one average; this is the same four metrics left apart - the newest sample of each,
-// per "host" label - so the one busy worker that an average of five hides is the one on top.
+// per worker - so the one busy worker that an average of five hides is the one on top.
 Item {
     id: root
     property bool loggedIn: false
 
-    // What each metric said last, per host: {host: {value, maxValue, timestamp}}.
+    // What each metric said last, per series: {series: {value, maxValue, timestamp, labels}}.
     property var cpu: ({})
     property var memory: ({})
     property var loadPerCore: ({})
     property var queuePerCore: ({})
     property int pending: 0
-    // EAP's worker nodes by lowercased name, so a host that is one can open its node page. The
+    // EAP's worker nodes by lowercased name, several where they share one, so a host that is one can open its node page. The
     // manager's machine reports load as well and is no node - its row stays where it is.
     property var nodes: ({})
 
@@ -41,33 +41,61 @@ Item {
     // Two periods would flag every host for a moment each cycle; three means one was missed.
     readonly property int staleSeconds: 900
 
-    function sampleOf(map, host) {
-        const s = map[host]
+    function sampleOf(map, series) {
+        const s = map[series]
         return s === undefined ? null : s
     }
 
-    // One row per host that reported any of the four. Load is load-per-core where the platform has
-    // a load average, and processor queue per core where it does not (Windows) - the same choice
-    // the dashboard gauge makes, made here per machine.
+    // The workers one series speaks for, each {account, namespace, node}. One, as its labels say -
+    // except for the manager's own machine, whose samples name no account: the server records no
+    // load for the workers on it, because it measures that machine itself, so its figures are those
+    // of every worker there. With none there it is a row of its own.
+    function workersOf(host, account, namespaceName) {
+        const named = root.nodes[host.toLowerCase()] || []
+        if (account.length > 0) {
+            const node = named.find(n => n.accountId === account && String(n["namespace"] || "") === namespaceName)
+            return [{ account: account, namespace: namespaceName, node: node || null }]
+        }
+        if (named.length === 0) return [{ account: "", namespace: "", node: null }]
+        return named.map(n => ({ account: String(n.accountId || ""), namespace: String(n["namespace"] || ""), node: n }))
+    }
+
+    // One row per worker that reported any of the four, told apart the way EAP does: by name,
+    // account and namespace, since two workers may share a name. Load is load-per-core where the
+    // platform has a load average, and processor queue per core where it does not (Windows) - the
+    // same choice the dashboard gauge makes, made here per machine.
     readonly property var rows: {
-        const hosts = {}
+        const labelsOf = {}
         for (const map of [root.cpu, root.memory, root.loadPerCore, root.queuePerCore])
-            for (const host in map) hosts[host] = true
+            for (const series in map) labelsOf[series] = map[series].labels
+
+        // Hosts that say whose they are. What the same host reported before the server recorded
+        // that is an older part of the same history, not another machine.
+        const owned = {}
+        for (const series in labelsOf)
+            if (labelsOf[series].account) owned[labelsOf[series].host] = true
 
         const now = Date.now()
         const list = []
-        for (const host in hosts) {
-            const c = root.sampleOf(root.cpu, host)
-            const m = root.sampleOf(root.memory, host)
-            const l = root.sampleOf(root.loadPerCore, host)
-            const q = root.sampleOf(root.queuePerCore, host)
+        for (const series in labelsOf) {
+            const host = String(labelsOf[series].host || "")
+            const account = String(labelsOf[series].account || "")
+            const namespaceName = String(labelsOf[series]["namespace"] || "")
+            if (host.length === 0 || (account.length === 0 && owned[host])) continue
+
+            const c = root.sampleOf(root.cpu, series)
+            const m = root.sampleOf(root.memory, series)
+            const l = root.sampleOf(root.loadPerCore, series)
+            const q = root.sampleOf(root.queuePerCore, series)
             const load = l !== null ? l : q
             let newest = ""
             for (const s of [c, m, l, q])
                 if (s !== null && String(s.timestamp) > newest) newest = String(s.timestamp)
             const ageSeconds = newest.length > 0 ? (now - Date.parse(newest)) / 1000 : Infinity
-            list.push({
+            for (const worker of root.workersOf(host, account, namespaceName)) list.push({
                 host: host,
+                account: worker.account,
+                namespace: worker["namespace"],
                 cpu: c !== null ? c.value : -1,
                 cpuPeak: c !== null ? c.maxValue : -1,
                 memory: m !== null ? m.value : -1,
@@ -75,7 +103,7 @@ Item {
                 loadIsQueue: l === null && q !== null,
                 lastSeen: newest,
                 stale: ageSeconds > root.staleSeconds,
-                node: root.nodes[host.toLowerCase()] || null
+                node: worker.node
             })
         }
 
@@ -84,7 +112,8 @@ Item {
         const dir = root.sortAscending ? 1 : -1
         matched.sort((a, b) => {
             const av = a[key], bv = b[key]
-            if (av === bv) return a.host.localeCompare(b.host)
+            if (av === bv) return a.host.localeCompare(b.host) || a.account.localeCompare(b.account)
+                                  || a["namespace"].localeCompare(b["namespace"])
             return (av < bv ? -1 : 1) * dir
         })
         return matched
@@ -114,12 +143,29 @@ Item {
             colorFor: function (v, row) { return row && row.stale ? "#6b7280" : "white" }
         },
         {
+            title: "Account",
+            key: "account",
+            tooltip: "The account the worker serves. A dash for the manager's machine when no "
+                     + "worker runs on it.",
+            formatter: function (v) { return v ? v : "—" },
+            colorFor: function (v) { return v ? "#c4c9d1" : "#6b7280" }
+        },
+        {
+            title: "Namespace",
+            key: "namespace",
+            tooltip: "The namespace the worker serves, \"all\" for every one of its account. Several workers "
+                     + "on one machine each have a row, and each reports that whole machine's load.",
+            formatter: function (v, row) { return v ? v : (row && row.account ? "all" : "—") },
+            colorFor: function (v, row) { return v || (row && row.account) ? "#c4c9d1" : "#6b7280" }
+        },
+        {
             title: "Role",
             key: "node",
             sortable: false,
             tooltip: "\"Worker node\" when the host is registered with EAP - click the row for its node page. "
                      + "Anything else reporting load is shown too, the manager's machine among them.",
-            formatter: function (v) { return v ? "Worker node" : "—" },
+            // Only a worker's samples name an account, so one EAP did not list is still a worker.
+            formatter: function (v, row) { return v || (row && row.account) ? "Worker node" : "—" },
             colorFor: function (v) { return v ? "#4f8cff" : "#6b7280" }
         },
         {
@@ -172,7 +218,7 @@ Item {
         }
         root.error = ""
         root.pending = root.metrics.length
-        for (const name of root.metrics) emoClient.fetchLatestByLabel(name)
+        for (const name of root.metrics) emoClient.fetchLatestBySeries(name)
         eapClient.fetchNodes()
     }
 
@@ -190,14 +236,17 @@ Item {
         target: eapClient
         function onNodesLoaded(list, total) {
             const map = {}
-            for (const n of list) map[String(n.name).toLowerCase()] = n
+            for (const n of list) {
+                const name = String(n.name).toLowerCase()
+                map[name] = (map[name] || []).concat([n])
+            }
             root.nodes = map
         }
     }
 
     Connections {
         target: emoClient
-        function onLatestByLabelLoaded(name, latest) {
+        function onLatestBySeriesLoaded(name, latest) {
             const i = root.metrics.indexOf(name)
             if (i < 0) return
             if (name === "system-cpu-usage") root.cpu = latest
@@ -207,7 +256,7 @@ Item {
             root.pending = Math.max(0, root.pending - 1)
             root.lastUpdatedText = DateFormat.now()
         }
-        function onLatestByLabelFailed(name, message) {
+        function onLatestBySeriesFailed(name, message) {
             if (root.metrics.indexOf(name) < 0) return
             root.pending = Math.max(0, root.pending - 1)
             // One of the two load metrics is missing on every platform, so its failure is expected;
@@ -233,8 +282,8 @@ Item {
 
             SectionHeader {
                 title: "Worker Load (" + root.rows.length + ")"
-                subtitle: "CPU, memory and load of every machine that reports them - the dashboard's System "
-                          + "Load, host by host."
+                subtitle: "CPU, memory and load of every worker and of the manager's machine - the dashboard's "
+                          + "System Load, one by one."
             }
 
             DataTable {
