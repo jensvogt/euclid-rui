@@ -61,7 +61,11 @@ void EmmClient::fetchServerVersion() {
 }
 
 void EmmClient::fetchModuleStatus(const QString &moduleName) {
-    m_base->post("emm", "list-modules", QJsonObject{}, true,
+    // Only administrators may ask EMM anything, and no role changes that. EMO answers the part of
+    // it this needs, under the same field names, to whoever may read metrics. Administrators still
+    // ask EMM, which also works against a server that predates EMO's action.
+    const bool admin = m_base->isAdmin();
+    m_base->post(admin ? "emm" : "emo", admin ? "list-modules" : "list-module-status", QJsonObject{}, true,
          [this, moduleName](const QJsonObject &response) {
              for (const QJsonArray modules = response.value("modules").toArray(); const auto &moduleValue : modules) {
                  const QJsonObject module = moduleValue.toObject();

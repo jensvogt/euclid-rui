@@ -487,6 +487,7 @@ void EuclidBaseClient::login(const QString &userId, const QString &password, con
              // good for an hour, and the point is to replace it while it still works.
              scheduleSessionRefresh();
 
+             emit userIdChanged();
              emit isAdminChanged();
              emit accountIdChanged();
              emit regionChanged();
