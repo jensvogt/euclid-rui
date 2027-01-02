@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.3](https://github.com/jensvogt/euclid-rui/compare/1.7.2...v1.7.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* EAP worker load page ([7b47bd2](https://github.com/jensvogt/euclid-rui/commit/7b47bd2eae42ac541102348533150d498ad711cc))
+
 ## [1.7.2](https://github.com/jensvogt/euclid-rui/compare/1.7.1...v1.7.2) (2027-01-01)
 
 
