@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.4](https://github.com/jensvogt/euclid-rui/compare/1.7.3...v1.7.4) (2027-01-02)
+
+
+### Bug Fixes
+
+* module uptime for reader role ([f7732c5](https://github.com/jensvogt/euclid-rui/commit/f7732c50c3aaabe212dc23962fd49353f67f06e8))
+
 ## [1.7.3](https://github.com/jensvogt/euclid-rui/compare/1.7.2...v1.7.3) (2027-01-02)
 
 
